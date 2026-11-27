@@ -462,7 +462,7 @@
     /* ── E3 Display Font ── */
     --font-game-display: var(--font-fredoka), "Fredoka One", sans-serif;
     /* Bold blocky face used for sheet titles + button actions across the
-     *  candy surface. Loaded via `next/font/google` (Rowdies) in
+     *  candy surface. Loaded from local fonts in
      *  `app/layout.tsx`. Kept distinct from `--font-game-display` so we
      *  can tune body-display vs. action separately if needed. */
     --font-game-action: var(--font-rowdies), "Rowdies", system-ui, sans-serif;

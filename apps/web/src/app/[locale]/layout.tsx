@@ -8,7 +8,7 @@ import { AppRouteProviders } from "@/components/app-route-providers"
 import { DesktopAppFrame } from "@/components/chrome/desktop-app-frame"
 import { routing } from "@/i18n/routing"
 import { CHESSCITO_MODE } from "@/lib/feature-flags"
-import { fredoka, lilitaOne, rowdies } from "@/lib/fonts"
+import "@/app/local-fonts.css"
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://www.chesscito.com";
 const IS_LEARN_MODE = CHESSCITO_MODE === "learn";
@@ -110,9 +110,16 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`dark ${fredoka.variable} ${rowdies.variable} ${lilitaOne.variable}`}
+      className="dark chesscito-fonts"
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preload" href="/fonts/fredoka-variable-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/rowdies-300-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/rowdies-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/rowdies-700-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/lilita-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body>
         {/* Route surfaces own their mobile width constraints. The canonical
             root now renders the Hub and DesktopAppFrame supplies its app

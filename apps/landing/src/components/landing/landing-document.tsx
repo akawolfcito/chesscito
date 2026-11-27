@@ -1,21 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Rowdies } from "next/font/google";
+import "@/app/local-fonts.css";
 import "@/app/globals.css";
 import { LANDING_COPY } from "@/lib/content/editorial";
-
-const fredoka = Fredoka({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-fredoka",
-  display: "swap",
-});
-
-const rowdies = Rowdies({
-  subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  variable: "--font-rowdies",
-  display: "swap",
-});
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.chesscito.com";
 
@@ -66,7 +52,13 @@ export function LandingDocument({ children, locale = "en" }: {
   locale?: "en" | "es";
 }) {
   return (
-    <html lang={locale} className={`${fredoka.variable} ${rowdies.variable}`}>
+    <html lang={locale} className="chesscito-fonts">
+      <head>
+        <link rel="preload" href="/fonts/fredoka-variable-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/rowdies-300-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/rowdies-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/rowdies-700-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body>{children}</body>
     </html>
   );

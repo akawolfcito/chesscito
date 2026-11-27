@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { isDevSurfaceEnabled } from "@/lib/dev/dev-surface";
-import { fredoka, rowdies } from "@/lib/fonts";
+import "@/app/local-fonts.css";
 
 import { SeasonPassCelebrationFixture, type CelebrationVariant } from "./fixture";
 
@@ -46,10 +46,10 @@ export default function SeasonPassCelebrationDevPage({
   // Re-declaring the derived tokens here (not just the base vars) is what
   // actually puts Rowdies on the title.
   const fontVars = {
-    "--font-rowdies": rowdies.style.fontFamily,
-    "--font-fredoka": fredoka.style.fontFamily,
-    "--font-game-action": `${rowdies.style.fontFamily}, system-ui, sans-serif`,
-    "--font-game-display": `${fredoka.style.fontFamily}, sans-serif`,
+    "--font-rowdies": '"Rowdies", "Rowdies Adjusted Arial"',
+    "--font-fredoka": '"Fredoka", "Fredoka Adjusted Arial"',
+    "--font-game-action": `${'"Rowdies", "Rowdies Adjusted Arial"'}, system-ui, sans-serif`,
+    "--font-game-display": `${'"Fredoka", "Fredoka Adjusted Arial"'}, sans-serif`,
   } as React.CSSProperties;
 
   return (
