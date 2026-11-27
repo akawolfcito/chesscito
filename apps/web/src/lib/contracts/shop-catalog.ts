@@ -1,3 +1,6 @@
+import { isFounderBadgeEnabled, isPlayMode } from "@/lib/feature-flags";
+import { isProSalesEnabled } from "@/lib/pro/sales-policy";
+
 /** Founder Badge id — kept here so anything that needs to special-case
  *  the badge by id can do so without re-deriving it. */
 export const FOUNDER_BADGE_ITEM_ID = 1n;
@@ -65,6 +68,14 @@ export const SHOP_ITEMS: readonly ShopCatalogEntry[] = [
   // the "Buy with CELO" button rendered next to founder.
   { itemId: FOUNDER_BADGE_CELO_ITEM_ID, copyKey: "founderBadge" },
 ] as const;
+
+export function getAvailableShopItems(): readonly ShopCatalogEntry[] {
+  const founderEnabled = isFounderBadgeEnabled();
+  const showProItem = !isPlayMode() || isProSalesEnabled();
+  return SHOP_ITEMS.filter(({ copyKey }) =>
+    copyKey === "founderBadge" ? founderEnabled : showProItem,
+  );
+}
 
 /** Per-tile art lookup for the shop sheet. Each entry pairs a copy
  *  key with its foreground icon (the figure rendered on the left

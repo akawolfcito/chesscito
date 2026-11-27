@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAccount } from "wagmi";
+import { COACH_AI_ENABLED } from "./availability";
 
 export type UseCoachCreditsResult = {
   /** Free Coach analyses remaining. 0 = paywall territory. PRO awareness
@@ -60,7 +61,7 @@ function isFresh(entry: CacheEntry): boolean {
 
 export function useCoachCredits(): UseCoachCreditsResult {
   const { address } = useAccount();
-  const wallet = address?.toLowerCase() ?? null;
+  const wallet = COACH_AI_ENABLED ? address?.toLowerCase() ?? null : null;
 
   const [credits, setCredits] = useState<number>(() => {
     if (!wallet) return 0;

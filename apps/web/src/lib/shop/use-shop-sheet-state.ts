@@ -28,7 +28,7 @@ import {
   FOUNDER_BADGE_CELO_ITEM_ID,
   FOUNDER_BADGE_ITEM_ID,
   PRO_ITEM_ID,
-  SHOP_ITEMS,
+  getAvailableShopItems,
   SHOP_TILE_ASSETS,
 } from "@/lib/contracts/shop-catalog";
 import {
@@ -243,8 +243,9 @@ export function useShopSheetState(
   const tShopItem = useTranslations("SHOP_ITEM_COPY");
 
   // Catalog read — same shape as legacy.
+  const availableShopItems = useMemo(getAvailableShopItems, []);
   const { data: onChainItems } = useReadContracts({
-    contracts: SHOP_ITEMS.map((item) => ({
+    contracts: availableShopItems.map((item) => ({
       address: shopAddress ?? undefined,
       abi: shopAbi,
       functionName: "getItem",
@@ -253,14 +254,14 @@ export function useShopSheetState(
     })),
     allowFailure: true,
     query: {
-      enabled: Boolean(shopAddress),
+      enabled: Boolean(shopAddress) && availableShopItems.length > 0,
       staleTime: 5 * 60_000,
     },
   });
 
   const shopCatalog = useMemo<CatalogItem[]>(
     () =>
-      SHOP_ITEMS.map((item, index) => {
+      availableShopItems.map((item, index) => {
         const label = tShopItem(`${item.copyKey}.label` as const);
         const subtitle = tShopItem(`${item.copyKey}.subtitle` as const);
         const { iconSlot } = SHOP_TILE_ASSETS[item.copyKey];
@@ -288,7 +289,7 @@ export function useShopSheetState(
           onChainPrice: 0n,
         };
       }),
-    [onChainItems, tShopItem],
+    [availableShopItems, onChainItems, tShopItem],
   );
 
   const displayShopCatalog = useMemo<CatalogItem[]>(() => {

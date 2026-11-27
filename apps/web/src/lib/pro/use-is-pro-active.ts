@@ -127,9 +127,9 @@ function staleServerEntitlement(status: ProStatus | null): StaleProEntitlement |
  *
  * No wallet connected → returns `false` (no claim to PRO state exists).
  */
-export function useProEntitlement(): ProEntitlementState {
+export function useProEntitlement(enabled = true): ProEntitlementState {
   const { address } = useAccount();
-  const wallet = address?.toLowerCase();
+  const wallet = enabled ? address?.toLowerCase() : undefined;
   const remote = useProStatus(wallet);
   const { status } = remote;
 
@@ -223,6 +223,6 @@ export function useProEntitlement(): ProEntitlementState {
   };
 }
 
-export function useIsProActive(): boolean {
-  return useProEntitlement().active;
+export function useIsProActive(enabled = true): boolean {
+  return useProEntitlement(enabled).active;
 }

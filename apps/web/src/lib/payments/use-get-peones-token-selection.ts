@@ -167,7 +167,7 @@ export function tokenReadProps(
  * prevents the "USDC default with 0 balance → transfer reverts" smoke
  * bug across every rail surface.
  */
-export function useStablecoinTokenSelection(priceUsd6: bigint) {
+export function useStablecoinTokenSelection(priceUsd6: bigint, enabled = true) {
   const { address } = useAccount();
   const chainId = useChainId();
   // Manual override; null = follow the auto-selection.
@@ -182,7 +182,7 @@ export function useStablecoinTokenSelection(priceUsd6: bigint) {
       chainId,
     })),
     allowFailure: true,
-    query: { enabled: Boolean(address), staleTime: 15_000 },
+    query: { enabled: enabled && Boolean(address), staleTime: 15_000 },
   });
 
   const { tokens, autoSelected } = useMemo(() => {
@@ -210,9 +210,9 @@ export function useStablecoinTokenSelection(priceUsd6: bigint) {
 
   const selectedSymbol = override ?? autoSelected;
   const selected = tokens.find((t) => t.symbol === selectedSymbol) ?? null;
-  const loading = Boolean(address) && isLoading;
+  const loading = enabled && Boolean(address) && isLoading;
   // Insufficient ONLY once balances have loaded for a connected wallet.
-  const noPayableToken = Boolean(address) && !loading && autoSelected === null;
+  const noPayableToken = enabled && Boolean(address) && !loading && autoSelected === null;
 
   return {
     loading,

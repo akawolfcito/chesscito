@@ -36,6 +36,7 @@ describe("useProStatus", () => {
     expect(result.current.error).toBeNull();
     expect(result.current.staleStatus).toBeNull();
     expect(result.current.isLoading).toBe(false);
+    act(() => result.current.refetch());
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

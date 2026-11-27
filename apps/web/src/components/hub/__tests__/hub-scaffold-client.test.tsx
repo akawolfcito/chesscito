@@ -677,6 +677,9 @@ describe("HubScaffoldClient — Lite Mode", () => {
     vi.doMock("@/lib/feature-flags", () => ({
       CHESSCITO_MODE: "learn",
       CHESSCITO_LITE_MODE: true,
+      isPlayMode: () => false,
+      isFounderBadgeEnabled: () => false,
+      isInboxEnabled: () => false,
       // Sales ON here on purpose: these cases are about Lite-mode navigation,
       // telemetry and the challenge card's own rendering. The 2026-08-25 pause
       // is covered by its own suite (`sales-paused.test.ts`); leaving it off

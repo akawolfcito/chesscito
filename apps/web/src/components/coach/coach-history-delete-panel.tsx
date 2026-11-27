@@ -40,11 +40,11 @@ function generateNonce(): string {
 export function CoachHistoryDeletePanel() {
   const t = useTranslations("COACH_COPY");
   const { address } = useAccount();
-  const { rowCount, isLoading, refetch } = useCoachHistoryCount(address);
   const { signMessageAsync } = useSignMessage();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [manageOpen, setManageOpen] = useState(false);
+  const { rowCount, isLoading, refetch } = useCoachHistoryCount(manageOpen ? address : undefined);
 
   if (!address) return null;
 

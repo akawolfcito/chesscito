@@ -22,7 +22,7 @@ import { NextResponse } from "next/server";
 import { isInboxMessageType, type InboxMessage } from "@/lib/inbox/types";
 import { normalizeWallet } from "@/lib/peones/ledger-service";
 
-import { enforceOrigin } from "@/lib/server/demo-signing";
+import { isInboxEnabled } from "@/lib/feature-flags";
 import { createLogger } from "@/lib/server/logger";
 import { getSupabaseServer } from "@/lib/supabase/server";
 
@@ -83,6 +83,10 @@ function toMessage(row: Row): InboxMessage | null {
 }
 
 export async function GET(request: Request) {
+  if (!isInboxEnabled()) {
+    return NextResponse.json({ error: "inbox_paused" }, { status: 404 });
+  }
+
   const url = new URL(request.url);
   const wallet = safeWallet(url.searchParams.get("wallet"));
   if (!wallet) {
@@ -123,6 +127,11 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (!isInboxEnabled()) {
+    return NextResponse.json({ error: "inbox_paused" }, { status: 404 });
+  }
+
+  const { enforceOrigin } = await import("@/lib/server/demo-signing");
   // ⚠️ `enforceOrigin` THROWS, it does not return an error — same shape every
   // other route uses (sign-victory, sign-score, pro/status).
   try {

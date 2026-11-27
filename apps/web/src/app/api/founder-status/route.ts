@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createPublicClient, http, isAddress, parseAbiItem } from "viem";
 import { celo } from "viem/chains";
-import { enforceOrigin, getRequestIp } from "@/lib/server/demo-signing";
+import { isFounderBadgeEnabled } from "@/lib/feature-flags";
 import { checkRateLimit } from "@/lib/server/rate-limit";
 import { getRedis } from "@/lib/server/redis";
 import {
@@ -63,8 +63,6 @@ function getShopDeployBlock(): bigint {
   }
 }
 
-const redis = getRedis();
-
 // This route does a historical getLogs scan from SHOP_DEPLOY_BLOCK to
 // latest — a range Alchemy free tier rejects (10-block cap). We use
 // FOUNDER_STATUS_RPC_URL when set; otherwise fall back to Forno, which
@@ -73,12 +71,11 @@ const redis = getRedis();
 const FOUNDER_RPC_URL =
   process.env.FOUNDER_STATUS_RPC_URL || "https://forno.celo.org";
 
-const client = SHOP_ADDRESS
-  ? createPublicClient({
-      chain: celo,
-      transport: http(FOUNDER_RPC_URL),
-    })
-  : null;
+function createFounderClient() {
+  return createPublicClient({ chain: celo, transport: http(FOUNDER_RPC_URL) });
+}
+
+let client: ReturnType<typeof createFounderClient> | undefined;
 
 type FounderStatus = {
   ownsFounder: boolean;
@@ -87,6 +84,11 @@ type FounderStatus = {
 };
 
 export async function GET(req: Request) {
+  if (!isFounderBadgeEnabled()) {
+    return NextResponse.json({ error: "founder_paused" }, { status: 404 });
+  }
+
+  const { enforceOrigin, getRequestIp } = await import("@/lib/server/demo-signing");
   try {
     enforceOrigin(req);
   } catch (err) {
@@ -106,7 +108,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  if (!client || !SHOP_ADDRESS) {
+  if (!SHOP_ADDRESS) {
     return NextResponse.json(
       { error: "Shop address not configured" },
       { status: 500 },
@@ -119,6 +121,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Invalid wallet" }, { status: 400 });
   }
 
+  const redis = getRedis();
   const cacheKey = `founder:${wallet}`;
 
   // Cache hit short-circuits the chain read.
@@ -142,6 +145,7 @@ export async function GET(req: Request) {
     const CHUNK = 5000n;
     const MAX_CHUNKS = 200; // ~1M blocks backwards ≈ 23 days at 2s/block
 
+    client ??= createFounderClient();
     const latestBlock = await client.getBlockNumber();
     const deployBlock = getShopDeployBlock();
     const scanFrom = latestBlock > deployBlock + CHUNK * BigInt(MAX_CHUNKS)
@@ -213,7 +217,7 @@ async function safeSetCache(
   ttlSeconds: number = CACHE_TTL_SECONDS,
 ) {
   try {
-    await redis.set(key, JSON.stringify(value), { ex: ttlSeconds });
+    await getRedis().set(key, JSON.stringify(value), { ex: ttlSeconds });
   } catch (err) {
     logger.warn("cache write failed", {
       errName: err instanceof Error ? err.name : "unknown",

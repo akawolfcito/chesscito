@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "@/i18n/navigation";
 import { PlayHubScaffold } from "@/components/hub/play-hub-scaffold";
 import { HubDailyTile } from "@/components/hub/hub-daily-tile";
+import { isInboxEnabled } from "@/lib/feature-flags";
 import { InboxChip } from "@/components/inbox/inbox-chip";
 import { usePlayHubData } from "@/components/hub/use-play-hub-data";
 import type { HubInitialSheet } from "@/components/hub/hub-scaffold-client";
@@ -47,7 +48,7 @@ export function PlayHubClient({
   // The scaffold is presentational: every wallet read happens here, so the
   // scaffold stays mountable in a /dev probe (and photographable).
   const peones = usePeonesBalance();
-  const proSheet = useProSheetState();
+  const proSheet = useProSheetState({ deferStatusUntilOpen: true });
   const entitlement = useProEntitlement();
   const shopSheet = useShopSheetState({
     onSelectProItem: proSheet.openSheet,
@@ -86,7 +87,7 @@ export function PlayHubClient({
         pro={pro}
         peones={peones.state}
         dailySlot={<HubDailyTile variant="corner-icon" />}
-        inboxSlot={<InboxChip />}
+        inboxSlot={isInboxEnabled() ? <InboxChip /> : undefined}
         onPeonesRefetch={() => void peones.refetch()}
         onConnectTap={() => {
           track("play_hub_connect_tap");

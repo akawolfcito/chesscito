@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { renderHook, waitFor, act } from "@testing-library/react";
 
+vi.mock("../availability", () => ({ COACH_AI_ENABLED: true }));
+
 const useAccountMock = vi.fn();
 
 vi.mock("wagmi", () => ({

@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { isInboxEnabled } from "@/lib/feature-flags";
 import { InboxClient } from "./inbox-client";
 
 /**
@@ -11,5 +13,6 @@ import { InboxClient } from "./inbox-client";
 export const dynamic = "force-dynamic";
 
 export default function InboxPage() {
+  if (!isInboxEnabled()) notFound();
   return <InboxClient />;
 }

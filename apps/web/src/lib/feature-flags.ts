@@ -138,3 +138,15 @@ export function isWeeklyLeadersEnabled(): boolean {
 export function isSeasonPassSalesEnabled(): boolean {
   return process.env.NEXT_PUBLIC_SEASON_PASS_SALES_ENABLED === "true";
 }
+
+/** Play ships with Founder hibernated. Full keeps its ownership display. */
+export function isFounderBadgeEnabled(): boolean {
+  const mode = resolveChesscitoMode();
+  const configured = process.env.NEXT_PUBLIC_FOUNDER_BADGE_ENABLED;
+  return mode !== "learn" && (configured === undefined ? mode === "full" : configured === "true");
+}
+
+/** Inbox ships paused in all modes. */
+export function isInboxEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_INBOX_ENABLED === "true";
+}

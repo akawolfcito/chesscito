@@ -18,7 +18,8 @@ import { useMiniPay } from "@/hooks/use-minipay";
 import { useShieldsCount } from "@/lib/shop/use-shields-count";
 import { useFounderStatus } from "@/lib/founder/use-founder-status";
 import { daysRemaining } from "@/lib/pro/days-remaining";
-import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
+import { CHESSCITO_LITE_MODE, isFounderBadgeEnabled } from "@/lib/feature-flags";
+import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 
 function networkName(chainId: number | undefined, unknownLabel: string) {
   if (chainId === 42220) return "Celo";
@@ -258,9 +259,11 @@ export function AccountSheet({
                     <ThemeAssetPicture slot="hub.training" alt="" aria-hidden="true" draggable={false} />
                   </span>
                   <span className="account-tile-label">{t("coachRowLabel")}</span>
-                  <span className="account-status-pill" data-tone={coachTone}>
-                    {coachStatusLabel}
-                  </span>
+                  {COACH_AI_ENABLED && (
+                    <span className="account-status-pill" data-tone={coachTone}>
+                      {coachStatusLabel}
+                    </span>
+                  )}
                 </button>
               );
             })()}
@@ -287,8 +290,7 @@ export function AccountSheet({
             </button>
             )}
 
-            {/* Founder Badge — hidden in Lite */}
-            {!CHESSCITO_LITE_MODE && (
+            {isFounderBadgeEnabled() && (
             <button
               type="button"
               onClick={founderOwned ? () => onOpenChange(false) : onOpenShop}

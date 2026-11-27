@@ -145,7 +145,7 @@ export function useProStatus(wallet?: string): UseProStatusReturn {
     staleStatus: failed ? query.data ?? null : null,
     isLoading: Boolean(normalizedWallet) && query.isFetching,
     refetch: () => {
-      void query.refetch();
+      if (normalizedWallet) void query.refetch();
     },
   };
 }

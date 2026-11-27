@@ -56,7 +56,7 @@ export default function CoachHistoryPage() {
   const { connectWallet } = useConnectWallet();
   const router = useRouter();
   const { credits } = useCoachCredits();
-  const isPro = useIsProActive();
+  const isPro = useIsProActive(COACH_AI_ENABLED);
   const showAskLuzBanner = COACH_AI_ENABLED && !!address && !isPro && credits === 0;
 
   if (!address) {

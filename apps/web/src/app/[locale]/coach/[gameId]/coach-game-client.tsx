@@ -23,6 +23,7 @@ import { BoardThumbnail } from "@/components/board/board-thumbnail";
 import { formatVictoryPriceForDifficulty } from "@/lib/coach/format-price";
 import { ContextualHeader } from "@/components/ui/contextual-header";
 import { TileIconSlot } from "@/components/ui/tile-icon-slot";
+import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 import { useIsProActive } from "@/lib/pro/use-is-pro-active";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
 
@@ -46,7 +47,7 @@ export function CoachGameClient({ gameRecord, walletAddress }: Props) {
   const focusSave = searchParams?.get("focus") === "save";
   // ConnectPromptToast requires onDismiss — track dismissed state locally
   const [connectPromptDismissed, setConnectPromptDismissed] = useState(false);
-  const proActive = useIsProActive();
+  const proActive = useIsProActive(COACH_AI_ENABLED);
 
   const handleBack = useCallback(() => {
     track("coach_viewer_back_tap", {

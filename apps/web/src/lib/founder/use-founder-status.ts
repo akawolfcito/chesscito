@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAccount } from "wagmi";
-import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
+import { isFounderBadgeEnabled } from "@/lib/feature-flags";
 
 const STORAGE_PREFIX = "chesscito:founder-active:";
 /** Founder ownership is permanent — once true it never flips back.
@@ -58,13 +58,13 @@ export function useFounderStatus(): boolean {
   const { address } = useAccount();
   const wallet = address?.toLowerCase();
 
-  // Founder Badge is Full-only. In Lite builds the API is never called.
+  const enabled = isFounderBadgeEnabled();
   const [active, setActive] = useState<boolean>(() =>
-    CHESSCITO_LITE_MODE ? false : readCache(wallet),
+    enabled && readCache(wallet),
   );
 
   useEffect(() => {
-    if (CHESSCITO_LITE_MODE || !wallet) {
+    if (!enabled || !wallet) {
       setActive(false);
       return;
     }
@@ -89,7 +89,7 @@ export function useFounderStatus(): boolean {
     return () => {
       cancelled = true;
     };
-  }, [wallet]);
+  }, [enabled, wallet]);
 
-  return active;
+  return enabled && active;
 }

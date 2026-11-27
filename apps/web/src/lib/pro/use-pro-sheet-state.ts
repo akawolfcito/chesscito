@@ -47,6 +47,8 @@ export type ProPurchaseReceipt = {
 };
 
 export type UseProSheetStateOptions = {
+  /** Use when the host already owns the always-on entitlement display. */
+  deferStatusUntilOpen?: boolean;
   /** Fires AFTER the on-chain payment verifies — NOT on user-initiated
    *  close. Deferred via `requestAnimationFrame` so the dispatch lands
    *  after the sheet's exit transition starts (design-lock §6.4 race 1).
@@ -100,7 +102,8 @@ export function useProSheetState(
   const isCorrectChain =
     configuredChainId != null && chainId === configuredChainId;
 
-  const proQuery = useProStatus(address);
+  const [open, setOpen] = useState(false);
+  const proQuery = useProStatus(!options?.deferStatusUntilOpen || open ? address : undefined);
   const {
     status: proStatus,
     state: proState,
@@ -137,7 +140,6 @@ export function useProSheetState(
     [address, pack],
   );
 
-  const [open, setOpen] = useState(false);
   const [previewErrorMessage, setPreviewErrorMessage] = useState<string | null>(null);
   const [isRetryingVerify, setIsRetryingVerify] = useState(false);
   // Read synchronously inside the rail's error effect so a manual retry's
@@ -154,7 +156,7 @@ export function useProSheetState(
   // attempt regardless of what the outcome looks like.
   const [attemptToken, setAttemptToken] = useState(0);
 
-  const selection = useStablecoinTokenSelection(pack.priceUsd6);
+  const selection = useStablecoinTokenSelection(pack.priceUsd6, isProSalesEnabled());
   const tokenSymbol = selection.selectedSymbol ?? FALLBACK_TOKEN_SYMBOL;
 
   const handleVerified = useCallback(

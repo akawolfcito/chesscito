@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
 import { isAddress } from "viem";
 import { REDIS_KEYS } from "@/lib/coach/redis-keys";
-import { enforceOrigin, getRequestIp } from "@/lib/server/demo-signing";
+import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 import { enforceReadRateLimit } from "@/lib/server/rate-limit";
 import { getRedis } from "@/lib/server/redis";
 import { createLogger } from "@/lib/server/logger";
 import { recordRedisUsage } from "@/lib/server/redis-observability";
 
-const redis = getRedis();
+export const dynamic = "force-dynamic";
 const log = createLogger({ route: "/api/coach/credits" });
 
 const FREE_CREDITS = 3;
 
 export async function GET(req: Request) {
+  if (!COACH_AI_ENABLED) {
+    return NextResponse.json({ error: "coach_paused" }, { status: 404 });
+  }
+
+  const { enforceOrigin, getRequestIp } = await import("@/lib/server/demo-signing");
   // FAIL-CLOSED (D0.1) despite the GET verb and the name: this handler SEEDS
   // three free credits on first sight (the SETNX below). That makes it a
   // reward-granting path, and the policy for rewards is fail-closed — an
@@ -31,6 +36,7 @@ export async function GET(req: Request) {
   if (!wallet || !isAddress(wallet)) return NextResponse.json({ error: "Invalid wallet" }, { status: 400 });
 
   // Seed free credits on first query (atomic Lua script — no race window)
+  const redis = getRedis();
   const seeded = await redis.eval(
     `local s = redis.call("SETNX", KEYS[1], "1")
      if s == 1 then redis.call("SETNX", KEYS[2], ARGV[1]) end

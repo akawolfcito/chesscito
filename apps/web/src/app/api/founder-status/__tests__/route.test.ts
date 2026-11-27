@@ -207,7 +207,8 @@ describe("/api/founder-status", () => {
       vi.resetModules();
       vi.stubEnv("FOUNDER_STATUS_RPC_URL", "https://custom-founder-rpc.example.com");
       httpMock.mockClear();
-      await import("../route");
+      const { GET: getWithConfiguredTransport } = await import("../route");
+      await getWithConfiguredTransport(makeRequest(VALID_WALLET));
       expect(httpMock).toHaveBeenCalledWith("https://custom-founder-rpc.example.com");
     });
 
@@ -215,7 +216,8 @@ describe("/api/founder-status", () => {
       vi.resetModules();
       vi.stubEnv("FOUNDER_STATUS_RPC_URL", "");
       httpMock.mockClear();
-      await import("../route");
+      const { GET: getWithConfiguredTransport } = await import("../route");
+      await getWithConfiguredTransport(makeRequest(VALID_WALLET));
       expect(httpMock).toHaveBeenCalledWith("https://forno.celo.org");
     });
   });

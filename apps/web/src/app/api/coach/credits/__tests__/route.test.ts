@@ -1,8 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Redis from upstash — the route imports it at module load. Mock it
-// before importing the route so the real Redis.fromEnv() doesn't fire.
-// Use vi.hoisted so the ref exists when the mock factory runs.
+vi.mock("@/lib/coach/availability", () => ({ COACH_AI_ENABLED: true }));
+
 const redisMock = vi.hoisted(() => ({
   eval: vi.fn(),
   get: vi.fn(),

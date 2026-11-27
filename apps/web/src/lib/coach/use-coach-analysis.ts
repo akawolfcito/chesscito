@@ -110,7 +110,7 @@ export function useCoachAnalysis(input: CoachAnalysisInput): CoachAnalysisState 
   const { signMessageAsync } = useSignMessage();
   const wagmiChainId = useChainId();
   const activeLocaleHook = useLocale() as "en" | "es";
-  const proActiveHook = useIsProActive();
+  const proActiveHook = useIsProActive(COACH_AI_ENABLED && input.injected?.proActive === undefined);
 
   const address = input.injected?.address ?? input.walletAddress ?? wagmiAccount.address;
   // chainId is available for future use (e.g., multi-chain credits endpoint)

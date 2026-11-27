@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { isInboxEnabled } from "@/lib/feature-flags";
 import { countUnread, type InboxMessage } from "./types";
 
 /**
@@ -30,6 +31,7 @@ export function useInbox(wallet: string | undefined): {
   refresh: () => void;
   markRead: (id: string) => Promise<void>;
 } {
+  const enabled = isInboxEnabled();
   const [state, setState] = useState<InboxState>({ status: "idle" });
   const [token, setToken] = useState(0);
   // Guards a setState after unmount, and a response from a wallet the user has
@@ -38,7 +40,7 @@ export function useInbox(wallet: string | undefined): {
   activeWalletRef.current = wallet;
 
   useEffect(() => {
-    if (!wallet) {
+    if (!enabled || !wallet) {
       setState({ status: "idle" });
       return;
     }
@@ -67,13 +69,15 @@ export function useInbox(wallet: string | undefined): {
     return () => {
       cancelled = true;
     };
-  }, [wallet, token]);
+  }, [enabled, wallet, token]);
 
-  const refresh = useCallback(() => setToken((n) => n + 1), []);
+  const refresh = useCallback(() => {
+    if (enabled) setToken((n) => n + 1);
+  }, [enabled]);
 
   const markRead = useCallback(
     async (id: string) => {
-      if (!wallet) return;
+      if (!enabled || !wallet) return;
 
       /* Optimistic, and deliberately so: the badge has to drop the instant the
        * card opens. The server call is idempotent (`is("read_at", null)`), so a
@@ -98,10 +102,10 @@ export function useInbox(wallet: string | undefined): {
         // transaction. It reconciles on the next load.
       });
     },
-    [wallet],
+    [enabled, wallet],
   );
 
-  return { state, refresh, markRead };
+  return { state: enabled ? state : { status: "idle" }, refresh, markRead };
 }
 
 /** The number the badge needs, with no message bodies attached. */

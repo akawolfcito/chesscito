@@ -9,6 +9,7 @@ import {
 } from "wagmi";
 import { AccountSheet } from "@/components/account/account-sheet";
 import { daysRemaining } from "@/lib/pro/days-remaining";
+import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 import { useCoachCredits } from "@/lib/coach/use-coach-credits";
 import { truncateClaimError } from "@/lib/coach/claim-telemetry";
 import { formatWalletShort } from "@/lib/wallet/format";
@@ -79,7 +80,7 @@ import { useMintVictory } from "@/lib/coach/use-mint-victory";
 import { useSignedGameWrite } from "@/lib/coach/use-signed-game-write";
 import { postMintReceipt } from "@/lib/coach/post-mint-receipt";
 
-const ENABLE_COACH = process.env.NEXT_PUBLIC_ENABLE_COACH !== "false";
+const ENABLE_COACH = COACH_AI_ENABLED && process.env.NEXT_PUBLIC_ENABLE_COACH !== "false";
 
 // Import the pure X-close state machine. Logic lives in end-state-close-policy.ts
 // so tests can import it directly without pulling in the full page tree, and
@@ -187,7 +188,7 @@ function ArenaPageInner() {
   // themselves, which made them unmountable without a WagmiProvider — and so
   // unphotographable by the /dev VR fixtures). One call, passed down as a prop.
   const isProActive = useIsProActive();
-  const proSheet = useProSheetState();
+  const proSheet = useProSheetState({ deferStatusUntilOpen: isPlayMode() });
   // Account sheet (extracted 2026-07-07) — arena mounts the SAME sheet as
   // learn/exercises so the account entry opens in-mode (play `/exercises` is
   // cross-mode-redirected, so a route-based open would leave the surface).
@@ -1121,7 +1122,7 @@ function ArenaPageInner() {
   }, [arenaCoachTelemetry, coach, proActiveCached, proSheet]);
 
   useEffect(() => {
-    if (!isEndState || !showEndOverlay || coach.phase !== "idle") {
+    if (!ENABLE_COACH || !isEndState || !showEndOverlay || coach.phase !== "idle") {
       coachPreviewViewedRef.current = null;
       return;
     }
