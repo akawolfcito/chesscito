@@ -22,8 +22,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Verify production Google font loader
+      - name: Verify legacy Next.js font compatibility patch
         run: node --test apps/web/scripts/__tests__/google-font-loader.test.cjs
+
+      - name: Verify vendored web fonts
+        run: node --test apps/web/scripts/__tests__/local-font-assets.test.cjs
 
       - name: Run web tests
         working-directory: apps/web

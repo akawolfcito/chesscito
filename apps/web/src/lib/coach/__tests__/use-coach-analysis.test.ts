@@ -41,6 +41,7 @@ describe("useCoachAnalysis (skeleton)", () => {
   };
 
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
     vi.restoreAllMocks();
     localStorage.clear();
     // jsdom does not seed navigator.onLine; the hook's offline-guard would

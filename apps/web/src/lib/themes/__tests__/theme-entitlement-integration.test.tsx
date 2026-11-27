@@ -40,6 +40,7 @@ function Subject({ queryClient }: { queryClient: QueryClient }) {
 }
 
 beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
   accountAddress = undefined;
   THEMES["candy-forest"].assets["hub.training"] = {
     default: "/art/default-training",

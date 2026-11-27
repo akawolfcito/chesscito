@@ -61,6 +61,8 @@ vi.mock("@/components/pro/pro-sheet", () => ({
   ProSheet: () => null,
 }));
 
+vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
+
 describe("<ProfileSheet>", () => {
   it("renders banner, stats section, wallet/network rows, disconnect link", () => {
     render(<ProfileSheet open onOpenChange={() => {}} />);

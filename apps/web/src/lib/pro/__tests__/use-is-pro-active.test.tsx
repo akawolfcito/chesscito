@@ -45,6 +45,7 @@ function setRemote(value: {
 
 describe("useIsProActive hardening", () => {
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
     useAccountMock.mockReset();
     useProStatusMock.mockReset();
     window.localStorage.clear();

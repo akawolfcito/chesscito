@@ -123,6 +123,7 @@ function mockFetchOk(body: Record<string, unknown>) {
 }
 
 beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
   salesEnabled.mockReturnValue(true);
   process.env.NEXT_PUBLIC_CHESSCITO_TREASURY_ADDRESS = TREASURY;
   useAccountMock.mockReset();

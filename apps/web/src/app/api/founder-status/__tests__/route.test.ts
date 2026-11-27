@@ -59,6 +59,7 @@ function makeRequest(wallet: string | null) {
 describe("/api/founder-status", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_FOUNDER_BADGE_ENABLED", "true");
     redisMock.get.mockResolvedValue(null);
     redisMock.set.mockResolvedValue("OK");
     // Default: a small range so tests don't need many chunks.

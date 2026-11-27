@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { beforeEach, describe, it, expect, vi, afterEach } from "vitest";
 
 const salesEnabled = vi.hoisted(() => vi.fn(() => true));
 vi.mock("@/lib/pro/sales-policy", () => ({ isProSalesEnabled: salesEnabled }));
@@ -48,6 +48,8 @@ function renderSheet(overrides: Partial<ProSheetProps> = {}) {
   render(<ProSheet {...props} />);
   return handlers;
 }
+
+beforeEach(() => vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true"));
 
 describe("ProSheet", () => {
 

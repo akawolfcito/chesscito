@@ -2,10 +2,9 @@ import { expect, test } from "@playwright/test";
 
 const walletOne = "0x0000000000000000000000000000000000000001";
 const walletTwo = "0x0000000000000000000000000000000000000002";
-const pausedRoutes = ["/api/founder-status", "/api/inbox", "/api/coach/credits"];
+const pausedRoutes = ["/api/founder-status", "/api/inbox", "/api/pro/status", "/api/coach/credits"];
 const measuredRoutes = [
   ...pausedRoutes,
-  "/api/pro/status",
   "/api/coach/history",
   "/api/my-victories",
 ];
@@ -21,11 +20,14 @@ test("mobile navigation measures feature requests with a simulated MiniPay walle
   await page.emulateMedia({ reducedMotion: "reduce" });
   const origin = new URL(baseURL!).origin;
   const requests: { step: string; path: string }[] = [];
+  const fontHosts = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
   let step = "guest Home";
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.origin === origin && measuredRoutes.includes(url.pathname)) {
+    if (url.origin === origin && url.pathname.startsWith("/api/")) {
       requests.push({ step, path: url.pathname });
+    } else if (fontHosts.has(url.hostname)) {
+      requests.push({ step, path: url.hostname });
     }
   });
 
@@ -53,10 +55,11 @@ test("mobile navigation measures feature requests with a simulated MiniPay walle
     type Listener = (payload: unknown) => void;
     const listeners = new Map<string, Set<Listener>>();
     let current = sessionStorage.getItem("phase1:wallet");
-    const connect = (address: string) => {
+    const connect = (address: string | null) => {
       current = address;
-      sessionStorage.setItem("phase1:wallet", address);
-      for (const listener of listeners.get("accountsChanged") ?? []) listener([address]);
+      if (address) sessionStorage.setItem("phase1:wallet", address);
+      else sessionStorage.removeItem("phase1:wallet");
+      for (const listener of listeners.get("accountsChanged") ?? []) listener(address ? [address] : []);
     };
     Object.assign(window, {
       setPhase1Wallet: connect,
@@ -89,43 +92,49 @@ test("mobile navigation measures feature requests with a simulated MiniPay walle
     full: "Chesscito Hub",
   }[mode as "play" | "learn" | "full"];
   const home = page.getByLabel(hubName, { exact: true });
-  const settle = () => page.waitForLoadState("networkidle");
-  async function setWallet(address: string, reload = false) {
-    const status = page.waitForResponse((response) => {
-      const url = new URL(response.url());
-      return url.pathname === "/api/pro/status" && url.searchParams.get("wallet") === address;
-    });
+  const walletButton = page.getByRole("button", { name: /connect wallet/i }).first();
+  const injectedBranch = page.locator('[data-wallet-branch="injected"]');
+  const settle = () => page.evaluate(() => new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+  async function setWallet(address: string | null, reload = false) {
     await page.evaluate((value) => {
-      const mockWallet = window as Window & { setPhase1Wallet?: (address: string) => void };
+      const mockWallet = window as Window & { setPhase1Wallet?: (address: string | null) => void };
       if (!mockWallet.setPhase1Wallet) throw new Error("MiniPay test wallet was not injected");
       mockWallet.setPhase1Wallet(value);
     }, address);
     if (reload) await page.reload();
-    expect((await status).ok()).toBe(true);
+    await expect(injectedBranch).toHaveCount(1);
+    await expect(walletButton).toHaveCount(address ? 0 : 1);
     await settle();
   }
 
   await page.goto("/");
   await expect(home).toBeVisible();
+  await expect(walletButton).toBeVisible();
   await settle();
 
   step = "wallet connection";
   await setWallet(walletOne, true);
   await expect(home).toBeVisible();
 
-  if (mode === "play") {
+  if (mode === "play" || mode === "full") {
     step = "Arena";
-    await page.getByRole("button", { name: "Duel: pick your rival and play a full match" }).click();
+    if (mode === "play") {
+      await page.getByRole("button", { name: "Duel: pick your rival and play a full match" }).click();
+    } else {
+      await page.goto("/arena?fresh=1");
+    }
     await expect(page.getByTestId("arena-difficulty-selector")).toBeVisible();
     await settle();
 
-    step = "PRO entitlement";
-    const account = page.getByTestId("arena-account-chip");
-    await expect(account).toContainText(/PRO ·/);
-    await account.click();
-    await page.getByRole("button", { name: /Manage PRO/ }).click();
-    await expect(page.getByTestId("pro-active-banner")).toBeVisible();
-    await page.getByTestId("pro-close").click();
+    step = "Account";
+    await page.getByTestId("arena-account-chip").click();
+    await expect(page.getByRole("button", { name: "Close account" })).toBeVisible();
+    if (!baseline) {
+      await expect(page.getByRole("button", { name: /manage pro|view pro|founder badge/i })).toHaveCount(0);
+    }
+    await page.getByRole("button", { name: "Close account" }).click();
 
     step = "Shop";
     await page.locator('[data-dock-id="shop"]').getByRole("button").click();
@@ -144,7 +153,7 @@ test("mobile navigation measures feature requests with a simulated MiniPay walle
     await expect(page.locator("button[data-square]")).toHaveCount(64);
     await settle();
 
-    step = "finish match";
+    step = "abandon match";
     await page.getByRole("button", { name: "Resign", exact: true }).click();
     await page.getByTestId("arena-resign-confirm").click();
     await expect(page.getByText("You resigned", { exact: true }).first()).toBeVisible();
@@ -154,6 +163,22 @@ test("mobile navigation measures feature requests with a simulated MiniPay walle
     await page.getByRole("button", { name: "Close", exact: true }).click();
     await expect(home).toBeVisible();
     await settle();
+
+    step = "checkmate result fixture";
+    await page.goto("/dev/arena-end-state?variant=checkmate");
+    await expect(page.getByTestId("dev-arena-end-state-root")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Close", exact: true })).toBeVisible();
+
+    step = "on-demand Coach history";
+    const history = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.origin === origin && url.pathname === "/api/coach/history";
+    });
+    await page.goto("/coach/history");
+    await expect(page.getByRole("heading", { name: "JOURNAL", exact: true })).toBeVisible();
+    await history;
+    await page.goto("/");
+    await expect(home).toBeVisible();
   }
 
   step = "return from background";
@@ -167,24 +192,50 @@ test("mobile navigation measures feature requests with a simulated MiniPay walle
   await settle();
 
   step = "wallet change";
+  const changedWallet = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return url.origin === origin && url.pathname === "/api/peones/balance" &&
+      url.searchParams.get("wallet") === walletTwo;
+  });
   await setWallet(walletTwo);
+  await changedWallet;
 
-  const rows = measuredRoutes.map((path) => ({
+  step = "wallet disconnection";
+  await setWallet(null);
+  step = "wallet reconnection and reload";
+  await setWallet(walletOne, true);
+  await expect(home).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  if (!baseline) {
+    const loaded = await page.evaluate(async () => {
+      const styles = [
+        '400 16px "Fredoka"', '700 16px "Fredoka"', '300 16px "Rowdies"',
+        '400 16px "Rowdies"', '700 16px "Rowdies"', '400 16px "Lilita One"',
+      ];
+      const faces = await Promise.all(styles.map((style) => document.fonts.load(style, "Chesscito Ágil")));
+      return faces.map((matches) => matches.some((face) => face.status === "loaded"));
+    });
+    expect(loaded).toEqual([true, true, true, true, true, true]);
+  }
+  await page.screenshot({ animations: "disabled", path: testInfo.outputPath(`${mode}-home.png`) });
+
+  const rows = [...measuredRoutes, ...fontHosts].map((path) => ({
     path,
     requests: requests.filter((request) => request.path === path).length,
   }));
+  const apiTotal = requests.filter(({ path }) => path.startsWith("/api/")).length;
   await testInfo.attach("feature-requests", {
-    body: JSON.stringify({ mode, rows, requests }, null, 2),
+    body: JSON.stringify({ mode, rows, apiTotal, requests }, null, 2),
     contentType: "application/json",
   });
-  console.log(JSON.stringify({ mode, rows }));
+  console.log(JSON.stringify({ mode, rows, apiTotal }));
   if (!baseline) {
-    for (const path of pausedRoutes) {
-      if (mode === "full" && path === "/api/founder-status") continue;
+    await expect(home.getByRole("button", { name: /inbox|founder badge|manage pro|view pro|unlock pro/i })).toHaveCount(0);
+    for (const path of [...pausedRoutes, ...fontHosts]) {
       expect(requests.filter((request) => request.path === path), path).toHaveLength(0);
     }
     if (mode === "play") {
-      expect(requests.filter((request) => request.path === "/api/my-victories")).toHaveLength(0);
+      expect(requests.filter(({ path, step }) => path === "/api/my-victories" && /Home|Hub|wallet/.test(step))).toHaveLength(0);
     }
   }
 });

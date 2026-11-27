@@ -33,6 +33,7 @@ function Subject() {
 }
 
 beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
   entitlement.active = false;
   entitlement.loading = true;
   entitlement.status = "loading";

@@ -13,6 +13,7 @@ describe("useProStatus", () => {
   let wrapper: ({ children }: { children: ReactNode }) => React.JSX.Element;
 
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
     fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     queryClient = new QueryClient({

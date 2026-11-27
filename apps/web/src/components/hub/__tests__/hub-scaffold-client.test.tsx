@@ -176,6 +176,7 @@ function setBadges(claimed: boolean[]) {
 }
 
 beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
   pushMock.mockReset();
   useAccountMock.mockReset();
   useChainIdMock.mockReset();
@@ -680,6 +681,7 @@ describe("HubScaffoldClient — Lite Mode", () => {
       isPlayMode: () => false,
       isFounderBadgeEnabled: () => false,
       isInboxEnabled: () => false,
+      isProEnabled: () => false,
       // Sales ON here on purpose: these cases are about Lite-mode navigation,
       // telemetry and the challenge card's own rendering. The 2026-08-25 pause
       // is covered by its own suite (`sales-paused.test.ts`); leaving it off

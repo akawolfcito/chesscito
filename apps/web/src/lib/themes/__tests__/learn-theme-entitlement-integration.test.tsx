@@ -7,6 +7,7 @@ import { HubProBadge } from "@/components/hub/hub-pro-badge";
 const WALLET = "0xaaaabbbbccccddddeeeeffff0000111122223333";
 
 vi.mock("@/lib/feature-flags", () => ({
+  isProEnabled: () => true,
   CHESSCITO_MODE: "learn",
   CHESSCITO_LITE_MODE: true,
 }));

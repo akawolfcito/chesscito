@@ -16,7 +16,10 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 
-vi.mock("@/lib/feature-flags", () => ({ isPlayMode: () => true }));
+vi.mock("@/lib/feature-flags", async (original) => ({
+  ...await original<typeof import("@/lib/feature-flags")>(),
+  isPlayMode: () => true,
+}));
 
 const pushMock = vi.fn();
 vi.mock("@/i18n/navigation", () => ({

@@ -19,7 +19,10 @@ import type { DailyTacticData } from "@/lib/daily/daily-puzzles";
  * + mocking `wagmi`'s `useAccount`/`useSignMessage`).
  */
 
-vi.mock("@/lib/feature-flags", () => ({ CHESSCITO_LITE_MODE: true }));
+vi.mock("@/lib/feature-flags", async (original) => ({
+  ...await original<typeof import("@/lib/feature-flags")>(),
+  CHESSCITO_LITE_MODE: true,
+}));
 
 const PUZZLE: DailyTacticData = {
   id: "test-dt-rook-1",

@@ -40,6 +40,7 @@ describe("GET /api/pro/status", () => {
   const NOW = 1_700_000_000_000;
 
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
     mockedOrigin.mockReset();
     mockedRate.mockReset();
     redisMock.get.mockReset();

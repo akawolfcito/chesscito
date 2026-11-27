@@ -185,6 +185,7 @@ vi.mock("@/lib/errors", () => ({
 import { useShopSheetState } from "../use-shop-sheet-state";
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_FOUNDER_BADGE_ENABLED", "true");
   salesEnabled.mockReturnValue(true);
   vi.clearAllMocks();
   setReadContractsState({ catalog: undefined, balances: undefined });
@@ -490,12 +491,12 @@ describe("useShopSheetState — PRO redirects to the rail ProSheet, no approve+b
   });
 });
 
-it("disables the PRO catalog item even when the contract enables it", () => {
+it("omits the PRO catalog item even when the contract enables it", () => {
   salesEnabled.mockReturnValue(false);
   setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
   const onSelectProItem = vi.fn();
   const { result } = renderHook(() => useShopSheetState({ onSelectProItem }));
-  expect(result.current.sheetProps.items.find((item) => item.itemId === 6n)?.enabled).toBe(false);
+  expect(result.current.sheetProps.items.find((item) => item.itemId === 6n)).toBeUndefined();
   act(() => result.current.sheetProps.onSelectItem(6n));
   expect(onSelectProItem).not.toHaveBeenCalled();
   expect(result.current.confirmProps.open).toBe(false);
