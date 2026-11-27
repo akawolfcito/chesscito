@@ -1,5 +1,6 @@
 "use client";
 
+import { isProEnabled } from "@/lib/feature-flags";
 import { useEffect } from "react";
 import { useAccount } from "wagmi";
 
@@ -129,7 +130,7 @@ function staleServerEntitlement(status: ProStatus | null): StaleProEntitlement |
  */
 export function useProEntitlement(enabled = true): ProEntitlementState {
   const { address } = useAccount();
-  const wallet = enabled ? address?.toLowerCase() : undefined;
+  const wallet = enabled && isProEnabled() ? address?.toLowerCase() : undefined;
   const remote = useProStatus(wallet);
   const { status } = remote;
 

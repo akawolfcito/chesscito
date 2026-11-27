@@ -2,13 +2,12 @@ import { NextResponse } from "next/server";
 import { getRedis } from "@/lib/server/redis";
 import { isAddress } from "viem";
 import { REDIS_KEYS } from "@/lib/coach/redis-keys";
-import { enforceOrigin } from "@/lib/server/demo-signing";
+import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 import type { JobStatus } from "@/lib/coach/types";
 import { createLogger } from "@/lib/server/logger";
 import { recordRedisUsage } from "@/lib/server/redis-observability";
 import { UUID_RE } from "@/lib/coach/game-persistence";
 
-const redis = getRedis();
 const log = createLogger({ route: "/api/coach/job/[id]" });
 
 function pollAttempt(request: Request): number | undefined {
@@ -17,6 +16,15 @@ function pollAttempt(request: Request): number | undefined {
 }
 
 export async function GET(req: Request, { params }: { params: { id: string } }) {
+  if (!COACH_AI_ENABLED) {
+    // Existing clients stop polling when they receive a terminal job status.
+    return NextResponse.json(
+      { status: "failed", error: "coach_paused", reason: "Coach is paused" },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const { enforceOrigin } = await import("@/lib/server/demo-signing");
   try {
     enforceOrigin(req);
   } catch {
@@ -32,7 +40,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     return NextResponse.json({ error: "Missing or invalid wallet" }, { status: 400 });
   }
 
-  const job = await redis.get<JobStatus & { wallet?: string; gameId?: string }>(REDIS_KEYS.job(jobId));
+  const job = await getRedis().get<JobStatus & { wallet?: string; gameId?: string }>(REDIS_KEYS.job(jobId));
   if (!job) {
     recordRedisUsage(log, {
       redis_feature: "coach_analyze",

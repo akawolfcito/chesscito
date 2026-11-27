@@ -1,5 +1,6 @@
 "use client";
 
+import { isProEnabled } from "@/lib/feature-flags";
 import { isProSalesEnabled } from "@/lib/pro/sales-policy";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -252,6 +253,7 @@ export function useProSheetState(
   const sourceRef = useRef<string>("/");
 
   const openSheet = useCallback(() => {
+    if (!isProEnabled()) return;
     sourceRef.current = livePathname ?? "/";
     setOpen(true);
   }, [livePathname]);

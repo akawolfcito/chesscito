@@ -95,6 +95,7 @@ type HubScaffoldProps = {
   isWalletConnected?: boolean;
   onConnectTap?: () => void;
   showPremiumSlot?: boolean;
+  showPro?: boolean;
   /** Contextual Hero CTA (SPEC 1 D2). When provided, supersedes the
    *  legacy `<PrimaryPlayCta>` hero with a label/sub two-line button
    *  tinted amber (default) or blue (daily-pending). Legacy
@@ -153,6 +154,7 @@ export function HubScaffold({
   isWalletConnected = true,
   onConnectTap,
   showPremiumSlot = false,
+  showPro = true,
   heroCta,
   onArenaPress,
   miniArenaUnlocked = false,
@@ -223,7 +225,7 @@ export function HubScaffold({
                 <span>{tHud("connectLabel")}</span>
               </button>
             ) : null}
-            {wrap(
+            {showPro && wrap(
               "HubProBadge",
               <HubProBadge
                 active={pro.active}
@@ -316,7 +318,7 @@ export function HubScaffold({
           </div>
         </div>
         <div className="hub-scaffold-side hub-scaffold-side--right">
-          {showPremiumSlot ? (
+          {showPro && showPremiumSlot ? (
             <>
               <div className="hub-scaffold-rail-header" data-rail="right">
                 {tRailLabels("unlockLabel")}

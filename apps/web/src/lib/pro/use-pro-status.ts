@@ -1,5 +1,6 @@
 "use client";
 
+import { isProEnabled } from "@/lib/feature-flags";
 import { useQuery } from "@tanstack/react-query";
 
 export type ProStatus = {
@@ -68,7 +69,7 @@ export const proStatusQueryKey = (wallet: string | undefined) =>
  *    the last successful body, but it is exposed only as `staleStatus`; the
  *    authoritative `status` becomes null until another successful response. */
 export function useProStatus(wallet?: string): UseProStatusReturn {
-  const normalizedWallet = normalizeProWallet(wallet);
+  const normalizedWallet = isProEnabled() ? normalizeProWallet(wallet) : undefined;
   const query = useQuery({
     queryKey: proStatusQueryKey(normalizedWallet),
     enabled: Boolean(normalizedWallet),

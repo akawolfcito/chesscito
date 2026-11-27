@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAddress } from "viem";
 import { isProActive } from "@/lib/pro/is-active";
-import { enforceOrigin, getRequestIp } from "@/lib/server/demo-signing";
+import { isProEnabled } from "@/lib/feature-flags";
 import { checkRateLimit } from "@/lib/server/rate-limit";
 import { createLogger } from "@/lib/server/logger";
 import { recordRedisUsage } from "@/lib/server/redis-observability";
@@ -20,6 +20,11 @@ export const dynamic = "force-dynamic";
  *  may omit Origin/Referer on same-site fetches, behaves consistently
  *  across the two endpoints. */
 export async function GET(req: Request) {
+  if (!isProEnabled()) {
+    return NextResponse.json({ error: "pro_paused" }, { status: 404 });
+  }
+
+  const { enforceOrigin, getRequestIp } = await import("@/lib/server/demo-signing");
   try {
     enforceOrigin(req);
   } catch (err) {

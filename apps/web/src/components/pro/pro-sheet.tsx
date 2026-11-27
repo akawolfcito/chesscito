@@ -1,5 +1,6 @@
 "use client";
 
+import { isProEnabled } from "@/lib/feature-flags";
 import { isProSalesEnabled } from "@/lib/pro/sales-policy";
 
 import { useEffect, useRef, useState } from "react";
@@ -150,6 +151,10 @@ function resolveCta({
  *  copy is intentionally fixed; the legacy NEXT_PUBLIC_ENABLE_COACH
  *  branching is gone — Coach is shipped, no fallback copy needed. */
 export function ProSheet(props: ProSheetProps) {
+  return isProEnabled() ? <EnabledProSheet {...props} /> : null;
+}
+
+function EnabledProSheet(props: ProSheetProps) {
   const {
     open,
     onOpenChange,

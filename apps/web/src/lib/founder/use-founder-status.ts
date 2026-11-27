@@ -54,7 +54,7 @@ function writeCache(wallet: string, active: boolean): void {
  * block field; that's reserved for a future "Founder since {date}"
  * surface.
  */
-export function useFounderStatus(): boolean {
+export function useFounderStatus(): boolean | null {
   const { address } = useAccount();
   const wallet = address?.toLowerCase();
 
@@ -91,5 +91,5 @@ export function useFounderStatus(): boolean {
     };
   }, [enabled, wallet]);
 
-  return enabled && active;
+  return enabled ? active : null;
 }

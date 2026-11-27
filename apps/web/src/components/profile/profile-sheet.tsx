@@ -31,7 +31,7 @@ import {
 import { useProSheetState } from "@/lib/pro/use-pro-sheet-state";
 import { daysRemaining } from "@/lib/pro/days-remaining";
 import { ProSheet } from "@/components/pro/pro-sheet";
-import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
+import { CHESSCITO_LITE_MODE, isProEnabled } from "@/lib/feature-flags";
 import type { Claim } from "@/lib/claims/queue";
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void };
@@ -357,7 +357,7 @@ export function ProfileSheet({ open, onOpenChange }: Props) {
          *  - Active: days left + renew CTA. CTA gains emphasis when
          *    expiring (≤ 7 days).
          *  - Expired: post-expire copy + renew CTA. */}
-        {!CHESSCITO_LITE_MODE && proRowState.kind !== "hidden" && (
+        {!CHESSCITO_LITE_MODE && isProEnabled() && proRowState.kind !== "hidden" && (
           <section
             aria-label={tPro("label")}
             className="mt-3 rounded-2xl border px-3 py-3"

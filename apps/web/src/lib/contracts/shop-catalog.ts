@@ -1,4 +1,4 @@
-import { isFounderBadgeEnabled, isPlayMode } from "@/lib/feature-flags";
+import { isFounderBadgeEnabled } from "@/lib/feature-flags";
 import { isProSalesEnabled } from "@/lib/pro/sales-policy";
 
 /** Founder Badge id — kept here so anything that needs to special-case
@@ -71,7 +71,7 @@ export const SHOP_ITEMS: readonly ShopCatalogEntry[] = [
 
 export function getAvailableShopItems(): readonly ShopCatalogEntry[] {
   const founderEnabled = isFounderBadgeEnabled();
-  const showProItem = !isPlayMode() || isProSalesEnabled();
+  const showProItem = isProSalesEnabled();
   return SHOP_ITEMS.filter(({ copyKey }) =>
     copyKey === "founderBadge" ? founderEnabled : showProItem,
   );

@@ -139,11 +139,14 @@ export function isSeasonPassSalesEnabled(): boolean {
   return process.env.NEXT_PUBLIC_SEASON_PASS_SALES_ENABLED === "true";
 }
 
-/** Play ships with Founder hibernated. Full keeps its ownership display. */
+/** Founder is paused in every mode by default. Learn has no Founder surface. */
 export function isFounderBadgeEnabled(): boolean {
-  const mode = resolveChesscitoMode();
-  const configured = process.env.NEXT_PUBLIC_FOUNDER_BADGE_ENABLED;
-  return mode !== "learn" && (configured === undefined ? mode === "full" : configured === "true");
+  return resolveChesscitoMode() !== "learn" &&
+    process.env.NEXT_PUBLIC_FOUNDER_BADGE_ENABLED === "true";
+}
+
+export function isProEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PRO_ENABLED === "true";
 }
 
 /** Inbox ships paused in all modes. */

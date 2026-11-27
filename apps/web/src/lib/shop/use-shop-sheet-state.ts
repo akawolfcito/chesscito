@@ -378,7 +378,8 @@ export function useShopSheetState(
 
   const handleSelectItem = useCallback(
     (itemId: bigint) => {
-      if (itemId === PRO_ITEM_ID && !isProSalesEnabled()) return;
+      const item = shopCatalog.find((candidate) => candidate.itemId === itemId);
+      if (!item || (itemId === PRO_ITEM_ID && !isProSalesEnabled())) return;
       // PRO no longer buys through approve+buyItem — redirect to the
       // caller's rail-based <ProSheet> and skip the confirm sheet
       // entirely. Founder Badge (and any future approve+buyItem item)
@@ -389,10 +390,7 @@ export function useShopSheetState(
         return;
       }
       setSelectedItemId(itemId);
-      const item = shopCatalog.find((i) => i.itemId === itemId);
-      if (item) {
-        setPaymentToken(selectPaymentToken(item.onChainPrice, itemId));
-      }
+      setPaymentToken(selectPaymentToken(item.onChainPrice, itemId));
       setOpen(false);
       setConfirmOpen(true);
     },

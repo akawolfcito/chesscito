@@ -1,5 +1,6 @@
 "use client";
 
+import { isProEnabled } from "@/lib/feature-flags";
 import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 import { useCallback, useRef, useState } from "react";
 import { useAccount, useChainId, useSignMessage } from "wagmi";
@@ -169,7 +170,7 @@ export function useCoachAnalysis(input: CoachAnalysisInput): CoachAnalysisState 
       // fetch if still false (covers landing directly on /arena before the hook
       // settles — mirrors the arena/page.tsx pattern).
       let resolvedProActive = proActive;
-      if (!resolvedProActive) {
+      if (isProEnabled() && !resolvedProActive) {
         try {
           const proRes = await fetch(`/api/pro/status?wallet=${address}`, { signal });
           if (proRes.ok) {

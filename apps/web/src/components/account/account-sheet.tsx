@@ -18,7 +18,7 @@ import { useMiniPay } from "@/hooks/use-minipay";
 import { useShieldsCount } from "@/lib/shop/use-shields-count";
 import { useFounderStatus } from "@/lib/founder/use-founder-status";
 import { daysRemaining } from "@/lib/pro/days-remaining";
-import { CHESSCITO_LITE_MODE, isFounderBadgeEnabled } from "@/lib/feature-flags";
+import { CHESSCITO_LITE_MODE, isFounderBadgeEnabled, isProEnabled } from "@/lib/feature-flags";
 import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 
 function networkName(chainId: number | undefined, unknownLabel: string) {
@@ -205,8 +205,7 @@ export function AccountSheet({
               </span>
             </div>
 
-            {/* Manage PRO — hidden in Lite (no Shop/PRO monetization surface) */}
-            {!CHESSCITO_LITE_MODE && (
+            {!CHESSCITO_LITE_MODE && isProEnabled() && (
             <button
               type="button"
               onClick={onManagePro}

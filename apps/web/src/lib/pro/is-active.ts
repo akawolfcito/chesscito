@@ -1,3 +1,4 @@
+import { isProEnabled } from "@/lib/feature-flags";
 import { readProStatus, type ProStatus } from "./expiry-reader";
 import { redisProExpiryReader } from "./redis-expiry-reader";
 
@@ -15,5 +16,6 @@ export type { ProStatus } from "./expiry-reader";
  *  returned `active` boolean. Errors from Redis itself surface as a
  *  rejected promise (caller decides whether to treat as no-PRO). */
 export async function isProActive(wallet: string): Promise<ProStatus> {
+  if (!isProEnabled()) return { active: false, expiresAt: null };
   return readProStatus(redisProExpiryReader, wallet);
 }

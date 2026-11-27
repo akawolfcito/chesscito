@@ -54,7 +54,7 @@ import {
 import { track } from "@/lib/telemetry";
 import { deriveRewardTiles } from "@/lib/hub/derive-reward-tiles";
 import { MiniGamesSlot } from "@/components/hub/minigames-slot";
-import { isInboxEnabled } from "@/lib/feature-flags";
+import { isInboxEnabled, isProEnabled } from "@/lib/feature-flags";
 import { InboxChip } from "@/components/inbox/inbox-chip";
 import {
   CHESSCITO_LITE_MODE,
@@ -593,6 +593,7 @@ export function LearnHubClient({
         />
       ) : (
       <HubScaffold
+        showPro={isProEnabled()}
         trophies={trophies}
         pro={pro}
         shields={null}
@@ -618,7 +619,7 @@ export function LearnHubClient({
           // Same TrophiesBody renders, no bounce loop, deep-linkable.
           router.push("/trophies");
         }}
-        onProTap={CHESSCITO_LITE_MODE ? undefined : () => {
+        onProTap={CHESSCITO_LITE_MODE || !isProEnabled() ? undefined : () => {
           track("hub_pro_chip_tap", { pro_active: pro.active });
           // M1 funnel (Commit 6) — monetization-namespaced tap with
           // daysRemaining payload, parallel to the legacy event.
@@ -633,17 +634,17 @@ export function LearnHubClient({
         }}
         onCoachTap={CHESSCITO_LITE_MODE ? undefined : () => {
           track("hub_coach_chip_tap", { pro_active: pro.active });
-          if (pro.active) {
+          if (pro.active || !isProEnabled()) {
             router.push("/coach/history");
           } else {
             proSheet.openSheet();
           }
         }}
-        onProTilePress={CHESSCITO_LITE_MODE ? undefined : () => {
+        onProTilePress={CHESSCITO_LITE_MODE || !isProEnabled() ? undefined : () => {
           track("hub_pro_tile_tap", { pro_active: pro.active });
           proSheet.openSheet();
         }}
-        onPremiumTap={CHESSCITO_LITE_MODE ? undefined : () => {
+        onPremiumTap={CHESSCITO_LITE_MODE || !isProEnabled() ? undefined : () => {
           track("hub_premium_slot_tap", { pro_active: pro.active });
           proSheet.openSheet();
         }}

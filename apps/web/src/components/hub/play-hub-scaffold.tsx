@@ -10,6 +10,7 @@ import { CandyIcon } from "@/components/redesign/candy-icon";
 import { hapticTap } from "@/lib/haptics";
 import type { PeonesBalanceState } from "@/lib/peones/use-peones-balance";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
+import { isProEnabled } from "@/lib/feature-flags";
 import type { ProDisplayState } from "@/lib/pro/use-is-pro-active";
 
 type PlayHubScaffoldProps = {
@@ -235,7 +236,7 @@ export function PlayHubScaffold({
                 ariaLabel={tPlay("shopAriaLabel")}
                 onClick={onShopTap}
               />
-              <HubActionTile
+              {isProEnabled() && <HubActionTile
                 className="play-hub-path-tile"
                 tourTarget="pro"
                 iconSlot="hub.pro-chip"
@@ -256,7 +257,7 @@ export function PlayHubScaffold({
                     </span>
                   ) : undefined
                 }
-              />
+              />}
             </>
           ) : null}
         </div>
