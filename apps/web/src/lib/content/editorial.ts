@@ -3976,7 +3976,16 @@ export const PEONES_DELTA_COPY = {
   } as const,
 } as const;
 
+export const PROGRESSIVE_HINT_COPY = {
+  path: "Hint 1 of 3: origin {origin}",
+  target: "Hint 2 of 3: destination {square}",
+  move: "Hint 3 of 3: move from {origin} to {square}",
+} as const;
+
 export const PEONES_HINT_COPY = {
+  progressivePurchase: "Unlock three hints for this attempt.",
+  getPeones: "Get Peones",
+  getPeonesForHint: "Get Peones for a hint",
   button: "Hint \u00b7 2 Peones",
   /** Nano label under the action-row pin (founder 2026-06-11: HINT
    *  sits in the dock action row like SAVE/CLAIM). Cost detail stays
@@ -4031,9 +4040,12 @@ export const GET_PEONES_COPY = {
   credited: "+{count} Peones credited",
   /** Post-purchase balance, read from the verified receipt. */
   newBalance: "New balance: {balance}",
-  /** Names the three sinks. A first-time buyer has no model of where
+  /** Names available uses. A first-time buyer has no model of where
    *  Peones go, and the purchase reads as abstract without it. */
-  usage: "Spend them on Hints, Shields and Coach.",
+  usage: "Use Peones for hints and shield rescues.",
+  hintPurpose: "A hint highlights your next square for {cost} Peones. Top up, then return to this exercise.",
+  hintReady: "Your Peones are ready. Return to your exercise and tap Hint to use {cost} Peones.",
+  backToExercise: "Back to exercise",
   duplicate: "Already credited (no double charge)",
   done: "Done",
   pay: "Pay {price}",

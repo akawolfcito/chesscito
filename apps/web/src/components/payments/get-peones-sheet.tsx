@@ -9,6 +9,7 @@ import { CandyIcon } from "@/components/redesign/candy-icon";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
 import { PrincipalButton } from "@/components/scene-rooted/principal-button";
 import { formatUsd } from "@/lib/contracts/tokens";
+import { SPEND_COST_BY_TARGET } from "@/lib/peones/spend-service";
 import {
   clampPeonesAmount,
   getPeonesPack,
@@ -34,6 +35,8 @@ export type GetPeonesSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: (result: PaymentRailResult) => void;
+  /** Explain the benefit that led the player to top up. */
+  purpose?: "hint";
   /** Opening amount for the stepper. Snapped onto the buyable ladder rather
    *  than rejected, so a caller asking for "about 40" gets 40 and a caller
    *  asking for nonsense gets the default instead of a broken sheet. */
@@ -92,6 +95,7 @@ export function GetPeonesSheet({
   onSuccess,
   scrimZClassName = "z-[55]",
   initialAmount,
+  purpose,
 }: GetPeonesSheetProps) {
   const t = useTranslations("GET_PEONES_COPY");
   const [amount, setAmount] = useState<PeonesAmount>(() =>
@@ -186,13 +190,15 @@ export function GetPeonesSheet({
               ) : null}
               {/* What the currency is FOR. A player who just bought their
                *  first pack has no model of where Peones go; naming the
-               *  three sinks is the cheapest way to make the purchase
+               *  available uses makes the purchase
                *  legible. Static copy — no new infrastructure. */}
               <p
                 className="text-[0.78rem] opacity-80"
                 data-testid="get-peones-usage"
               >
-                {t("usage")}
+                {purpose === "hint"
+                  ? t("hintReady", { cost: SPEND_COST_BY_TARGET.hint })
+                  : t("usage")}
               </p>
               {rail.result.duplicate ? (
                 <span className="candy-stat-pill text-[0.78rem]">
@@ -204,11 +210,16 @@ export function GetPeonesSheet({
                 className="mt-1"
                 data-testid="get-peones-done"
               >
-                {t("done")}
+                {t(purpose === "hint" ? "backToExercise" : "done")}
               </PrincipalButton>
             </div>
           ) : (
             <>
+              {purpose === "hint" ? (
+                <p className="text-center text-sm" data-testid="get-peones-hint-purpose">
+                  {t("hintPurpose", { cost: SPEND_COST_BY_TARGET.hint })}
+                </p>
+              ) : null}
               {/* ---- REWARD HERO (always reward-first) ----
                   Founder composition pass 2026-06-11: pawn + title share
                   one row, price below — tighter vertical rhythm than the

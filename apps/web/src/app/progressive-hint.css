@@ -1,0 +1,105 @@
+/* Keep the shared board trail's coordinate space and palette. Animate the
+   whole overlay so the halo and arrow fade together. */
+.progressive-hint-motion {
+  --hint-duration: 2500ms;
+  animation: progressive-hint-arrive var(--hint-duration) ease-in-out both;
+}
+
+.progressive-hint-motion circle,
+.progressive-hint-motion polyline {
+  fill: none;
+  stroke: #ffda83;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px #a06319);
+}
+
+.progressive-hint-motion polygon {
+  animation: none;
+}
+
+@keyframes progressive-hint-arrive {
+  0%, 100% { opacity: 0; }
+  18%, 83% { opacity: 1; }
+}
+
+/* The ring fits inside the existing bulb hit area. */
+.progressive-hint-pack-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #785a36;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.progressive-hint-pack-ring [data-lit="true"] {
+  stroke: #ffdf7c;
+  filter: drop-shadow(0 0 1px #70401b) drop-shadow(0 0 2px #e6a347);
+}
+
+.progressive-hint-origin-tooltip {
+  --hint-duration: 2500ms;
+  animation: progressive-hint-arrive var(--hint-duration) ease-in-out both;
+}
+
+.progressive-hint-origin-piece > img {
+  filter: drop-shadow(0 0 3px #ffda6d) drop-shadow(0 0 5px #ad5917);
+}
+
+.progressive-hint-origin-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: progressive-hint-pulse 800ms ease-in-out 3;
+}
+
+.progressive-hint-origin-ring rect {
+  fill: rgba(239, 168, 57, 0.25);
+  stroke: #6d380d;
+  stroke-width: 1;
+  paint-order: stroke;
+}
+
+.progressive-hint-origin-ring circle {
+  stroke: #ffeda4;
+  stroke-width: 1.15;
+  filter: drop-shadow(0 0 1px #e6a347);
+}
+
+.progressive-hint-target {
+  --hint-duration: 2500ms;
+  background: radial-gradient(circle, rgba(255, 227, 133, 0.48), rgba(239, 168, 57, 0.32) 55%, transparent 74%);
+  box-shadow: 0 0 0 2px #68330b, 0 0 0 4px #ffe38d, 0 0 10px 3px #d98a32;
+  animation: progressive-hint-arrive var(--hint-duration) ease-in-out both, progressive-hint-pulse 840ms ease-in-out 3;
+}
+
+/* A rounded tile outline separates the destination from the star artwork. */
+.progressive-hint-target--target {
+  width: 84%;
+  border-radius: 24%;
+  box-shadow: inset 0 0 0 2px #765022, inset 0 0 0 4px #ffe38d, 0 0 8px #d98a32;
+}
+
+.progressive-hint-motion--move,
+.progressive-hint-target--move {
+  --hint-duration: 3500ms;
+}
+
+@keyframes progressive-hint-pulse {
+  0%, 100% { transform: scale(0.91); }
+  50% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressive-hint-motion,
+  .progressive-hint-origin-ring,
+  .progressive-hint-origin-tooltip,
+  .progressive-hint-target,
+  .playhub-board-cell.is-peones-hint .playhub-board-peones-hint {
+    animation: none;
+  }
+}

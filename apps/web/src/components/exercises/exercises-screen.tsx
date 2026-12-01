@@ -46,13 +46,16 @@ import { useFailRescue } from "@/lib/exercises/use-fail-rescue";
 import { bumpStreak, resetStreak, useStreak } from "@/lib/exercises/use-streak";
 import { useWelcomePackClaim } from "@/lib/shop/use-welcome-pack-claim";
 import { DailyTacticSlot } from "@/components/daily/daily-tactic-slot";
-import { PeonesHintButton } from "@/components/peones/peones-hint-button";
+import { computeExerciseHint } from "@/lib/game/exercise-hint";
+import type { HintCue } from "@/components/exercises/hint-motion";
+import { exerciseTargets, sweepTargetKey } from "@/lib/game/targets";
+import { ExerciseHint } from "@/components/exercises/exercise-hint";
 import { PeonesBalanceChip } from "@/components/peones/peones-balance-chip";
 // PeonesRetryButton intentionally NOT imported — Sprint 5 commit G
 // unmounted the paid Retry chip pending differential-value
 // calibration. The component + tests + spend endpoint support stay
 // as dormant infrastructure (see Sprint 5 handoff §1).
-import { canReachFrom, computeExerciseBfs } from "@/lib/game/exercise-bfs";
+import { canReachFrom } from "@/lib/game/exercise-bfs";
 import { useRetryGuard } from "@/lib/exercises/use-retry-guard";
 import { ENABLE_EXERCISE_ROTATION } from "@/lib/exercises/rotation-flag";
 import { MiniArenaBridgeSlot } from "@/components/mini-arena/mini-arena-bridge-slot";
@@ -512,6 +515,8 @@ export function ExercisesScreen({
   const signOut = useWalletSignOut();
   const { switchChain } = useSwitchChain();
   const { isMiniPay } = useMiniPay();
+  const progressiveHints = isMiniPay && CHESSCITO_LITE_MODE;
+  const tHintBoard = useTranslations("BOARD_HINT_COPY");
   // `isPending` is no longer read: `useOnChainWrite` owns the busy state for
   // both writes, and it stays busy through confirmation, not just signing.
   const { writeContractAsync: writeScoreAsync } = useWriteContract();
@@ -536,6 +541,12 @@ export function ExercisesScreen({
   );
   const boardKey = runKeys.board;
   const [moves, setMoves] = useState(0);
+  const [liveHintMove, setLiveHintMove] = useState<{
+    run: string;
+    position: BoardPosition;
+    captured: BoardPosition[];
+  } | null>(null);
+  const [localHintCue, setLocalHintCue] = useState<{ scope: string; cue: HintCue } | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   // One exclusive dock tab at a time. Persistent-dock game UX: tapping
   // a different tab auto-closes the current one rather than stacking.
@@ -1086,13 +1097,6 @@ export function ExercisesScreen({
    *  button needing to know about the board's geometry. Cleared by
    *  the button after a ~4s TTL or by switching exercise. */
   const [peonesHintSquare, setPeonesHintSquare] = useState<BoardPosition | null>(null);
-  /** First step of the optimal path for the current exercise. Computed
-   *  once per exercise via the same BFS protocol used by the verifier
-   *  test (`computeExerciseBfs`). */
-  const peonesHintFirstStep = useMemo(() => {
-    const result = computeExerciseBfs(selectedPiece, currentExercise);
-    return result?.firstStep ?? null;
-  }, [selectedPiece, currentExercise]);
   /** Clear any stale glow when the user navigates to a new exercise,
    *  changes piece, or enters labyrinth mode. */
   useEffect(() => {
@@ -1863,6 +1867,13 @@ export function ExercisesScreen({
   resolveMilestonesRef.current = resolveMilestones;
 
   function handleMove(position: BoardPosition, movesCount: number) {
+    const isCapture = currentExercise.captureTargets?.some(
+      (target) => sweepTargetKey(target) === sweepTargetKey(position),
+    );
+    setLiveHintMove((previous) => {
+      const captured = previous?.run === hintRun ? previous.captured : [];
+      return { run: hintRun, position, captured: isCapture ? [...captured, position] : captured };
+    });
     // ⛔ NOT `position === currentExercise.targetPos`. `targetPos` IS `targets[0]`
     // on a sweep, so that check ends the level on the FIRST star with one of
     // three collected — and `sweepStars(1, 3)` would award three stars for one
@@ -4058,6 +4069,25 @@ export function ExercisesScreen({
         ? tMission("captureHintCompact")
         : tMission(`pieceHint.${selectedPiece}` as const);
 
+  const hintRun = JSON.stringify([selectedPiece, currentExercise.id, boardKey]);
+  const hintMove = liveHintMove?.run === hintRun ? liveHintMove : null;
+  const hintOrigin = hintMove?.position ?? currentExercise.startPos;
+  const hintBoardVisible = phase === "ready" && !activeLabyrinth
+    && !activeDockTab && !hasNonDockOverlay && !exerciseDrawerOpen;
+  const showProgressiveHint = progressiveHints && hintBoardVisible;
+  const hintRecommendation = useMemo(() => {
+    if (!hintBoardVisible) return null;
+    const remaining = hintMove ? sweepRun.remaining : exerciseTargets(currentExercise);
+    const result = computeExerciseHint(selectedPiece, currentExercise, hintOrigin, remaining, hintMove?.captured);
+    return result.kind === "move" ? result.destination : null;
+  }, [hintBoardVisible, hintMove, sweepRun.remaining, currentExercise, selectedPiece, hintOrigin]);
+  const hintScope = JSON.stringify([hintRun, attemptSeq, isConnected ? address : null, moves, hintOrigin, hintRecommendation, showProgressiveHint]);
+  const revealHintCue = useCallback((cue: HintCue | null) => {
+    setLocalHintCue((current) => cue
+      ? { scope: hintScope, cue }
+      : current?.scope === hintScope ? null : current);
+  }, [hintScope]);
+
   // Show movement lane hints on the first exercise of each piece (until the player earns stars)
   const tutorialHints = useMemo(() => {
     const firstExerciseId = catalog[selectedPiece][0]?.id;
@@ -4304,7 +4334,8 @@ export function ExercisesScreen({
             // them (shield rescue), so withholding the cheapest sink from the
             // mode that accumulates the currency only starved the loop.
             activeLabyrinth || phase !== "ready" ? null : (
-              <PeonesHintButton
+              <ExerciseHint
+                key={`${isConnected ? address ?? "" : ""}:${selectedPiece}:${currentExercise.id}:${attemptSeq}`}
                 piece={selectedPiece}
                 exerciseId={currentExercise.id}
                 // Sprint 5 commit E — consume the live attemptSeq from
@@ -4313,7 +4344,11 @@ export function ExercisesScreen({
                 // legacy Retry → fresh key → real debit possible.
                 attemptSeq={attemptSeq}
                 disabled={false}
-                firstStep={peonesHintFirstStep}
+                firstStep={hintRecommendation}
+                progressivePosition={progressiveHints
+                  ? hintRecommendation && { scope: hintScope, origin: hintOrigin, destination: hintRecommendation }
+                  : undefined}
+                onCue={progressiveHints ? revealHintCue : undefined}
                 onReveal={setPeonesHintSquare}
               />
             )
@@ -4544,7 +4579,9 @@ export function ExercisesScreen({
                 onMove={activeLabyrinth ? handleLabyrinthMove : handleMove}
                 isCapture={activeExercise.isCapture ?? false}
                 tutorialHints={activeLabyrinth ? undefined : tutorialHints}
-                peonesHint={activeLabyrinth ? null : peonesHintSquare}
+                peonesHint={activeLabyrinth || progressiveHints ? null : peonesHintSquare}
+                hintOriginTooltip={tHintBoard("selectPieceFirst")}
+                hintCue={showProgressiveHint && localHintCue?.scope === hintScope ? localHintCue.cue : null}
               />
             )
           }

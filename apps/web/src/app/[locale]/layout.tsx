@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import '../globals.css';
+import '../progressive-hint.css';
 
 import { AppRouteProviders } from "@/components/app-route-providers"
 import { DesktopAppFrame } from "@/components/chrome/desktop-app-frame"

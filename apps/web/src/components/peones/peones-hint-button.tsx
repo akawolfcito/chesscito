@@ -35,6 +35,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAccount, useSignMessage } from "wagmi";
 
+import { HintRing, useProgressiveHint, type ProgressiveHintPosition } from "@/components/exercises/use-progressive-hint";
+import type { HintCue } from "@/components/exercises/hint-motion";
+import { posToString } from "@/lib/game/notation";
 import { submitPeonesSpend } from "@/lib/peones/spend-client";
 import { SPEND_COST_BY_TARGET } from "@/lib/peones/spend-service";
 import {
@@ -106,6 +109,10 @@ type Props = {
    *   - with `firstStep` → glow the cell
    *   - with `null`      → clear the glow (TTL elapsed) */
   onReveal?: (square: BoardPosition | null) => void;
+  /** Explicit recovery action after an insufficient-balance response. */
+  onTopUp?: () => void;
+  progressivePosition?: ProgressiveHintPosition | null;
+  onCue?: (cue: HintCue | null) => void;
   /** Test seam — production code passes nothing. */
   submitImpl?: typeof submitPeonesSpend;
 };
@@ -117,9 +124,13 @@ export function PeonesHintButton({
   disabled = false,
   firstStep = null,
   onReveal,
+  onTopUp,
   submitImpl,
+  progressivePosition,
+  onCue,
 }: Props) {
   const t = useTranslations("PEONES_HINT_COPY");
+  const stageCopy = useTranslations("PROGRESSIVE_HINT_COPY");
   const { address, isConnected } = useAccount();
   /** Tapping HINT is an explicit request to spend, so it is allowed to ask for
    *  the signature the server needs. `ensureScoreSession` reuses memory and then
@@ -129,14 +140,20 @@ export function PeonesHintButton({
   /** Track the active TTL timer so navigation + remount cleans up
    *  reliably — otherwise a stale setTimeout could fire `onReveal(null)`
    *  on a new exercise. */
+  const progressive = progressivePosition !== undefined;
+  const pack = useProgressiveHint(progressivePosition ?? null, piece, onCue);
+  const confirmedAttempt = useRef<string | null>(null);
+  const pendingAttempt = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       if (timerRef.current) clearTimeout(timerRef.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   if (disabled) return null;
 
@@ -213,7 +230,13 @@ export function PeonesHintButton({
   }
 
   async function handleClick() {
-    if (state.kind === "loading" || state.kind === "revealed") return;
+    if (pendingAttempt.current === idempotencyKey || state.kind === "revealed") return;
+    if (progressive && (pack.stage !== null || confirmedAttempt.current === idempotencyKey)) {
+      pack.advance();
+      return;
+    }
+    pendingAttempt.current = idempotencyKey;
+    const isCurrent = pack.captureScope();
     setState({ kind: "loading" });
 
     const result = await submit({
@@ -229,7 +252,12 @@ export function PeonesHintButton({
         attemptSeq,
         surface: "exercises",
       },
-    });
+    }).catch(() => ({ kind: "error", error: "network" } as const));
+    pendingAttempt.current = null;
+
+    // The exercise/attempt may have changed while the spend was in flight.
+    // Its response must not reveal a square or open recovery on the next one.
+    if (!mountedRef.current) return;
 
     if (result.kind === "success") {
       // Sprint 4 commit G — emit precedence:
@@ -274,9 +302,20 @@ export function PeonesHintButton({
       // Glow the board cell + schedule the clear. `firstStep` is
       // guaranteed non-null here: the unavailable branch above returns
       // before any spend can be issued.
+      if (progressive) {
+        confirmedAttempt.current = idempotencyKey;
+        setState({ kind: "idle" });
+        if (isCurrent()) pack.advance();
+        return;
+      }
       onReveal?.(firstStep);
       setState({ kind: "revealed" });
       scheduleClear();
+      return;
+    }
+
+    if (progressive && !isCurrent()) {
+      setState({ kind: "idle" });
       return;
     }
 
@@ -288,7 +327,7 @@ export function PeonesHintButton({
         reason: "insufficient_balance",
       });
       setState({ kind: "insufficient" });
-      scheduleFeedbackClear();
+      if (!onTopUp) scheduleFeedbackClear();
       return;
     }
 
@@ -306,8 +345,16 @@ export function PeonesHintButton({
     scheduleFeedbackClear();
   }
 
+  const stageDescription = pack.stage && progressivePosition
+    ? stageCopy(pack.stage, {
+        origin: posToString(progressivePosition.origin),
+        square: posToString(progressivePosition.destination),
+      })
+    : null;
   const isLoading = state.kind === "loading";
+  const hasAuthorization = progressive && confirmedAttempt.current === idempotencyKey;
   const isRevealed = state.kind === "revealed";
+  const canTopUp = state.kind === "insufficient" && Boolean(onTopUp);
   const isFeedback =
     state.kind === "insufficient" ||
     state.kind === "rate_limited" ||
@@ -320,7 +367,7 @@ export function PeonesHintButton({
   // gets the green check marker from the check/dot system.
   const label =
     state.kind === "insufficient"
-      ? t("insufficient")
+      ? t(canTopUp ? "getPeones" : "insufficient")
       : state.kind === "rate_limited"
         ? t("rateLimited")
         : state.kind === "error"
@@ -336,11 +383,19 @@ export function PeonesHintButton({
       <button
         type="button"
         className="action-pin-submit-pedestal relative flex shrink-0 items-center justify-center disabled:opacity-70"
-        aria-label={t("button")}
+        aria-label={canTopUp ? t("getPeonesForHint") : hasAuthorization ? t("pinLabel") : t("button")}
+        aria-description={stageDescription ?? (progressive ? t("progressivePurchase") : undefined)}
         aria-busy={isLoading}
-        aria-disabled={isLoading || isRevealed || isFeedback}
-        disabled={isLoading || isRevealed || isFeedback}
-        onClick={() => void handleClick()}
+        aria-disabled={isLoading || isRevealed || (isFeedback && !canTopUp)}
+        disabled={isLoading || isRevealed || (isFeedback && !canTopUp)}
+        onClick={() => {
+          if (canTopUp) {
+            setState({ kind: "idle" });
+            onTopUp?.();
+          } else {
+            void handleClick();
+          }
+        }}
       >
         {isLoading ? (
           <span
@@ -358,9 +413,10 @@ export function PeonesHintButton({
          *  like unrelated currencies. Hidden once the pin morphs into a
          *  transient state: mid-flight or post-reveal the number would
          *  read as a result rather than a price. */}
-        {state.kind === "idle" ? (
+        {(state.kind === "idle" && !hasAuthorization) || canTopUp ? (
           <CoachCostRibbon target="hint" variant="tile" />
         ) : null}
+        {pack.stage && <HintRing illuminated={pack.illuminated} />}
         {isRevealed ? (
           <span
             aria-hidden="true"
@@ -370,6 +426,7 @@ export function PeonesHintButton({
           </span>
         ) : null}
       </button>
+      {stageDescription && <span className="sr-only" role="status">{stageDescription}</span>}
       <span
         className="action-pin-label game-label text-nano font-bold uppercase tracking-[0.12em] text-[rgba(63,34,8,0.85)]"
         role={isFeedback ? "status" : undefined}

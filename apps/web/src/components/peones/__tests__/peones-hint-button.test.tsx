@@ -834,3 +834,75 @@ describe("PeonesHintButton — the price is visible before paying", () => {
     ).not.toHaveTextContent(String(SPEND_COST_BY_TARGET.hint));
   });
 });
+
+describe("Learn progressive hint authorization", () => {
+  const origin = { file: 0, rank: 0 };
+  const result: PeonesSpendResult = {
+    kind: "success",
+    debited: 2,
+    newBalance: 10,
+    duplicate: false,
+    proBypassApplied: false,
+    attestationHash: "test-attestation",
+    wallet: W,
+    target: "hint",
+    targetId: "rook:r-1:1",
+    requested: SPEND_COST_BY_TARGET.hint,
+    ledgerId: 1,
+    quotaUsed: null,
+    quotaLimit: null,
+  };
+
+  beforeEach(() => {
+    mockedAccount.mockReturnValue({ address: W, isConnected: true } as never);
+  });
+
+  it("charges once, cycles 1–2–3–1 and starts at the new origin after a move", async () => {
+    const submitImpl = vi.fn().mockResolvedValue(result);
+    const onCue = vi.fn();
+    const hint = (scope: string, start = origin) => (
+      <PeonesHintButton piece="rook" exerciseId="r-1" firstStep={STEP}
+        progressivePosition={{ scope, origin: start, destination: STEP }}
+        onCue={onCue} submitImpl={submitImpl} />
+    );
+    const { container, rerender } = render(hint("one"));
+    const tap = () => fireEvent.click(screen.getByRole("button"));
+    const lit = () => container.querySelectorAll('circle[data-lit="true"]').length;
+    tap();
+    tap();
+    await waitFor(() => expect(lit()).toBe(1));
+    expect(onCue).toHaveBeenLastCalledWith({ stage: "path", origin });
+    for (const [n, stage] of [[2, "target"], [3, "move"], [1, "path"]] as const) {
+      tap();
+      expect(lit()).toBe(n);
+      expect(onCue).toHaveBeenLastCalledWith(expect.objectContaining({ stage }));
+    }
+    const nextOrigin = { file: 0, rank: 3 };
+    rerender(hint("two", nextOrigin));
+    expect(lit()).toBe(0);
+    expect(onCue).toHaveBeenLastCalledWith(null);
+    tap();
+    expect(onCue).toHaveBeenLastCalledWith({ stage: "path", origin: nextOrigin });
+    expect(submitImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a late confirmation for the attempt without revealing the old board", async () => {
+    let confirm!: (value: PeonesSpendResult) => void;
+    const submit = vi.fn(() => new Promise<PeonesSpendResult>((resolve) => { confirm = resolve; }));
+    const onCue = vi.fn();
+    const hint = (scope: string) => (
+      <PeonesHintButton piece="rook" exerciseId="r-1" firstStep={STEP}
+        progressivePosition={{ scope, origin, destination: STEP }}
+        onCue={onCue} submitImpl={submit} />
+    );
+    const { rerender } = render(hint("first"));
+    fireEvent.click(screen.getByRole("button"));
+    rerender(hint("second"));
+    confirm(result);
+    await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
+    expect(onCue.mock.calls.every(([cue]) => cue === null)).toBe(true);
+    fireEvent.click(screen.getByRole("button"));
+    expect(onCue).toHaveBeenLastCalledWith({ stage: "path", origin });
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+});

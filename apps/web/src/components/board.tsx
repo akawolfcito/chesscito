@@ -17,6 +17,7 @@ import {
   pieceWidth,
   trailDartPoints,
 } from "@/lib/game/board-geometry";
+import { HintMotion, type HintCue } from "@/components/exercises/hint-motion";
 import { GameBoard } from "@/lib/game/game-board";
 import { hapticTap, hapticReject, hapticSuccess } from "@/lib/haptics";
 import { ASSET_THEME, THEME_CONFIG } from "@/lib/theme";
@@ -82,6 +83,8 @@ type BoardProps = {
    *  Cleared by the parent after a short timer (~4s) so the hint
    *  doesn't linger forever. `null` = no active hint. */
   peonesHint?: BoardPosition | null;
+  hintCue?: HintCue | null;
+  hintOriginTooltip?: string;
 };
 
 export function Board({
@@ -98,6 +101,8 @@ export function Board({
   onMove,
   tutorialHints,
   peonesHint = null,
+  hintCue = null,
+  hintOriginTooltip,
 }: BoardProps) {
   const pieceAssets = useThemePieceAssets();
   const targetMarkerSrc = useCurrentThemeAsset("shared.star");
@@ -323,6 +328,7 @@ export function Board({
   // hit-grid) and the procedural board (mounted in GameBoard's overlay region,
   // inset to the frame opening). cellCenter resolves against whichever region
   // wraps it, so each board stays aligned to its own grid.
+  const hintSquare = hintCue ? (hintCue.stage === "target" ? hintCue.destination : null) : peonesHint;
   const overlayLayer = (
     <>
       {/* Move trail — a fading dart from the origin cell to the destination,
@@ -347,6 +353,8 @@ export function Board({
           </svg>
         );
       })()}
+
+      {hintCue && hintCue.stage !== "target" && <HintMotion key={hintCue.stage} cue={hintCue} />}
 
       {/* Target piece — visible enemy piece for capture exercises */}
       {isCapture && targetPosition && !(piece.position.file === targetPosition.file && piece.position.rank === targetPosition.rank) && (() => {
@@ -464,21 +472,24 @@ export function Board({
           Placement flips per piece location so the pill never
           clips against the board edge. Pointer events disabled so
           it never intercepts taps. */}
-      {showSelectHint && (() => {
+      {(showSelectHint || hintCue?.stage === "path") && (() => {
         const center = cellCenter(piece.position.file, piece.position.rank);
         const placement = pickHintPlacement(piece.position.file, piece.position.rank);
         return (
           <div
-            role="status"
-            aria-live="polite"
-            className="playhub-board-select-hint"
+            role={hintCue?.stage === "path" ? undefined : "status"}
+            aria-live={hintCue?.stage === "path" ? undefined : "polite"}
+            aria-hidden={hintCue?.stage === "path" ? true : undefined}
+            className={hintCue?.stage === "path"
+              ? "playhub-board-select-hint progressive-hint-origin-tooltip"
+              : "playhub-board-select-hint"}
             data-placement={placement}
             style={{
               left: `${center.x}%`,
               top: `${center.y}%`,
             }}
           >
-            {BOARD_HINT_COPY.selectPieceFirst}
+            {hintOriginTooltip ?? BOARD_HINT_COPY.selectPieceFirst}
           </div>
         );
       })()}
@@ -544,6 +555,7 @@ export function Board({
             className={[
               "playhub-board-piece-float",
               isPieceSelected ? "is-selected" : "",
+              hintCue?.stage === "path" ? "progressive-hint-origin-piece" : "",
               isRejecting ? "piece-reject" : "",
               isDragging ? "is-dragging" : "",
               isSnappingBack ? "is-snap-back" : "",
@@ -709,7 +721,7 @@ export function Board({
     const isWall =
       mode === "labyrinth" && obstacleKeySet.has(`${file},${rankIdx}`);
     const isPeones =
-      !!peonesHint && peonesHint.file === file && peonesHint.rank === rankIdx;
+      !!hintSquare && hintSquare.file === file && hintSquare.rank === rankIdx;
     return (
       <span
         aria-hidden="true"
@@ -747,7 +759,7 @@ export function Board({
           <span className="playhub-board-target is-collected" aria-hidden="true" />
         ) : null}
         {isPeones ? (
-          <span className="playhub-board-peones-hint" aria-hidden="true" />
+          <span key={hintCue?.stage} className={hintCue ? `playhub-board-peones-hint progressive-hint-target progressive-hint-target--${hintCue.stage}` : "playhub-board-peones-hint"} aria-hidden="true" />
         ) : null}
       </span>
     );

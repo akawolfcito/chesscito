@@ -53,6 +53,16 @@ function renderSheet(props: Partial<Parameters<typeof GetPeonesSheet>[0]> = {}) 
 }
 
 describe("GetPeonesSheet", () => {
+  it("explains the hint price before payment without starting a purchase", () => {
+    const pay = vi.fn();
+    mockedRail.mockReturnValue(railState({ pay }));
+    mockedSel.mockReturnValue(selState());
+    renderSheet({ purpose: "hint" });
+    expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("next square for 2 Peones");
+    expect(screen.getByTestId("get-peones-stepper")).toHaveAttribute("data-amount", "25");
+    expect(pay).not.toHaveBeenCalled();
+  });
+
   it("opens on the default amount (25 Peones) and its price ($0.25)", () => {
     mockedRail.mockReturnValue(railState());
     mockedSel.mockReturnValue(selState());
