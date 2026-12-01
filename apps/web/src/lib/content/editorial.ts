@@ -499,6 +499,20 @@ export const SHARE_COPY = {
   playCta: "Play Chesscito",
 } as const;
 
+export const DAILY_CARD_COPY = {
+  label: "Daily",
+  pending: "Play today's Daily Tactic. {name}.",
+  completed: "Daily Tactic completed. {window}.",
+  freshNow: "fresh now",
+  freshUnderHour: "fresh in <1h",
+  freshIn: "fresh in {hours}h",
+  objective: "Move the {piece} to the target square.",
+  findMove: "Find the move",
+  hint: "Hint",
+  streak: "Streak",
+  focus: "Focus",
+} as const;
+
 export const DAILY_SOLVE_COPY = {
   solved: "Solved!",
   firstStreak: "First streak!",

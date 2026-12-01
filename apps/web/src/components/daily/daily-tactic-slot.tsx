@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { localizedDailyCopy } from "@/lib/content/daily-copy-es";
 import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -87,6 +89,7 @@ export function DailyTacticSlot() {
   const [reward, setReward] = useState<DailyTacticRewardState | null>(null);
 
   const puzzleData = getDailyTactic(today);
+  const dailyCopy = localizedDailyCopy(puzzleData, useLocale());
   const completed = isCompletedToday(today, progress);
 
   useEffect(() => {
@@ -228,7 +231,7 @@ export function DailyTacticSlot() {
           the card disappears. */}
       {completed && !open ? null : (
         <DailyTacticCard
-          puzzleName={puzzleData.name}
+          puzzleName={dailyCopy.name}
           streak={progress.streak}
           isCompletedToday={completed}
           hoursUntilNext={hoursUntilNextUtcDay()}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Sheet,
   SheetContent,
@@ -26,7 +26,7 @@ import {
   hapticSuccess,
   hapticTap,
 } from "@/lib/haptics";
-import { DAILY_SOLVE_COPY, DAILY_SHARE_COPY } from "@/lib/content/editorial";
+import { localizedDailyCopy } from "@/lib/content/daily-copy-es";
 import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
 import type { DailyTacticData } from "@/lib/daily/daily-puzzles";
 import type { BoardPosition } from "@/lib/game/types";
@@ -80,6 +80,12 @@ const RESET_AFTER_MS = 360;
 
 export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFail, experience = "daily", streakAfterSolve, streakType, shareUrl, shareSolvedUrl, shareLinkUrl, shareSolvedLinkUrl, isConnected = false, reward }: Props) {
   const tPlay = useTranslations("PLAY_TACTICS_COPY");
+  const tDaily = useTranslations("DAILY_CARD_COPY");
+  const tSolve = useTranslations("DAILY_SOLVE_COPY");
+  const tShare = useTranslations("DAILY_SHARE_COPY");
+  const tPiece = useTranslations("PIECE_LABELS");
+  const locale = useLocale();
+  const dailyCopy = localizedDailyCopy(puzzleData, locale);
   /** Same namespace the exercises PhaseFlash reads, so both celebrations say
    *  the same thing in every locale. */
   const tFlash = useTranslations("PHASE_FLASH_COPY");
@@ -89,7 +95,7 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
   const [shareOpen, setShareOpen] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isPlayExperience = experience === "play";
-  const sheetTitle = isPlayExperience ? tPlay("sheetTitle") : "Daily Tactic";
+  const sheetTitle = isPlayExperience ? tPlay("sheetTitle") : tShare("headlineChallenge");
 
   useEffect(() => {
     if (!open) return;
@@ -154,18 +160,18 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
         side="bottom"
         hideClose
         title={sheetTitle}
-        description={puzzleData.name}
+        description={dailyCopy.name}
         data-testid="daily-tactic-sheet"
         className="mission-shell sheet-bg-hub flex h-[100dvh] flex-col rounded-none border-0 pb-[5rem]"
       >
         <MissionHeaderCandy
           title={sheetTitle}
-          subtitle={puzzleData.name}
+          subtitle={dailyCopy.name}
           iconSlot={<TileIconSlot slot="hub.daily-icon" />}
           objective={
             isPlayExperience
-              ? tPlay("objective", { piece: puzzleData.piece })
-              : `Move the ${puzzleData.piece} to the target square.`
+              ? tPlay("objective", { piece: tPiece(puzzleData.piece).toLocaleLowerCase(locale) })
+              : tDaily("objective", { piece: tPiece(puzzleData.piece).toLocaleLowerCase(locale) })
           }
           onClose={() => onOpenChange(false)}
         />
@@ -199,24 +205,24 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
               <div className="flex items-center gap-2">
                 <CandyIcon name="star" className="h-5 w-5" />
                 <span className="text-base font-extrabold uppercase tracking-tight" data-testid="daily-status-solved">
-                  {isPlayExperience ? tPlay("solved") : DAILY_SOLVE_COPY.solved}
+                  {isPlayExperience ? tPlay("solved") : tSolve("solved")}
                 </span>
               </div>
-              <span className="text-xs font-bold opacity-60">{puzzleData.name}</span>
+              <span className="text-xs font-bold opacity-60">{dailyCopy.name}</span>
               {/* Lite: streak/focus info lives in the overlay pills — bottom stays minimal. */}
               {!isPlayExperience && !CHESSCITO_LITE_MODE && (
                 <>
                   {streakAfterSolve != null && streakAfterSolve > 0 && (
-                    <span className="text-sm font-extrabold">{DAILY_SOLVE_COPY.streakLabel(streakAfterSolve)}</span>
+                    <span className="text-sm font-extrabold">{tSolve("streakLabel", { n: streakAfterSolve })}</span>
                   )}
                   {streakType === "first" && (
-                    <span className="text-xs font-bold opacity-70">{DAILY_SOLVE_COPY.firstStreak}</span>
+                    <span className="text-xs font-bold opacity-70">{tSolve("firstStreak")}</span>
                   )}
                   {streakType === "extended" && (
-                    <span className="text-xs font-bold opacity-70">{DAILY_SOLVE_COPY.extendedStreak}</span>
+                    <span className="text-xs font-bold opacity-70">{tSolve("extendedStreak")}</span>
                   )}
                   {streakType === "reset" && (
-                    <span className="text-xs font-bold opacity-70">{DAILY_SOLVE_COPY.newStreak}</span>
+                    <span className="text-xs font-bold opacity-70">{tSolve("newStreak")}</span>
                   )}
                 </>
               )}
@@ -237,31 +243,31 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
                         if (state.kind === "pending") {
                           return (
                             <span className="text-xs font-bold opacity-70">
-                              {DAILY_SOLVE_COPY.rewardSaving}
+                              {tSolve("rewardSaving")}
                             </span>
                           );
                         }
                         if (state.kind === "error") {
                           return (
                             <span className="text-xs font-bold opacity-70">
-                              {DAILY_SOLVE_COPY.rewardSaveFailed}
+                              {tSolve("rewardSaveFailed")}
                             </span>
                           );
                         }
                         if (state.kind === "cap_exhausted") {
                           return (
                             <span className="text-xs font-bold opacity-70">
-                              {DAILY_SOLVE_COPY.rewardCapExhausted}
+                              {tSolve("rewardCapExhausted")}
                             </span>
                           );
                         }
                         return state.capReached ? (
                           <span className="text-sm font-extrabold tabular-nums">
-                            {DAILY_SOLVE_COPY.rewardCapPartialFormat(state.credited)}
+                            {tSolve("rewardCapPartialFormat", { n: state.credited })}
                           </span>
                         ) : (
                           <span className="text-sm font-extrabold tabular-nums">
-                            {DAILY_SOLVE_COPY.rewardEarnedFormat(state.credited)}
+                            {tSolve("rewardEarnedFormat", { n: state.credited })}
                           </span>
                         );
                       })()}
@@ -271,7 +277,7 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
                       className="mt-1 text-xs font-bold opacity-70"
                       data-testid="daily-reward-guest"
                     >
-                      {DAILY_SOLVE_COPY.rewardGuestCta}
+                      {tSolve("rewardGuestCta")}
                     </span>
                   )}
                 </>
@@ -283,19 +289,19 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
                   className="mt-1 text-xs font-bold underline underline-offset-2"
                   style={{ color: "rgba(110, 65, 15, 0.70)" }}
                 >
-                  {DAILY_SHARE_COPY.shareResult}
+                  {tShare("shareResult")}
                 </button>
               )}
             </div>
           ) : showHint ? (
             <div className="rounded-xl border border-[rgba(110,65,15,0.20)] bg-[rgba(110,65,15,0.05)] p-3 text-xs leading-tight shadow-inner">
-              <span className="font-extrabold uppercase opacity-60 block mb-1">Hint</span>
-              {puzzleData.hint}
+              <span className="font-extrabold uppercase opacity-60 block mb-1">{tDaily("hint")}</span>
+              {dailyCopy.hint}
             </div>
           ) : (
             <div className="flex flex-col items-center gap-1">
               <p className="text-xs font-bold opacity-60 uppercase tracking-widest">
-                {isPlayExperience ? tPlay("prompt") : "Find the move"}
+                {isPlayExperience ? tPlay("prompt") : tDaily("findMove")}
               </p>
               {isShareUrlValid(shareUrl) && (
                 <button
@@ -304,7 +310,7 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
                   className="text-xs font-semibold underline underline-offset-2"
                   style={{ color: "rgba(110, 65, 15, 0.50)" }}
                 >
-                  {DAILY_SHARE_COPY.shareChallenge}
+                  {tShare("shareChallenge")}
                 </button>
               )}
             </div>
@@ -355,13 +361,13 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
                       aria-hidden="true"
                     />
                     <span className="overlay-reward-label">
-                      ×{streakAfterSolve} Streak
+                      ×{streakAfterSolve} {tDaily("streak")}
                     </span>
                   </span>
                 )}
                 <span className="overlay-reward">
                   <ThemeAssetPicture slot="shared.star" alt="" aria-hidden="true" />
-                  <span className="overlay-reward-label">Focus</span>
+                  <span className="overlay-reward-label">{tDaily("focus")}</span>
                 </span>
               </div>
             </div>
@@ -381,10 +387,10 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
           }
           text={
             status === "solved"
-              ? DAILY_SHARE_COPY.ctaSolved(streakAfterSolve)
-              : DAILY_SHARE_COPY.ctaChallenge
+              ? tShare(streakAfterSolve ? "ctaSolvedWithStreak" : "ctaSolvedNoStreak", { streak: streakAfterSolve ?? 0 })
+              : tShare("ctaChallenge")
           }
-          title={DAILY_SHARE_COPY.shareChallenge}
+          title={tShare("shareChallenge")}
         />
       )}
     </Sheet>

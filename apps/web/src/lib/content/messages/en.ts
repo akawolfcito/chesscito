@@ -232,3 +232,8 @@ m.HUB_SCAFFOLD_COPY.premiumActiveAriaFormat =
 m.ACCOUNT_SHEET_COPY.languageSwitchAriaFormat = "Switch language to {name}";
 
 export default messages;
+
+// ICU mirrors for the localized Daily result sheet.
+m.DAILY_SOLVE_COPY.streakLabel = "Streak: {n}";
+m.DAILY_SOLVE_COPY.rewardEarnedFormat = "+{n} Peones";
+m.DAILY_SOLVE_COPY.rewardCapPartialFormat = "+{n} Peones · daily cap reached";

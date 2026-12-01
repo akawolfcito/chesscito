@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ActionRowIcon } from "@/components/action-row/action-row-icon";
 import { PinStatusMarker } from "@/components/redesign/pin-status-marker";
 import { StonePedestal } from "@/components/scene-rooted/stone-pedestal";
@@ -17,12 +18,6 @@ export type DailyTacticCardProps = {
   onPlay: () => void;
 };
 
-function formatNextWindow(hours: number): string {
-  if (hours <= 0) return "fresh now";
-  if (hours < 1) return "fresh in <1h";
-  return `fresh in ${Math.floor(hours)}h`;
-}
-
 export function DailyTacticCard({
   puzzleName,
   streak,
@@ -30,9 +25,9 @@ export function DailyTacticCard({
   hoursUntilNext,
   onPlay,
 }: DailyTacticCardProps) {
-  const ariaLabel = isCompletedToday
-    ? `Daily Tactic completed. ${formatNextWindow(hoursUntilNext)}.`
-    : `Play today's Daily Tactic. ${puzzleName}.`;
+  const t = useTranslations("DAILY_CARD_COPY");
+  const window = hoursUntilNext <= 0 ? t("freshNow") : hoursUntilNext < 1 ? t("freshUnderHour") : t("freshIn", { hours: Math.floor(hoursUntilNext) });
+  const ariaLabel = isCompletedToday ? t("completed", { window }) : t("pending", { name: puzzleName });
 
   const badge =
     streak > 0 ? (
@@ -87,7 +82,7 @@ export function DailyTacticCard({
         aria-hidden="true"
         className="action-pin-label game-label text-nano font-bold uppercase tracking-[0.12em] text-[rgba(63,34,8,0.85)]"
       >
-        Daily
+        {t("label")}
       </span>
     </span>
   );
