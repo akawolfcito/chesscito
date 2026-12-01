@@ -365,6 +365,8 @@ export type ThemeDefinition = {
   /** Slot → asset basename(s). Every theme MUST define every key in
    *  `ThemeAssetKey` so `useThemeAsset` never returns undefined. */
   assets: Record<ThemeAssetKey, ThemeAssetEntry>;
+  /** Restricted authoring scope for a cosmetic family; not a user theme switch. */
+  editableSlots?: readonly ThemeAssetKey[];
 };
 
 /** The single source of truth. New themes (halloween, pro-gold-leaf,
@@ -1237,6 +1239,46 @@ export const THEMES: Record<string, ThemeDefinition> = {
     },
   },
 };
+
+/** Cosmetic families are authored through the same builder, but expose only
+ * their own slots. Inherited slots keep the complete ThemeDefinition contract
+ * and are never equipped by a board purchase. Final art is pending review. */
+export const BOARD_COSMETIC_THEMES: Record<string, {
+  id: string;
+  name: string;
+  assets: Partial<Record<ThemeAssetKey, ThemeAssetEntry>>;
+}> = {
+  "celestial-board": {
+    id: "celestial-board",
+    name: "Celestial Board (final art pending)",
+    assets: {
+      "board.frame": {
+        default: "/art/cosmetics/celestial-board/frame",
+        exactSize: { width: 1024, height: 1012 },
+        usedIn: ["Cosmetic preview and equipped GameBoard"],
+      },
+      "board.tile.light": {
+        default: "/art/cosmetics/celestial-board/light",
+        exactSize: { width: 90, height: 90 },
+        usedIn: ["Cosmetic preview and equipped GameBoard"],
+      },
+      "board.tile.dark": {
+        default: "/art/cosmetics/celestial-board/dark",
+        exactSize: { width: 90, height: 90 },
+        usedIn: ["Cosmetic preview and equipped GameBoard"],
+      },
+    },
+  },
+};
+
+for (const family of Object.values(BOARD_COSMETIC_THEMES)) {
+  THEMES[family.id] = {
+    id: family.id,
+    name: family.name,
+    assets: { ...THEMES["candy-forest"].assets, ...family.assets },
+    editableSlots: Object.keys(family.assets) as ThemeAssetKey[],
+  };
+}
 
 /** Theme served when no per-user setting is present + the only theme
  *  every wallet owns by default. */

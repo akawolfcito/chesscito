@@ -99,6 +99,7 @@ const capRecalibrationMigration = readFileSync(
 const labyrinthMigration = readFileSync(LABYRINTH_MIGRATION_PATH, "utf-8");
 const shieldMigration = readFileSync(SHIELD_MIGRATION_PATH, "utf-8");
 const v1EconomyMigration = readFileSync(V1_ECONOMY_MIGRATION_PATH, "utf-8");
+const cosmeticMigration = readFileSync(join(process.cwd(), "supabase", "migrations", "20261114000000_board_cosmetics.sql"), "utf-8");
 
 /** The V1 migration's header EXPLAINS the regressing SQL by quoting it,
  *  so any assertion about what the function body does must read the
@@ -152,6 +153,7 @@ const TS_SOURCES: PeonesLedgerSource[] = [
   "labyrinth_key",
   "admin_grant",
   "shield",
+  "cosmetic_purchase",
 ];
 
 describe("peones_ledger — schema ↔ types sync", () => {
@@ -195,7 +197,10 @@ describe("peones_ledger — schema ↔ types sync", () => {
       .split(",")
       .map((t) => t.trim().replace(/^'(.*)'$/, "$1"))
       .filter(Boolean);
-    const effective = new Set([...sqlOriginal, ...wpSources, ...labSources, ...shieldSources]);
+    const cosmeticMatch = cosmeticMigration.match(/check\s*\(\s*source\s+in\s*\(([\s\S]*?)\)\s*\)/i);
+    expect(cosmeticMatch, "cosmetic migration must declare the effective CHECK list").not.toBeNull();
+    const cosmeticSources = cosmeticMatch![1]!.split(",").map((t) => t.trim().replace(/^'(.*)'$/, "$1")).filter(Boolean);
+    const effective = new Set([...sqlOriginal, ...wpSources, ...labSources, ...shieldSources, ...cosmeticSources]);
     const ts = new Set(TS_SOURCES);
     expect(effective).toEqual(ts);
   });

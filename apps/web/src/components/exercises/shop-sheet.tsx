@@ -1,6 +1,7 @@
 "use client";
 
 import { isProSalesEnabled } from "@/lib/pro/sales-policy";
+import { CosmeticShopSection } from "@/components/cosmetics/cosmetic-shop-section";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { CandyIcon } from "@/components/redesign/candy-icon";
@@ -344,6 +345,7 @@ export function ShopSheet({
             top overhang on the first card — without it the ribbon
             renders decapitated (founder 2026-06-11). */}
         <div className="mt-2 pt-2 -mx-6 px-6 flex-1 min-h-0 overflow-y-auto flex flex-col gap-3 pb-6">
+          {open ? <CosmeticShopSection /> : null}
           {items.length === 0 && (
             <p
               className="text-center text-sm"

@@ -97,6 +97,8 @@ export type RateLimitRoute =
   | "peones-balance"
   | "peones-earn"
   | "peones-spend"
+  | "cosmetics-read"
+  | "cosmetics-write"
   | "welcome-pack-status"
   | "founder-status"
   | "shields-me"
@@ -168,6 +170,8 @@ const RATE_LIMIT_ENDPOINTS: Record<RateLimitRoute, string> = {
   "peones-balance": "/api/peones/balance",
   "peones-earn": "/api/peones/earn",
   "peones-spend": "/api/peones/spend",
+  "cosmetics-read": "/api/cosmetics/catalog",
+  "cosmetics-write": "/api/cosmetics/purchase",
   "welcome-pack-status": "/api/welcome-pack/status",
   "founder-status": "/api/founder-status",
   "shields-me": "/api/shields/me",

@@ -1,6 +1,8 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { CosmeticShopSection } from "@/components/cosmetics/cosmetic-shop-section";
+import { isCosmeticShopEnabled } from "@/lib/cosmetics/flags";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAccount } from "wagmi";
@@ -82,11 +84,28 @@ export function SeasonPassSheet({ open, onOpenChange, onSuccess }: SeasonPassShe
    *
    * It sits next to the LITE_MODE gate because it is the same kind of check:
    * a condition under which this sheet must not exist at all. */
-  if (!isSeasonPassSalesEnabled()) return null;
+  if (!isSeasonPassSalesEnabled()) {
+    return open && isCosmeticShopEnabled()
+      ? <CosmeticOnlyShopSheet onOpenChange={onOpenChange} />
+      : null;
+  }
 
   if (!open) return null;
 
   return <SeasonPassSheetInner onOpenChange={onOpenChange} onSuccess={onSuccess} />;
+}
+
+/** Learn retains its existing pass offer when enabled; a paused pass does not hide owned boards. */
+function CosmeticOnlyShopSheet({ onOpenChange }: Pick<SeasonPassSheetProps, "onOpenChange">) {
+  const t = useTranslations("COSMETIC_SHOP_COPY");
+  return (
+    <VictoryPopupShell onClose={() => onOpenChange(false)} ariaLabel={t("shopTitle")} closeLabel={t("close")}>
+      <div className="arena-result-popup-content flex flex-col items-center gap-3 pt-8 pb-6">
+        <h1 className="arena-result-title">{t("shopTitle")}</h1>
+        <CosmeticShopSection />
+      </div>
+    </VictoryPopupShell>
+  );
 }
 
 function SeasonPassSheetInner({
@@ -169,6 +188,7 @@ function SeasonPassSheetInner({
         data-testid="season-pass-sheet"
         style={{ color: SHEET_TEXT_COLOR }}
       >
+        <CosmeticShopSection />
         {/* The celebration outranks every status branch: once THIS session
             verified a payment, a refreshed entitlement would otherwise flip the
             sheet to "Pass Active" and swallow the celebration the buyer just

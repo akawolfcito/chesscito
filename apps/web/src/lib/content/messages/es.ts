@@ -1,3 +1,4 @@
+import { COSMETIC_SHOP_COPY_ES } from "../cosmetics-copy";
 /**
  * ╔═══════════════════════════════════════════════════════════════════╗
  * ║  messages/es.ts — Spanish overrides for next-intl                 ║
@@ -43,6 +44,7 @@ const en = enBundle as any;
 
 const messages = {
   ...en,
+  COSMETIC_SHOP_COPY: COSMETIC_SHOP_COPY_ES,
   HISTORY_READ_COPY: {
     title: "Tu historial privado",
     body: "Confirma tu billetera para leer tus partidas y el historial del Coach durante cinco minutos. Esta firma no hace una transacción ni un pago.",

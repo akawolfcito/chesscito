@@ -18,15 +18,18 @@
  * NOTE (placeholders): the tiles + frame are dev-grade placeholders; surfaces
  * stay on the image board until final art lands (founder 2026-06-17).
  */
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { cellCenter, pieceWidth } from "@/lib/game/board-geometry";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
+import { useBoardCosmetic } from "@/lib/cosmetics/board-provider";
+import type { BoardAssets } from "@/lib/cosmetics/types";
+import { themeImageSet } from "@/lib/themes/use-theme-background";
 
 export const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 export const RANKS = [8, 7, 6, 5, 4, 3, 2, 1]; // top → bottom
 
-// Measured inner opening of borde-tablero-chesscito1.png (1040×1028).
+// Normalized inner opening of the current 1024×1012 frame, rendered square.
 export const BOARD_INSET = { top: 3.4, right: 3.56, bottom: 3.99, left: 3.65 };
 export const BOARD_INNER_W = 100 - BOARD_INSET.left - BOARD_INSET.right; // 92.79
 export const BOARD_INNER_H = 100 - BOARD_INSET.top - BOARD_INSET.bottom; // 92.61
@@ -66,6 +69,9 @@ export interface BoardOverlayGeometry {
 }
 
 export interface GameBoardProps {
+  /** undefined follows equipped context; null explicitly restores the free board.
+   * Preview passes a family directly, scoped only to this board. */
+  boardAssets?: BoardAssets | null;
   /** Board orientation. "white" = a8 top-left / h1 bottom-right (default);
    *  "black" flips both axes (arena, when the player is black). renderCell /
    *  onCellClick still receive LOGICAL (file, rank) regardless. */
@@ -88,6 +94,7 @@ export interface GameBoardProps {
 }
 
 export function GameBoard({
+  boardAssets,
   renderCell,
   renderOverlay,
   overlayInset = BOARD_INSET,
@@ -98,6 +105,23 @@ export function GameBoard({
   lightColor = "#efe6c4",
   maxWidth = "23.5rem",
 }: GameBoardProps) {
+  const equippedAssets = useBoardCosmetic();
+  const requestedAssets = boardAssets === undefined ? equippedAssets : boardAssets;
+  const [failedFrame, setFailedFrame] = useState<string | null>(null);
+  const cosmetic = requestedAssets?.frame === failedFrame ? null : requestedAssets;
+  const boardStyle: CSSProperties = {
+    width: `min(100%, ${maxWidth})`,
+    aspectRatio: "1 / 1",
+    position: "relative",
+    ...(cosmetic ? {
+      "--theme-board-tile-light": themeImageSet(cosmetic.light),
+      "--theme-board-tile-dark": themeImageSet(cosmetic.dark),
+    } : {}),
+  };
+  const frameStyle: CSSProperties = {
+    position: "absolute", inset: 0, width: "100%", height: "100%",
+    zIndex: 2, pointerEvents: "none",
+  };
   const clickable = !!onCellClick;
   const black = orientation === "black";
 
@@ -122,13 +146,7 @@ export function GameBoard({
     pieceWidthPct: pieceWidth(),
   };
   return (
-    <div
-      style={{
-        width: `min(100%, ${maxWidth})`,
-        aspectRatio: "1 / 1",
-        position: "relative",
-      }}
-    >
+    <div style={boardStyle} data-board-cosmetic={cosmetic ? "equipped" : "default"}>
       {/* 8×8 textured grid, inset to the frame opening (below the border) */}
       <div
         role="grid"
@@ -202,18 +220,20 @@ export function GameBoard({
           (z1) but BELOW the overlay pieces (z4), mirroring the old image board
           where pieces painted on top of the (baked-in) frame — so a piece on an
           edge rank/file overhangs the border instead of being clipped by it. */}
-      <ThemeAssetPicture
-        slot="board.frame"
-        alt=""
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          zIndex: 2,
-          pointerEvents: "none",
-        }}
-      />
+      {cosmetic ? (
+        <picture data-theme-slot="board.frame" data-cosmetic-frame>
+          <source srcSet={`${cosmetic.frame}.avif`} type="image/avif" />
+          <source srcSet={`${cosmetic.frame}.webp`} type="image/webp" />
+          <img
+            src={`${cosmetic.frame}.png`}
+            alt=""
+            style={frameStyle}
+            onError={() => setFailedFrame(cosmetic.frame)}
+          />
+        </picture>
+      ) : (
+        <ThemeAssetPicture slot="board.frame" alt="" style={frameStyle} />
+      )}
 
       {/* Absolute overlay layer (pieces, capture floats, select hints) — inset
           to the same frame opening as the grid so cellCenter percentages

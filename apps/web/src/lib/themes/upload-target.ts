@@ -104,6 +104,9 @@ export function resolveUploadTarget(
   const theme = THEMES[themeId];
   if (!theme) return { ok: false, reason: `unknown theme: ${themeId}` };
 
+  if (theme.editableSlots && !theme.editableSlots.includes(key as ThemeAssetKey)) {
+    return { ok: false, reason: "slot is outside this cosmetic family" };
+  }
   const entry = (theme.assets as Record<string, ThemeAssetEntry>)[key];
   if (!entry) return { ok: false, reason: `unknown slot: ${key}` };
 

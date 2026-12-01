@@ -130,7 +130,7 @@ export async function buildThemeCatalog(
   const theme = THEMES[themeId];
   if (!theme) return null;
 
-  const keys = Object.keys(theme.assets) as ThemeAssetKey[];
+  const keys = theme.editableSlots ?? Object.keys(theme.assets) as ThemeAssetKey[];
   // Inverse index of the derivedFrom links, built once: which slots does each
   // master regenerate. Sorted so the catalog renders them deterministically.
   const derivedByMaster = new Map<ThemeAssetKey, ThemeAssetKey[]>();

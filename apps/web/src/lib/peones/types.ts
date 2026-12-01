@@ -85,6 +85,7 @@ export type PeonesLedgerSource =
   | "save_game"
   | "labyrinth_key"
   | "shield"
+  | "cosmetic_purchase"
   // Ops
   | "admin_grant";
 

@@ -51,24 +51,25 @@ export function updateRegistrySource(
     true,
     ts.ScriptKind.TS,
   );
-  let themes: ts.ObjectLiteralExpression | null = null;
+  const registries: ts.ObjectLiteralExpression[] = [];
 
   for (const statement of file.statements) {
     if (!ts.isVariableStatement(statement)) continue;
     for (const declaration of statement.declarationList.declarations) {
       if (
         ts.isIdentifier(declaration.name) &&
-        declaration.name.text === "THEMES" &&
+        ["THEMES", "BOARD_COSMETIC_THEMES"].includes(declaration.name.text) &&
         declaration.initializer &&
         ts.isObjectLiteralExpression(declaration.initializer)
       ) {
-        themes = declaration.initializer;
+        registries.push(declaration.initializer);
       }
     }
   }
-  if (!themes) throw new Error("Could not locate THEMES in theme registry");
+  if (!registries.length) throw new Error("Could not locate THEMES in theme registry");
 
-  const theme = objectInitializer(property(themes, themeId), `theme ${themeId}`);
+  const themeProperty = registries.map((registry) => property(registry, themeId)).find(Boolean);
+  const theme = objectInitializer(themeProperty, `theme ${themeId}`);
   const assets = objectInitializer(property(theme, "assets"), `assets for ${themeId}`);
   const entry = objectInitializer(property(assets, key), `slot ${key}`);
   const existing = property(entry, variant);

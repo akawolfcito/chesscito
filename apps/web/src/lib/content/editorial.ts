@@ -4232,3 +4232,5 @@ export const HISTORY_READ_COPY = {
   pending: "Confirm in your wallet…",
   error: "Confirmation was not completed. You can try again.",
 } as const;
+
+export { COSMETIC_SHOP_COPY } from "./cosmetics-copy";

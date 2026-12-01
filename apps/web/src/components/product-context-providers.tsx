@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ProOriginWarning } from "@/components/dev/pro-origin-warning";
 import { TelemetryAccountBridge } from "@/components/telemetry-account-bridge";
 import { EffectiveTrainingPassProvider } from "@/lib/season-pass/use-season-pass-status";
+import { CosmeticsProvider } from "@/lib/cosmetics/cosmetics-context";
 import { ThemeVariantProvider } from "@/lib/themes/theme-variant-provider";
 import { useHistoryReadSessionReset } from "@/lib/coach/use-history-read-access";
 
@@ -34,7 +35,7 @@ export function ProductContextProviders({ children }: { children: ReactNode }) {
       <ThemeVariantProvider>
         <ProOriginWarning />
         <TelemetryAccountBridge />
-        {children}
+        <CosmeticsProvider>{children}</CosmeticsProvider>
       </ThemeVariantProvider>
     </EffectiveTrainingPassProvider>
   );
