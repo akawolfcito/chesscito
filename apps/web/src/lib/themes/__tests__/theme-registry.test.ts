@@ -125,6 +125,7 @@ const REQUIRED_ASSET_KEYS: readonly ThemeAssetKey[] = [
   "bg.wallpaper-lite",
   "bg.dock-4slots",
   "bg.menu-wall",
+  "bg.dock-stone-tile",
   "bg.path-map",
   "bg.path-map-base",
   "bg.splash-loading",
@@ -326,7 +327,8 @@ describe("theme-registry", () => {
       // on both deploys, only its wallpaper differs.
       // +1: shared.tour-help, the replay affordance used by both Hub modes.
       // Eleven additional shared CandyIcon assets are editable in the builder.
-      shared: 90,
+      // Modular Android dock texture shares the same authoring registry.
+      shared: 91,
       "full-legacy": 29,
       "dev-only": 0,
       unknown: 4,

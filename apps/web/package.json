@@ -39,10 +39,15 @@
     "migrate-labyrinths": "tsx scripts/migrate-labyrinths.ts",
     "migrate-exercises": "tsx scripts/migrate-exercises.ts",
     "db:backup": "tsx scripts/db/backup.ts",
-    "db:restore-local": "tsx scripts/db/restore-local.ts"
+    "db:restore-local": "tsx scripts/db/restore-local.ts",
+    "build:android:web": "vite build --config vite.android.config.ts",
+    "test:android:web": "node scripts/smoke-android-web.cjs",
+    "android:sync": "pnpm build:android:web && cap sync android",
+    "android:apk": "node scripts/build-android-qa.mjs",
+    "android:aab": "pnpm android:sync && cd android && ./gradlew bundleRelease"
   },
   "comments": {
-    "versions": "Team convention — exact pins (no ^ or ~) for every dependency to harden against malicious version-range hijacks. See feedback_exact_version_pins memory."
+    "versions": "Team convention \u2014 exact pins (no ^ or ~) for every dependency to harden against malicious version-range hijacks. See feedback_exact_version_pins memory."
   },
   "dependencies": {
     "@celo/attribution-tags": "^0.3.0",
@@ -71,7 +76,11 @@
     "tailwind-merge": "2.6.1",
     "viem": "2.46.3",
     "wagmi": "2.19.5",
-    "zod": "3.25.76"
+    "zod": "3.25.76",
+    "@capacitor/core": "8.5.1",
+    "@capacitor/android": "8.5.1",
+    "@capacitor/app": "8.1.1",
+    "@capacitor-community/admob": "8.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
@@ -92,6 +101,8 @@
     "tailwindcss-animate": "1.0.7",
     "tsx": "4.21.0",
     "typescript": "5.9.3",
-    "vitest": "4.1.4"
+    "vitest": "4.1.4",
+    "@capacitor/cli": "8.5.1",
+    "vite": "8.3.0"
   }
 }

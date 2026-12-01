@@ -10,6 +10,7 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     include: [
       "src/**/__tests__/**/*.test.{ts,tsx}",
+      "src/android/*.test.ts",
       "scripts/**/__tests__/**/*.test.{ts,tsx}",
       // Migration guards. They assert the TEXT of a .sql file (privileges,
       // signatures, rollback), so they belong beside the migrations rather

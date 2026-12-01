@@ -1,5 +1,6 @@
 "use client";
 
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import { useEffect, useState } from "react";
 
 /**
@@ -44,7 +45,7 @@ const EVENT_NAME = "chesscito:streak-changed";
 function safeRead(): number {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = window.localStorage.getItem(STREAK_KEY);
+    const raw = getProgressItem(STREAK_KEY);
     if (raw == null) return 0;
     const n = Number.parseInt(raw, 10);
     if (!Number.isFinite(n) || n < 0) return 0;
@@ -57,7 +58,7 @@ function safeRead(): number {
 function safeWrite(value: number): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STREAK_KEY, String(Math.max(0, Math.floor(value))));
+    setProgressItem(STREAK_KEY, String(Math.max(0, Math.floor(value))));
     window.dispatchEvent(new CustomEvent(EVENT_NAME));
   } catch {
     /* storage unavailable — ignore */

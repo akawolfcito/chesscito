@@ -1,0 +1,12 @@
+// Used only by scripts/build-android-qa.mjs. Never load release signing inputs.
+gradle.beforeProject { project ->
+    project.layout.buildDirectory.set(new File(System.getenv('CHESSCITO_QA_BUILD_ROOT'), project.path.replace(':', '_') ?: '_root'))
+    project.afterEvaluate {
+        if (project.plugins.hasPlugin('com.android.application')) {
+            project.android.signingConfigs.debug.storeFile = new File(System.getenv('CHESSCITO_ANDROID_QA_KEYSTORE'))
+            project.android.signingConfigs.debug.storePassword = 'android'
+            project.android.signingConfigs.debug.keyAlias = 'androiddebugkey'
+            project.android.signingConfigs.debug.keyPassword = 'android'
+        }
+    }
+}

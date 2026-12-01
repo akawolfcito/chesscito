@@ -1,9 +1,11 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { useHintAuthorization } from "@/lib/hints/authorization-context";
 import { useConnectWallet } from "@/lib/wallet/use-connect-wallet";
 import { usePeonesBalance } from "@/lib/peones/use-peones-balance";
 
@@ -102,6 +104,7 @@ export type HubInitialSheet =
 
 export type HubScaffoldClientProps = {
   initialSheet?: HubInitialSheet;
+  identitySlot?: React.ReactNode;
 };
 
 function premiumAriaLabel(
@@ -136,7 +139,9 @@ function premiumAriaLabel(
  *  Those stay on `<ExercisesScreen>` until the scaffold becomes the default. */
 export function LearnHubClient({
   initialSheet,
+  identitySlot,
 }: HubScaffoldClientProps) {
+  const PrivacyOptions = useHintAuthorization()?.PrivacyOptions;
   const tHud = useTranslations("HUD_COPY");
   const tScaffold = useTranslations("HUB_SCAFFOLD_COPY");
   const tSettings = useTranslations("SETTINGS_STUB_COPY");
@@ -515,11 +520,12 @@ export function LearnHubClient({
     <>
       {CHESSCITO_LITE_MODE ? (
         <HubLiteScaffold
+          identitySlot={identitySlot}
           isWalletConnected={isConnected}
           peones={peones.state}
           onPeonesRefetch={() => void peones.refetch()}
           onConnectTap={
-            isConnected
+            IS_ANDROID || isConnected
               ? null
               : () => {
                   track("hub_connect_chip_tap");
@@ -528,7 +534,7 @@ export function LearnHubClient({
           }
           focusPassport={liteFocusPassport}
           challenge={lite.challenge}
-          shields={liteShields}
+          shields={IS_ANDROID ? undefined : liteShields}
           compactPassport
           seasonPass={lite.challengeSeasonPass}
           progress={challengeProgress}
@@ -543,7 +549,7 @@ export function LearnHubClient({
           onJoinChallenge={
             // Same gate as the legacy season-pass CTA: never offer the buy
             // flow while status resolves or to an existing pass holder.
-            !seasonPassStatus.loading && !seasonPassStatus.active
+            !IS_ANDROID && !seasonPassStatus.loading && !seasonPassStatus.active
               ? () => setSeasonPassSheetOpen(true)
               : null
           }
@@ -568,6 +574,7 @@ export function LearnHubClient({
             isHydrated: isContentLoopHydrated,
           }}
           miniGamesSlot={<MiniGamesSlot />}
+          privacySlot={IS_ANDROID && PrivacyOptions ? <PrivacyOptions /> : undefined}
           // The chip reads the wallet itself, so it is built here and handed
           // down as a node: the scaffold stays hook-free.
           inboxSlot={isInboxEnabled() ? <InboxChip /> : undefined}
@@ -702,7 +709,7 @@ export function LearnHubClient({
       {!CHESSCITO_LITE_MODE && <BadgeSheet {...badgeSheet.sheetProps} />}
       {!CHESSCITO_LITE_MODE && <ShopSheet {...shopSheet.sheetProps} />}
       {!CHESSCITO_LITE_MODE && <PurchaseConfirmSheet {...shopSheet.confirmProps} />}
-      {CHESSCITO_LITE_MODE && (
+      {CHESSCITO_LITE_MODE && !IS_ANDROID && (
         <SeasonPassSheet
           open={seasonPassSheetOpen}
           onOpenChange={setSeasonPassSheetOpen}
@@ -715,7 +722,7 @@ export function LearnHubClient({
           }}
         />
       )}
-      <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} />
+      {!IS_ANDROID && <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} />}
       <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
         <SheetContent
           side="bottom"

@@ -1,3 +1,4 @@
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 export const PLAY_TACTICS_STORAGE_KEY = "chesscito:play:tactics:v1";
 
 export type PlayTacticsProgress = {
@@ -37,7 +38,7 @@ function parseProgress(value: unknown): PlayTacticsProgress {
 export function getPlayTacticsProgress(): PlayTacticsProgress {
   if (typeof window === "undefined") return { ...DEFAULT_PROGRESS };
   try {
-    const raw = window.localStorage.getItem(PLAY_TACTICS_STORAGE_KEY);
+    const raw = getProgressItem(PLAY_TACTICS_STORAGE_KEY);
     return raw ? parseProgress(JSON.parse(raw)) : { ...DEFAULT_PROGRESS };
   } catch {
     return { ...DEFAULT_PROGRESS };
@@ -63,7 +64,7 @@ export function recordPlayTacticsCompletion(
   };
   if (typeof window !== "undefined") {
     try {
-      window.localStorage.setItem(
+      setProgressItem(
         PLAY_TACTICS_STORAGE_KEY,
         JSON.stringify(next),
       );

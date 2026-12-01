@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localizedExerciseCopy } from "@/lib/content/localized-exercise-copy";
 
 import { HubActionTile } from "@/components/hub/hub-action-tile";
 import type { MiniGameEngineId } from "@/lib/minigames/catalog";
@@ -123,6 +124,20 @@ export function MiniGamesSection({
      was not found"). Simply not naming the binding needs no suppression. */
 }: MiniGamesSectionProps) {
   const t = useTranslations("MINIGAMES_COPY");
+  const locale = useLocale();
+  const content = useTranslations();
+  const gameNamespaces: Partial<Record<MiniGameEngineId, string>> = {
+    "pivot-run": "DIAGONAL_RUN_COPY",
+    "knight-tour": "KNIGHT_TOUR_COPY",
+    "n-queens": "QUEENS_COPY",
+    "safe-path": "SAFE_PATH_COPY",
+    "promotion-run": "PROMOTION_RUN_COPY",
+  };
+  const titleFor = (card: MiniGamesCard) => {
+    const namespace = gameNamespaces[card.engineId];
+    const key = namespace && `${namespace}.title.${card.challengeId}`;
+    return key && content.has(key) ? content(key) : localizedExerciseCopy(card.challengeId, card.title, locale) ?? card.title;
+  };
 
   // Nothing to show is not an empty group with a tag — it is no group.
   if (cards.length === 0) return null;
@@ -176,14 +191,13 @@ export function MiniGamesSection({
                whether it was the same thing. The engine survives as the
                secondary term in the accessible name and as `data-engine`.
                ⚠️ Titles are AUTHORED and vary in length ("Two Roads" vs "Turn
-               to the Star"), so the mini-games tiles clamp their label to two lines
-               with an ellipsis — the rail's approved 50px geometry is held by
-               the CSS, not by hoping content stays short. */
-            label={card.title}
+               to the Star"), so the captions wrap below the existing tiles without
+               hiding words from a translated challenge name. */
+            label={titleFor(card)}
             /* The CTA state ("Play" / "Continue" / "Play again") has no caption
                line on a 50px tile. It lives in the accessible name, alongside
                the family, and stays assertable through `data-state`. */
-            ariaLabel={`${card.title} — ${t(
+            ariaLabel={`${titleFor(card)} — ${t(
               `engines.${card.engineId}` as const,
             )} — ${t(ctaKeyFor(card.state))}`}
             badge={

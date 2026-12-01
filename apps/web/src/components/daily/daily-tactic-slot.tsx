@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DailyTacticCard } from "./daily-tactic-card";
@@ -127,7 +128,7 @@ export function DailyTacticSlot() {
     }
 
     let peonesEarned = 0;
-    if (isConnected && address && !earnFiredRef.current) {
+    if (!IS_ANDROID && isConnected && address && !earnFiredRef.current) {
       earnFiredRef.current = true;
       setReward({ kind: "pending" });
       const result = await submitDailyTacticEarn({
@@ -252,10 +253,10 @@ export function DailyTacticSlot() {
         onSolve={handleSolve}
         streakAfterSolve={solveResult?.streak}
         streakType={solveResult?.streakType}
-        shareUrl={shareUrl}
-        shareSolvedUrl={shareSolvedUrl}
-        shareLinkUrl={shareLinkUrl}
-        shareSolvedLinkUrl={shareSolvedLinkUrl}
+        shareUrl={IS_ANDROID ? undefined : shareUrl}
+        shareSolvedUrl={IS_ANDROID ? undefined : shareSolvedUrl}
+        shareLinkUrl={IS_ANDROID ? undefined : shareLinkUrl}
+        shareSolvedLinkUrl={IS_ANDROID ? undefined : shareSolvedLinkUrl}
         isConnected={isConnected}
         reward={reward ?? undefined}
       />
@@ -263,7 +264,7 @@ export function DailyTacticSlot() {
         <FirstFocusDayOverlay
           onContinue={() => {
             setShowAchievement(false);
-            if (welcomePackage.shouldAutoShow) {
+            if (!IS_ANDROID && welcomePackage.shouldAutoShow) {
               welcomePackage.markShown();
               setShowWelcomePackage(true);
             }
@@ -271,7 +272,7 @@ export function DailyTacticSlot() {
         />,
         document.body
       )}
-      {hydrated && showWelcomePackage && createPortal(
+      {!IS_ANDROID && hydrated && showWelcomePackage && createPortal(
         <WelcomePackageModal
           phase={claimPhase}
           onClaim={() => handleClaim(() => { welcomePackage.claim(); })}

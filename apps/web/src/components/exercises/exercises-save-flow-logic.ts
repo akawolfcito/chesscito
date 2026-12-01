@@ -3,7 +3,7 @@ import type { WelcomePackTileState } from "@/components/exercises/welcome-pack-t
 import type { PieceId, PieceProgress } from "@/lib/game/types";
 import { readPieceStars } from "@/lib/game/exercise-progress";
 import { getMilestoneStore } from "@/lib/progression/milestone-storage";
-import { milestoneKey, type MilestoneId } from "@/lib/progression/types";
+import { hasFirstGreatSession, milestoneKey, type MilestoneId } from "@/lib/progression/types";
 import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
 import {
   getWelcomePackageState,
@@ -51,7 +51,10 @@ export function withBestStars(
 /** True when the milestone is already on disk (earned, whether or not it has
  *  been celebrated). Reads the store, never the live queue. */
 export function hasEarnedMilestone(id: MilestoneId, piece?: PieceId): boolean {
-  return Boolean(getMilestoneStore().events[milestoneKey(id, piece)]);
+  const store = getMilestoneStore();
+  return id === "first-great-session" && !piece
+    ? hasFirstGreatSession(store)
+    : Boolean(store.events[milestoneKey(id, piece)]);
 }
 
 /**

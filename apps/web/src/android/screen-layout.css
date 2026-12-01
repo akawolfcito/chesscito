@@ -1,0 +1,40 @@
+:root {
+  --android-screen-gutter-left: calc(16px + env(safe-area-inset-left, 0px));
+  --android-screen-gutter-right: calc(16px + env(safe-area-inset-right, 0px));
+}
+
+.android-screen-header {
+  flex-shrink: 0;
+  padding-top: max(32px, var(--chesscito-android-layout-top, env(safe-area-inset-top, 0px)));
+}
+
+.android-screen-header > [data-component="contextual-header"] {
+  padding-left: var(--android-screen-gutter-left);
+  padding-right: var(--android-screen-gutter-right);
+}
+
+/* The pinned header and scrollport share the sheet's gutters. Reserve the
+   overlaid dock once, including its own bottom safe area. */
+.android-navigation-sheet {
+  gap: 0;
+  padding: 0 var(--android-screen-gutter-right) var(--android-dock-height) var(--android-screen-gutter-left);
+}
+
+.android-navigation-sheet .android-screen-header > [data-component="contextual-header"] {
+  padding-inline: 0;
+}
+
+.android-sheet-scroll {
+  min-height: 0;
+  overscroll-behavior-y: contain;
+  padding-bottom: 12px;
+}
+
+/* Wider Android phones keep the controls and dock across their viewport.
+   The shared frame owns the layout once desktop framing starts at 481px. */
+@media (min-width: 391px) and (max-width: 480px) {
+  .android-exercises-screen,
+  .android-screen-header > [data-component="contextual-header"] {
+    max-width: none;
+  }
+}

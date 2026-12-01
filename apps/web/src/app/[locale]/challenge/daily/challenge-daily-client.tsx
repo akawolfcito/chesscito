@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { DailyTacticSheet } from "@/components/daily/daily-tactic-sheet";
@@ -84,10 +85,10 @@ export function ChallengeDailyClient({ puzzleData, today }: Props) {
         onSolve={handleSolve}
         isConnected={false}
         streakAfterSolve={solveStreak > 0 ? solveStreak : undefined}
-        shareUrl={ogCardUrl}
-        shareSolvedUrl={ogCardSolvedUrl}
-        shareLinkUrl={challengeUrl}
-        shareSolvedLinkUrl={challengeUrl}
+        shareUrl={IS_ANDROID ? undefined : ogCardUrl}
+        shareSolvedUrl={IS_ANDROID ? undefined : ogCardSolvedUrl}
+        shareLinkUrl={IS_ANDROID ? undefined : challengeUrl}
+        shareSolvedLinkUrl={IS_ANDROID ? undefined : challengeUrl}
       />
     </>
   );

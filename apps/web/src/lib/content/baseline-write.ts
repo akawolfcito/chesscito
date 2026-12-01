@@ -115,7 +115,7 @@ export function writeBaselineRecord(
   const csvRows = existsSync(p.csv)
     ? parseCsv(readFileSync(p.csv, "utf8"))
     : [["kind", "piece", "fen", "target", "mover", "tier", "tags", "explanation", "id"]];
-  const cat = buildCatalog(csvRows, labs, exercises);
+  const cat = buildCatalog(csvRows, labs, exercises, { requireFreeAndroidExercises: true });
   if (cat.errors.length) return { ok: false, errors: cat.errors };
 
   mkdirSync(dirname(p.gen), { recursive: true });

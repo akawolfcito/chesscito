@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
@@ -75,6 +76,8 @@ export type HubLiteScaffoldProps = {
    *  `dailySlot` is one: it reads the wallet, and this scaffold must stay
    *  mountable without a wagmi provider. Omitted renders no chip at all. */
   inboxSlot?: ReactNode;
+  privacySlot?: ReactNode;
+  identitySlot?: ReactNode;
   // ── Exercise path (ONE entry; formerly the horizontal piece roster) ──
   /** Still the roster's array. `LearnPathEntry` reads it only to count how many
    *  pieces are mastered — the tiles' own `onTap` handlers are no longer wired
@@ -136,6 +139,8 @@ export function HubLiteScaffold({
   primaryFocus,
   miniGamesSlot,
   inboxSlot,
+  privacySlot,
+  identitySlot,
   rewardTiles,
   onOpenExercisePath,
   onReplayTour,
@@ -152,6 +157,7 @@ export function HubLiteScaffold({
     >
       <header className="hub-lite-hud hub-home-hud">
         <div className="hub-lite-hud-left hub-home-hud-left">
+          {identitySlot}
           {/* ⛔ The trophy pill left this row (2026-08-30), exactly as it left
               PLAY's: it is the FIRST thing a newcomer reads and for almost
               everyone it said `0` — a scoreboard of nothing, before they have
@@ -240,7 +246,7 @@ export function HubLiteScaffold({
           sizes="(max-width: 337px) 101px, (max-width: 377px) 30vw, 113px"
           draggable={false}
         />
-        <AppModeSwitch activeMode="learn" />
+        {!IS_ANDROID && <AppModeSwitch activeMode="learn" />}
       </div>
 
       {/* No `data-tour-target` here on purpose: the challenge step now lights
@@ -352,6 +358,7 @@ export function HubLiteScaffold({
               The mini-games group now brings its own leading divider, so the
               line cannot outlive the thing it divides. */}
           {miniGamesSlot}
+      {privacySlot}
         </div>
       </section>
 

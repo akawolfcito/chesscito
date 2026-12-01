@@ -1,5 +1,8 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
+import { useCurrentThemeAsset } from "@/lib/themes/use-current-theme-asset";
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useTranslations } from "next-intl";
 import { CandyIcon, type CandyIconName } from "@/components/redesign/candy-icon";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -178,6 +181,11 @@ function SideItem({
   // the player is guided toward it — same dot as DAILY / Missions.
   const saveOnChainPending = useSaveOnChainPending();
   const showSaveDot = item.id === "leaderboard" && saveOnChainPending;
+  const caption = (
+    <span className="chesscito-dock-item-label game-label text-nano font-bold uppercase tracking-[0.12em]">
+      {label}
+    </span>
+  );
   return (
     <div
       className={`chesscito-dock-item${isActive ? " is-active" : ""}`}
@@ -200,11 +208,20 @@ function SideItem({
       >
         {showSaveDot ? <PinStatusMarker status="pending" /> : null}
         <DockIcon iconSlot={item.iconSlot} icon={item.icon} />
+        {IS_ANDROID && caption}
       </button>
-      <span className="chesscito-dock-item-label game-label text-nano font-bold uppercase tracking-[0.12em]">
-        {label}
-      </span>
+      {!IS_ANDROID && caption}
     </div>
+  );
+}
+
+function AndroidDock({ label, children }: { label: string; children: ReactNode }) {
+  const tile = useCurrentThemeAsset("bg.dock-stone-tile");
+  const style = { "--android-dock-tile": `url("${tile}.webp")` } as CSSProperties;
+  return (
+    <nav className="chesscito-dock chesscito-dock--android" aria-label={label} style={style}>
+      {children}
+    </nav>
   );
 }
 
@@ -242,49 +259,68 @@ export function PersistentDock() {
   // puzzle leaderboard. Pure render-time filter — no leaderboard logic
   // touched; the sheet stays mounted for any deep link.
   const isArena = pathname.startsWith("/arena");
-  const sideRight = isArena
+  const sideLeft = IS_ANDROID ? SIDE_LEFT.filter((item) => item.id === "badge") : SIDE_LEFT;
+  const leftItems = sideLeft.map((item) => (
+    <SideItem key={item.id} item={item} pathname={pathname} router={router} openSheet={openSheet} label={t(item.labelKey)} />
+  ));
+  const sideRight = isArena || IS_ANDROID
     ? SIDE_RIGHT.filter((item) => item.id !== "leaderboard")
     : SIDE_RIGHT;
+
+  const caption = (
+    <span className="game-label text-nano font-bold uppercase tracking-[0.12em]">
+      {displayLabel}
+    </span>
+  );
+  const centerItem = (
+    <div
+      className={`chesscito-dock-center${isCenterActive ? " is-active" : ""}`}
+      data-dock-id="arena"
+    >
+      <button
+        type="button"
+        aria-label={displayLabel}
+        aria-current={isCenterActive ? "page" : undefined}
+        onClick={() => {
+          if (isOverlayOpen) {
+            requestCloseDockSheet();
+            return;
+          }
+          // Play's center is permanently pinned to Arena — tapping it while
+          // already on /arena has no "other side" to swap to and must not
+          // fire a fresh-entry reset that would interrupt an active match.
+          if (isPlayMode() && pathname.startsWith("/arena")) return;
+          router.push(center.href);
+        }}
+      >
+        <DockIcon iconSlot={display.iconSlot} icon={display.icon} />
+        {IS_ANDROID && caption}
+      </button>
+      {!IS_ANDROID && caption}
+    </div>
+  );
+  const rightItems = sideRight.map((item) => (
+    <SideItem key={item.id} item={item} pathname={pathname} router={router} openSheet={openSheet} label={t(item.labelKey)} />
+  ));
+
+  if (IS_ANDROID) {
+    return (
+      <AndroidDock label={t("navAriaLabel")}>
+        {centerItem}
+        {leftItems}
+        {rightItems}
+      </AndroidDock>
+    );
+  }
 
   return (
     <nav
       className={`chesscito-dock${CHESSCITO_LITE_MODE ? " chesscito-dock--lite" : ""}${isArena ? " chesscito-dock--four" : ""}`}
       aria-label={t("navAriaLabel")}
     >
-      {SIDE_LEFT.map((item) => (
-        <SideItem key={item.id} item={item} pathname={pathname} router={router} openSheet={openSheet} label={t(item.labelKey)} />
-      ))}
-
-      <div
-        className={`chesscito-dock-center${isCenterActive ? " is-active" : ""}`}
-        data-dock-id="arena"
-      >
-        <button
-          type="button"
-          aria-label={displayLabel}
-          aria-current={isCenterActive ? "page" : undefined}
-          onClick={() => {
-            if (isOverlayOpen) {
-              requestCloseDockSheet();
-              return;
-            }
-            // Play's center is permanently pinned to Arena — tapping it while
-            // already on /arena has no "other side" to swap to and must not
-            // fire a fresh-entry reset that would interrupt an active match.
-            if (isPlayMode() && pathname.startsWith("/arena")) return;
-            router.push(center.href);
-          }}
-        >
-          <DockIcon iconSlot={display.iconSlot} icon={display.icon} />
-        </button>
-        <span className="game-label text-nano font-bold uppercase tracking-[0.12em]">
-          {displayLabel}
-        </span>
-      </div>
-
-      {sideRight.map((item) => (
-        <SideItem key={item.id} item={item} pathname={pathname} router={router} openSheet={openSheet} label={t(item.labelKey)} />
-      ))}
+      {leftItems}
+      {centerItem}
+      {rightItems}
     </nav>
   );
 }

@@ -11,6 +11,7 @@
  * to know storage keys, and tolerates both shapes.
  */
 
+import { getProgressItem } from "@/lib/progress-storage";
 import type { PieceId } from "@/lib/game/types";
 import { pieceProgressStorageKey } from "@/lib/lite-progress-storage";
 
@@ -28,7 +29,7 @@ const PIECES = ["rook", "bishop", "knight", "pawn", "queen", "king"] as const;
 export function readPieceStars(piece: PieceId): Record<string, number> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(pieceProgressStorageKey(piece));
+    const raw = getProgressItem(pieceProgressStorageKey(piece));
     if (!raw) return {};
     const parsed = JSON.parse(raw) as { stars?: unknown };
     if (
@@ -57,7 +58,7 @@ export function getExercisesCompletedCount(): number {
   let total = 0;
   for (const piece of PIECES) {
     try {
-      const raw = window.localStorage.getItem(pieceProgressStorageKey(piece));
+      const raw = getProgressItem(pieceProgressStorageKey(piece));
       if (!raw) continue;
       const parsed = JSON.parse(raw) as { stars?: unknown };
       // Tolerate both the legacy positional array and the id-keyed map:

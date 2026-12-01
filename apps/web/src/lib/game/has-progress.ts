@@ -1,3 +1,4 @@
+import { getProgressItem } from "@/lib/progress-storage";
 import type { PieceId } from "@/lib/game/types";
 import { pieceProgressStorageKey } from "@/lib/lite-progress-storage";
 
@@ -27,7 +28,7 @@ export function hasAnyPieceProgress(): boolean {
   if (typeof window === "undefined") return false;
   for (const piece of PIECES) {
     try {
-      const raw = localStorage.getItem(storageKey(piece));
+      const raw = getProgressItem(storageKey(piece));
       if (!raw) continue;
       const parsed = JSON.parse(raw) as { stars?: unknown };
       if (hasPositiveStar(parsed.stars)) {

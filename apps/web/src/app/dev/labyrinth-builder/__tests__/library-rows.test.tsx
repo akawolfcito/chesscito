@@ -26,6 +26,7 @@ const RECORDS = [
     mover: "a1",
     target: "h1",
     tier: "hard",
+    androidAccess: "rewarded",
     explanation: "Friendly blocker",
     bucket: "exercise",
   },
@@ -147,6 +148,12 @@ describe("builder — what a record row says", () => {
     await openBuilder();
     expect(within(rowFor("probe-named")).getByText("hard")).toBeInTheDocument();
     expect(within(rowFor("probe-nameless")).getByText("easy")).toBeInTheDocument();
+  });
+
+  it("identifies rewarded and legacy free Android exercises in the library", async () => {
+    await openBuilder();
+    expect(within(rowFor("probe-named")).getByText("Android: rewarded bonus")).toBeInTheDocument();
+    expect(within(rowFor("probe-nameless")).getByText("Android: free")).toBeInTheDocument();
   });
 
   it("marks an ASSUMED tier so it is not mistaken for an authored one", async () => {

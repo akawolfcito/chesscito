@@ -12,6 +12,7 @@
  *  - State auto-resets when the stored date !== todayUtc()
  */
 
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import { todayUtc } from "@/lib/daily/progress";
 import { dailySessionStorageKey } from "@/lib/lite-progress-storage";
 import { dispatchDailySessionChanged } from "@/lib/daily/session-events";
@@ -158,7 +159,7 @@ export function computeApplyDevUnlock(state: DailySessionState): DailySessionSta
 export function getDailySession(): DailySessionState {
   if (typeof window === "undefined") return parseDailySession(null);
   try {
-    return parseDailySession(localStorage.getItem(dailySessionStorageKey()));
+    return parseDailySession(getProgressItem(dailySessionStorageKey()));
   } catch {
     return parseDailySession(null);
   }
@@ -167,7 +168,7 @@ export function getDailySession(): DailySessionState {
 function persist(state: DailySessionState): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(dailySessionStorageKey(), JSON.stringify(state));
+    setProgressItem(dailySessionStorageKey(), JSON.stringify(state));
   } catch {
     // Quota or privacy mode — state is still returned correctly for this session
   }

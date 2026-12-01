@@ -1,5 +1,8 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
+import { androidBadgeRequiredCount } from "@/android/curriculum-access";
+import { getProgressItem } from "@/lib/progress-storage";
 import { useEffect, useMemo, useState } from "react";
 import { useAccount, useChainId, useReadContracts } from "wagmi";
 
@@ -100,7 +103,7 @@ function loadStarsPerPiece(): Partial<Record<PieceId, number>> {
   const stars: Partial<Record<PieceId, number>> = {};
   for (const piece of REWARD_TILE_ORDER) {
     try {
-      const raw = window.localStorage.getItem(pieceProgressStorageKey(piece));
+      const raw = getProgressItem(pieceProgressStorageKey(piece));
       if (!raw) continue;
       const parsed = JSON.parse(raw) as { stars?: unknown };
       // Tolerate both the legacy positional `stars: number[]` and the
@@ -139,7 +142,7 @@ function loadCompletedPerPiece(): Partial<Record<PieceId, number>> {
   const completed: Partial<Record<PieceId, number>> = {};
   for (const piece of REWARD_TILE_ORDER) {
     try {
-      const raw = window.localStorage.getItem(pieceProgressStorageKey(piece));
+      const raw = getProgressItem(pieceProgressStorageKey(piece));
       if (!raw) continue;
       const parsed = JSON.parse(raw) as { stars?: unknown };
       const values = Array.isArray(parsed.stars)
@@ -180,7 +183,7 @@ function loadStarsByIdPerPiece(): Partial<
   const byPiece: Partial<Record<PieceId, Record<string, number>>> = {};
   for (const piece of REWARD_TILE_ORDER) {
     try {
-      const raw = window.localStorage.getItem(pieceProgressStorageKey(piece));
+      const raw = getProgressItem(pieceProgressStorageKey(piece));
       if (!raw) continue;
       const parsed = JSON.parse(raw) as { stars?: unknown };
       // Only the id-keyed object shape is usable here. A legacy array has no
@@ -319,22 +322,6 @@ export function useHubData(): HubData {
     },
   });
 
-  const badgesClaimed = useMemo<Partial<Record<PieceId, boolean>>>(() => {
-    const map: Partial<Record<PieceId, boolean>> = {};
-    BADGE_PIECE_BY_INDEX.forEach((piece, idx) => {
-      const result = badgesData?.[idx]?.result;
-      if (typeof result === "boolean") {
-        map[piece] = result;
-      }
-    });
-    return map;
-  }, [badgesData]);
-
-  const trophies = useMemo(
-    () => Object.values(badgesClaimed).filter((v) => v === true).length,
-    [badgesClaimed],
-  );
-
   // localStorage is browser-only — defer to mount to keep SSR + first paint
   // identical (no hydration mismatch).
   const [starsPerPiece, setStarsPerPiece] = useState<Partial<Record<PieceId, number>>>({});
@@ -356,6 +343,27 @@ export function useHubData(): HubData {
     setShieldCount(loadShieldCount());
     setIsProgressHydrated(true);
   }, []);
+
+  const badgesClaimed = useMemo<Partial<Record<PieceId, boolean>>>(() => {
+    const map: Partial<Record<PieceId, boolean>> = {};
+    BADGE_PIECE_BY_INDEX.forEach((piece, idx) => {
+      if (IS_ANDROID) {
+        const required = androidBadgeRequiredCount(EXERCISES[piece]);
+        map[piece] = required > 0 && (completedPerPiece[piece] ?? 0) >= required;
+        return;
+      }
+      const result = badgesData?.[idx]?.result;
+      if (typeof result === "boolean") {
+        map[piece] = result;
+      }
+    });
+    return map;
+  }, [badgesData, completedPerPiece]);
+
+  const trophies = useMemo(
+    () => Object.values(badgesClaimed).filter((v) => v === true).length,
+    [badgesClaimed],
+  );
 
   // Re-read shields on the in-tab CustomEvent bus after `buyItem` confirms.
   useEffect(() => {
@@ -468,7 +476,7 @@ export function useHubData(): HubData {
           stars: readPieceStars(candidate),
         },
         labyrinthBests: getLabyrinthBestsMap(candidate),
-        badgeClaimed: false,
+        badgeClaimed: IS_ANDROID && Boolean(badgesClaimed[candidate]),
         catalog: { exercises: EXERCISES, labyrinths: specialTrainingLane },
         coverageIds: coverageLaneIds(SIGNATURE_POOLS, candidate),
         starlessIds: starlessLaneIds(SIGNATURE_POOLS, candidate),
@@ -482,7 +490,7 @@ export function useHubData(): HubData {
       daily: dailyProgress,
       today: todayUtc(),
       welcomePackage: {
-        unlocked: welcomePackage.isUnlocked,
+        unlocked: !IS_ANDROID && welcomePackage.isUnlocked,
         claimed: welcomePackage.isClaimed,
       },
       primaryPiece: piece,
@@ -494,7 +502,7 @@ export function useHubData(): HubData {
     setContentLoopAction(action);
     setPrimaryPiece(piece as PieceId);
     setIsContentLoopHydrated(true);
-  }, [dailyProgress, welcomePackage.isUnlocked, welcomePackage.isClaimed, sessionQuotaState]);
+  }, [dailyProgress, welcomePackage.isUnlocked, welcomePackage.isClaimed, sessionQuotaState, badgesClaimed]);
 
   // Season pass status + challenge meta (single config source).
   const seasonPassStatus = useSeasonPassStatus(address);

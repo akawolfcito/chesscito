@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -203,7 +204,7 @@ export function HubDailyTile({
     // from the result. Both events are best-effort; failures inside
     // track() are swallowed by the existing telemetry contract.
     let peonesEarned = 0;
-    if (isConnected && address && !earnFiredRef.current) {
+    if (!IS_ANDROID && isConnected && address && !earnFiredRef.current) {
       earnFiredRef.current = true;
       setReward({ kind: "pending" });
       const result = await submitDailyTacticEarn({
@@ -326,7 +327,7 @@ export function HubDailyTile({
     <>
       <HubDailyTrigger
         variant={variant}
-        iconSlot="hub.daily-icon"
+        iconSlot={IS_ANDROID && variant === "corner-icon" ? "hub.focus-passport-calendar" : "hub.daily-icon"}
         label={t("dailyLabel")}
         ariaLabel={ariaLabel}
         onClick={() => {
@@ -346,7 +347,7 @@ export function HubDailyTile({
         <FirstFocusDayOverlay
           onContinue={() => {
             setShowAchievement(false);
-            if (welcomePackage.shouldAutoShow) {
+            if (!IS_ANDROID && welcomePackage.shouldAutoShow) {
               welcomePackage.markShown();
               setShowWelcomePackage(true);
             }
@@ -354,7 +355,7 @@ export function HubDailyTile({
         />,
         document.body
       )}
-      {hydrated && showWelcomePackage && createPortal(
+      {!IS_ANDROID && hydrated && showWelcomePackage && createPortal(
         <WelcomePackageModal
           phase={claimPhase}
           onClaim={() => handleClaim(() => { welcomePackage.claim(); })}
@@ -402,9 +403,9 @@ export function HubDailyTile({
         onSolve={handleSolve}
         streakAfterSolve={solveResult?.streak}
         streakType={solveResult?.streakType}
-        shareUrl={shareUrl}
-        shareSolvedUrl={shareSolvedUrl}
-        shareLinkUrl={shareLinkUrl}
+        shareUrl={IS_ANDROID ? undefined : shareUrl}
+        shareSolvedUrl={IS_ANDROID ? undefined : shareSolvedUrl}
+        shareLinkUrl={IS_ANDROID ? undefined : shareLinkUrl}
         isConnected={isConnected}
         reward={reward ?? undefined}
       />

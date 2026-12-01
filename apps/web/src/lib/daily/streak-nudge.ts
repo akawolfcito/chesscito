@@ -19,6 +19,7 @@
  * Nothing here touches `DailyProgress`. Its nine readers are untouched.
  */
 
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import { todayUtc } from "./progress";
 import { isStreakNudgeEnabled } from "@/lib/feature-flags";
 import { streakNudgeStorageKey } from "@/lib/lite-progress-storage";
@@ -144,7 +145,7 @@ function parseStreakNudge(raw: unknown): StreakNudgeState {
 export function getStreakNudgeState(): StreakNudgeState {
   if (typeof window === "undefined") return { ...DEFAULT_STREAK_NUDGE_STATE };
   try {
-    const raw = localStorage.getItem(streakNudgeStorageKey());
+    const raw = getProgressItem(streakNudgeStorageKey());
     if (!raw) return { ...DEFAULT_STREAK_NUDGE_STATE };
     return parseStreakNudge(JSON.parse(raw));
   } catch {
@@ -155,7 +156,7 @@ export function getStreakNudgeState(): StreakNudgeState {
 function persist(next: StreakNudgeState): StreakNudgeState {
   if (typeof window === "undefined") return next;
   try {
-    localStorage.setItem(streakNudgeStorageKey(), JSON.stringify(next));
+    setProgressItem(streakNudgeStorageKey(), JSON.stringify(next));
   } catch {
     // Quota or privacy mode. The exercise flow must not depend on this write;
     // worst case the screen re-appears next session.

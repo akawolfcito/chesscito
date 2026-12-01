@@ -11,15 +11,18 @@
  * explicit `today` argument so tests can pin the clock.
  */
 
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import { dispatchDailyCompleted, dispatchDailyProgressChanged } from "./events";
 import { dailyProgressStorageKey } from "@/lib/lite-progress-storage";
+import { IS_ANDROID } from "@/lib/runtime-platform";
+import { isUtcFocusDate, readFocusHistory, type FocusHistory } from "./focus-history";
 
 
 export type DailyProgress = {
   streak: number;
   lastCompletedDate: string | null;
   totalCompleted: number;
-};
+} & Partial<FocusHistory>;
 
 const DEFAULT_PROGRESS: DailyProgress = {
   streak: 0,
@@ -52,14 +55,19 @@ function parseProgress(raw: unknown): DailyProgress {
     typeof obj.totalCompleted === "number" && obj.totalCompleted >= 0
       ? Math.floor(obj.totalCompleted)
       : 0;
-  return { streak, lastCompletedDate, totalCompleted };
+  return {
+    streak,
+    lastCompletedDate,
+    totalCompleted,
+    ...(IS_ANDROID ? readFocusHistory(obj) : {}),
+  };
 }
 
 /** Reads progress from localStorage, returning defaults on miss/corruption. */
 export function getDailyProgress(): DailyProgress {
   if (typeof window === "undefined") return { ...DEFAULT_PROGRESS };
   try {
-    const raw = localStorage.getItem(dailyProgressStorageKey());
+    const raw = getProgressItem(dailyProgressStorageKey());
     if (!raw) return { ...DEFAULT_PROGRESS };
     return parseProgress(JSON.parse(raw));
   } catch {
@@ -82,11 +90,23 @@ export function computeNextProgress(prev: DailyProgress, today: string): DailyPr
  *  returns the updated state. No-op if already completed today. */
 export function recordDailyCompletion(today: string = todayUtc()): DailyProgress {
   const prev = getDailyProgress();
+  if (IS_ANDROID && (!isUtcFocusDate(today) || (prev.lastCompletedDate && today < prev.lastCompletedDate))) {
+    return prev;
+  }
   const next = computeNextProgress(prev, today);
   if (next === prev) return prev;
   if (typeof window !== "undefined") {
     try {
-      localStorage.setItem(dailyProgressStorageKey(), JSON.stringify(next));
+      if (IS_ANDROID) {
+        const history = readFocusHistory(prev);
+        setProgressItem(dailyProgressStorageKey(), JSON.stringify({
+          ...next,
+          ...history,
+          focusDays: [...history.focusDays, today],
+        }));
+      } else {
+        setProgressItem(dailyProgressStorageKey(), JSON.stringify(next));
+      }
     } catch {
       // Quota or privacy mode — keep returning the in-memory next state
       // so the UI still reflects the completion for this session.

@@ -58,7 +58,7 @@ describe("GetPeonesSheet", () => {
     mockedRail.mockReturnValue(railState({ pay }));
     mockedSel.mockReturnValue(selState());
     renderSheet({ purpose: "hint" });
-    expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("next square for 2 Peones");
+    expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("Unlock hints for 2 Peones");
     expect(screen.getByTestId("get-peones-stepper")).toHaveAttribute("data-amount", "25");
     expect(pay).not.toHaveBeenCalled();
   });

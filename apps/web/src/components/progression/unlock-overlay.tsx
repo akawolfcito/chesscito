@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useTranslations } from "next-intl";
 import { VictoryPopupShell } from "@/components/arena/victory-popup-shell";
 import { PrincipalButton } from "@/components/scene-rooted/principal-button";
@@ -50,6 +51,7 @@ export function UnlockOverlay({ step, onPrimary, onDismiss }: Props) {
    * exists, the piece's own words are the truthful ones.
    */
   const copy = (field: "title" | "body" | "primary") => {
+    if (IS_ANDROID && step.id === "piece-badge-eligible") return t(`androidBadge.${field}`);
     const scoped = `${step.id}.byPiece.${step.piece}.${field}`;
     return step.piece && t.has(scoped) ? t(scoped) : t(`${step.id}.${field}`);
   };
@@ -73,7 +75,7 @@ export function UnlockOverlay({ step, onPrimary, onDismiss }: Props) {
         const key = `absorbed.${event.id}`;
         return t.has(key) ? (
           <p key={event.id} className="progression-overlay-absorbed">
-            {t(key)}
+            {IS_ANDROID && event.id === "piece-badge-eligible" ? t("androidBadge.title") : t(key)}
           </p>
         ) : null;
       })}
@@ -86,7 +88,7 @@ export function UnlockOverlay({ step, onPrimary, onDismiss }: Props) {
         onClick={onDismiss}
         className="progression-overlay-dismiss"
       >
-        {t(`${step.id}.dismiss`)}
+        {IS_ANDROID && step.id === "piece-badge-eligible" ? t("androidBadge.dismiss") : t(`${step.id}.dismiss`)}
       </button>
     </VictoryPopupShell>
   );

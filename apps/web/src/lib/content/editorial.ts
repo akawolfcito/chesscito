@@ -441,6 +441,7 @@ export const BADGE_SHEET_COPY = {
   /** Onboarding hint shown above the badge grid when the user has zero
    *  stars collected. Lead with the reward (collectible for life), not
    *  the action — the audience scans and skips jargon. */
+  androidFirstStepHint: "Train the Rook to earn your first badge.",
   firstStepHint: "Master the Rook. Claim your first training badge.",
   /** HERO BAND piece counter label — short, fits beside the slash count. */
   heroPiecesLabel: "PIECES",
@@ -747,7 +748,7 @@ export const PURCHASE_CONFIRM_COPY = {
   /** Secure-payment tagline at the very bottom of the modal,
    *  paired with a small shield icon. Static — no wallet/chain
    *  details, on purpose. */
-  securePayment: "Secure payment · Your funds are safe",
+  securePayment: "Review and confirm in your wallet",
   /** Surfaces below the Confirm button when it's disabled. One
    *  reason renders at a time; the precedence is wired in
    *  purchase-confirm-sheet.tsx. Copy avoids token names
@@ -1504,6 +1505,7 @@ export const DUEL_COPY = {
 } as const;
 
 export const EXERCISE_DRAWER_COPY = {
+  bonusUnlocked: "Bonus unlocked",
   title: "Exercises",
   progressLabel: (earned: number, max: number) => `${earned}/${max}`,
   badgeThresholdHint: (count: number) => `Badge at ${count} exercises`,
@@ -3192,6 +3194,37 @@ export const PROFILE_COPY = {
   },
 } as const;
 
+export const ANDROID_PROFILE_COPY = {
+  title: "Profile",
+  open: "Open profile for {name}",
+  close: "Close profile",
+  nickname: "Nickname",
+  nicknamePlaceholder: "3–18 characters",
+  errors: {
+    too_short: "Use at least 3 characters.",
+    too_long: "Use no more than 18 characters.",
+    bad_chars: "Use letters, numbers, spaces, underscores, or hyphens.",
+    blocked: "Choose another nickname.",
+    storage: "Your nickname could not be saved on this device.",
+  },
+  googleLink: "Link Google account",
+  googleLinking: "Connecting…",
+  googleLinked: "Google account linked",
+  googleRestore: "Restore with Google",
+  backupDelete: "Delete remote account and backup",
+  backupDeleteConfirm: "Permanently delete the backup and the account used for it? Your progress will remain on this device, with backup turned off.",
+  backupDeleting: "Deleting…",
+  backupDeleted: "Remote account deleted. Progress stays on this device.",
+  backupDeleteError: "Backup paused. Connect to the internet and try again with your original backup session.",
+  backupDeleteRetry: "Retry account deletion",
+  googleIssues: {
+    cancelled: "Google sign-in cancelled.",
+    conflict: "This Google account already has a profile.",
+    failed: "Could not connect to Google. You can keep learning.",
+    "restore-unavailable": "No progress was restored. Your local profile is unchanged.",
+  },
+} as const;
+
 export const DISPLAY_NAME_COPY = {
   dialogTitle: "Choose your name",
   placeholder: "Up to 20 characters",
@@ -3982,6 +4015,49 @@ export const PROGRESSIVE_HINT_COPY = {
   move: "Hint 3 of 3: move from {origin} to {square}",
 } as const;
 
+export const ANDROID_HINT_COPY = {
+  title: "Hint",
+  prompt: "Watch an ad to reveal the next move.",
+  confirm: "Watch ad",
+  progressiveReward: "One ad unlocks three hints for this position.",
+  cancel: "Cancel",
+  unavailable: "No ad is available right now.",
+  dismissNotice: "Dismiss notice",
+  stage: {
+    path: "Hint 1 of 3: origin",
+    target: "Hint 2 of 3: destination",
+    move: "Hint 3 of 3: move",
+  },
+  destination: "Look at {square}",
+  bonus: {
+    adMark: "BONUS",
+    title: "BONUS",
+    prompt: "Watch an ad to unlock this challenge. You can replay it on this device.",
+    open: "{exercise} · Rewarded bonus",
+    unlocked: "{exercise} · Bonus unlocked",
+    saveFailed: "The bonus wasn't saved. Retry without watching another ad.",
+    retrySave: "Retry saving",
+    storageUnavailable: "Local storage is unavailable.",
+  },
+  progressive: {
+    rook: "A rook moves along a rank or file. It cannot jump over pieces.",
+    bishop: "A bishop moves diagonally and stays on the same color.",
+    knight: "A knight jumps in an L: two squares one way, then one across.",
+    pawn: "A pawn moves straight ahead and captures diagonally forward.",
+    pawnCapture: "To capture with a pawn, move one square diagonally forward.",
+    pawnPromotion: "Reach the last rank to promote the pawn.",
+    queen: "A queen moves along ranks, files, and diagonals. It cannot jump.",
+    king: "A king can move one square in any direction. Check where it can land safely.",
+    rank: "From the lit piece, look along this rank.",
+    file: "From the lit piece, look along this file.",
+    diagonal: "From the lit piece, look along a diagonal.",
+    jump: "Find an L-shaped jump from the lit knight.",
+    move: "Try moving to {square} to work toward the remaining goal.",
+    noRoute: "No route found from here. Try restarting the exercise.",
+    noMove: "A next move is unavailable here.",
+  },
+} as const;
+
 export const PEONES_HINT_COPY = {
   progressivePurchase: "Unlock three hints for this attempt.",
   getPeones: "Get Peones",
@@ -4043,7 +4119,7 @@ export const GET_PEONES_COPY = {
   /** Names available uses. A first-time buyer has no model of where
    *  Peones go, and the purchase reads as abstract without it. */
   usage: "Use Peones for hints and shield rescues.",
-  hintPurpose: "A hint highlights your next square for {cost} Peones. Top up, then return to this exercise.",
+  hintPurpose: "Unlock hints for {cost} Peones. Top up, then return to this exercise.",
   hintReady: "Your Peones are ready. Return to your exercise and tap Hint to use {cost} Peones.",
   backToExercise: "Back to exercise",
   duplicate: "Already credited (no double charge)",
@@ -4195,6 +4271,7 @@ export const PROGRESSION_COPY = {
     primary: "Claim Badge",
     dismiss: "Later",
   },
+  androidBadge: { title: "Badge Earned", body: "You unlocked a piece badge.", primary: "View Badges", dismiss: "Close" },
   mastery: {
     title: "Piece Mastered",
     body: "Every exercise, every maze.",

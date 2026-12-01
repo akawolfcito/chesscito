@@ -1,0 +1,85 @@
+/* Keep the existing mobile backgrounds and board canvas. Offset the controls
+   that lack lateral guards only when the Android window reports an inset. */
+.hub-lite-hud {
+  padding-left: max(0px, calc(env(safe-area-inset-left, 0px) - 14px));
+  padding-right: max(0px, calc(env(safe-area-inset-right, 0px) - 14px));
+}
+
+:root {
+  --android-dock-inset: var(--chesscito-android-dock-bottom, env(safe-area-inset-bottom, 0px));
+  --android-dock-height: calc(72px + var(--android-dock-inset));
+}
+
+.chesscito-dock--android {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1px;
+  height: var(--android-dock-height);
+  padding: 0 env(safe-area-inset-right, 0px) var(--android-dock-inset)
+    env(safe-area-inset-left, 0px);
+  background: #303950;
+}
+
+.chesscito-dock--android > [data-dock-id] {
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  transform: none;
+}
+
+.chesscito-dock--android > [data-dock-id]::before {
+  display: none;
+}
+
+.chesscito-dock--android > [data-dock-id] > button {
+  display: grid;
+  grid-template-rows: 39px auto;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 100% !important;
+  height: 100% !important;
+  border: solid transparent;
+  border-width: 5px 4px 7px;
+  border-radius: 0 !important;
+  /* Follow the 127 × 139 px source bevel, including its thicker lower edge. */
+  border-image: var(--android-dock-tile) 8 7 12 7 fill / 5px 4px 7px stretch;
+}
+
+.chesscito-dock--android .chesscito-dock-item-art {
+  width: 39px;
+  height: 39px;
+  transition: transform var(--duration-snap);
+}
+
+.chesscito-dock--android button[aria-current] .chesscito-dock-item-art,
+.chesscito-dock--android button:active .chesscito-dock-item-art {
+  transform: translateY(-1px) scale(1.08);
+}
+
+.chesscito-dock--android button:focus-visible {
+  outline: 2px solid #fff0b4;
+  outline-offset: -5px;
+}
+
+.chesscito-dock--android > [data-dock-id] .game-label {
+  position: static;
+  transform: none;
+  width: 100%;
+  color: #fff0b4;
+  font-size: 9px;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.minigames-library {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+}

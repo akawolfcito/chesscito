@@ -1,5 +1,6 @@
 "use client";
 
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "wagmi";
 import {
@@ -26,6 +27,14 @@ import {
   submitExerciseMilestoneEarn,
 } from "@/lib/peones/training-earn";
 import { emitPeonesEarned } from "@/lib/peones/telemetry";
+import { IS_ANDROID } from "@/lib/runtime-platform";
+import { isAndroidBonusUnlocked } from "@/android/bonus-unlocks";
+import {
+  androidBadgeRequiredCount,
+  canNavigateAndroidExercise,
+  nextAndroidFreeIndex,
+  resolveAndroidExerciseIndex,
+} from "@/android/curriculum-access";
 import { track } from "@/lib/telemetry";
 import { pieceProgressStorageKey } from "@/lib/lite-progress-storage";
 import type { Exercise, PieceId, PieceProgress } from "@/lib/game/types";
@@ -113,7 +122,7 @@ function loadProgress(piece: PieceId, pool: Exercise[]): PieceProgress {
   }
 
   try {
-    const raw = localStorage.getItem(storageKey(piece));
+    const raw = getProgressItem(storageKey(piece));
     if (!raw) {
       return emptyProgress(piece);
     }
@@ -205,7 +214,7 @@ function loadProgress(piece: PieceId, pool: Exercise[]): PieceProgress {
 
 function saveProgress(progress: PieceProgress) {
   try {
-    localStorage.setItem(storageKey(progress.piece), JSON.stringify(progress));
+    setProgressItem(storageKey(progress.piece), JSON.stringify(progress));
   } catch {
     // ignore storage errors
   }
@@ -294,9 +303,14 @@ export function useExerciseProgress(
   const currentIdIndex = progress.currentId
     ? pool.findIndex((ex) => ex.id === progress.currentId)
     : -1;
-  const safeIndex = currentIdIndex >= 0 ? currentIdIndex : 0;
+  const safeIndex = IS_ANDROID
+    ? Math.max(0, resolveAndroidExerciseIndex(pool, progress, isAndroidBonusUnlocked))
+    : Math.max(0, currentIdIndex);
   const currentExercise: Exercise = pool[safeIndex];
-  const isLastExercise = safeIndex === count - 1;
+  const isLastExercise = IS_ANDROID
+    ? nextAndroidFreeIndex(pool, progress.stars, safeIndex) < 0
+    : safeIndex === count - 1;
+  const required = IS_ANDROID ? androidBadgeRequiredCount(pool) : badgeRequiredCount(count);
   // Badge mastery is the across-pool sum of best stars (each exercise
   // counts ≤3★ once; replays never double-count). The id-map mastery
   // helper makes the across-pool semantics explicit; sparse map → unset
@@ -305,7 +319,7 @@ export function useExerciseProgress(
   // Badge gate is COMPLETION, not stars: 80% of the pool with ≥1★ each.
   // `total` stays for reward/tiebreak display only.
   const completedCount = completedExerciseCount(piece, progress.stars, catalog);
-  const badgeEarned = isBadgeEarned(completedCount, pool.length);
+  const badgeEarned = IS_ANDROID ? required > 0 && completedCount >= required : isBadgeEarned(completedCount, pool.length);
   /** The visible counter, same numbers the hub tile shows. `required` is the
    *  GATE, not the pool size — "8/10" with the badge already earned is a
    *  number the player cannot reconcile with anything on screen.
@@ -317,7 +331,6 @@ export function useExerciseProgress(
    *  survive being wrong for one frame; a NUMBER cannot. */
   const badgeProgress = hydrated
     ? (() => {
-        const required = badgeRequiredCount(pool.length);
         /** ⛔ The NUMERATOR stops at the gate too. `completedCount` counts the
          *  whole pool, and the gate is 80% of it, so a player past the gate
          *  rendered "9/8" (bishop, pool 9) or "10/8" (every other piece, pool
@@ -472,12 +485,11 @@ export function useExerciseProgress(
         const pieceCount = pool.length;
         // Resolve the active exercise from currentId (fallback: first pool
         // exercise). `idx` is kept for telemetry slotIndex parity.
-        const idx = prev.currentId
-          ? Math.max(
-              0,
-              pool.findIndex((ex) => ex.id === prev.currentId),
-            )
-          : 0;
+        const idx = IS_ANDROID
+          ? Math.max(0, resolveAndroidExerciseIndex(pool, prev, isAndroidBonusUnlocked))
+          : prev.currentId
+            ? Math.max(0, pool.findIndex((ex) => ex.id === prev.currentId))
+            : 0;
         const exercise = pool[idx];
         // `gradeExerciseRun`, never `computeStars`: this is the call that
         // PERSISTS the star, so a Star Sweep graded here on the legacy scale
@@ -566,7 +578,7 @@ export function useExerciseProgress(
           });
         }
 
-        const required = badgeRequiredCount(pool.length);
+        const required = IS_ANDROID ? androidBadgeRequiredCount(pool) : badgeRequiredCount(pool.length);
         const prevCompleted = pool.filter(
           (ex) => (prev.stars[ex.id] ?? 0) > 0,
         ).length;
@@ -614,6 +626,7 @@ export function useExerciseProgress(
 
         const next: PieceProgress = {
           ...prev,
+          ...(IS_ANDROID ? { currentId: exercise.id } : {}),
           stars: newStars,
           bestMoves: newBestMoves,
         };
@@ -678,6 +691,14 @@ export function useExerciseProgress(
 
   const advanceExercise = useCallback(() => {
     setProgress((prev) => {
+      if (IS_ANDROID) {
+        const current = resolveAndroidExerciseIndex(pool, prev, isAndroidBonusUnlocked);
+        const index = nextAndroidFreeIndex(pool, prev.stars, current);
+        if (index < 0) return prev;
+        const next = { ...prev, currentId: pool[index].id };
+        saveProgress(next);
+        return next;
+      }
       const curIdx = prev.currentId
         ? pool.findIndex((ex) => ex.id === prev.currentId)
         : 0;
@@ -695,7 +716,9 @@ export function useExerciseProgress(
       const targetId = pool[clamped]?.id;
       if (!targetId) return prev;
       const visibleIds = visibleIdsRef.current;
-      if (visibleIds) {
+      if (IS_ANDROID) {
+        if (!canNavigateAndroidExercise(pool, prev.stars, clamped, isAndroidBonusUnlocked)) return prev;
+      } else if (visibleIds) {
         /* Rotation mode: gate by today's visible (tier-unlocked) set, not
          * the legacy linear senda. The clamped value is always a real pool
          * index, so progress writes still target the correct exerciseId.

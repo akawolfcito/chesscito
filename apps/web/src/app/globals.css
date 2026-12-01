@@ -9966,24 +9966,25 @@ button.hud-resource-chip:active:not(:disabled) {
   box-shadow: 0 1px 2px rgba(10, 30, 5, 0.45);
 }
 
-/* ⛔ THE LABEL CLAMP IS WHAT LETS THE PLATE CARRY A CHALLENGE TITLE.
-   The tile plate used to hold an ENGINE name — "Rook Rail", "Safe Path", two
-   short words every time. It now holds the authored CHALLENGE title, and those
-   are content: "Two Roads" is fine, "Turn to the Star" is four words. The base
-   `.reward-tile-label` has `word-break: break-word` and NO clamp, so a long
-   title would wrap to four lines and grow the tile — silently breaking the
-   50px rail geometry the founder approved, for a reason no test would report.
-   Two lines with an ellipsis holds the geometry by construction. */
-.hub-minigames-tiles .reward-tile-label {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  /* `anywhere` would split "Star" mid-word before it would wrap; titles are
-     prose, so break at spaces and hyphenate only when a single word cannot fit. */
+/* Challenge captions may wrap below the existing tiles so translated names
+   remain complete on mobile. Reserve room below the rail for the caption. */
+.hub-minigames-tiles {
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-bottom: 22px;
+}
+.hub-lite-path-rail-grid .hub-minigames-tiles .reward-tile-label {
+  width: 72px;
+  max-width: 72px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
   word-break: normal;
   overflow-wrap: break-word;
+  line-height: 1.15;
+  transform: translate(-50%, 100%);
+  bottom: 0;
 }
 
 /* ⛔ ONE ROW, TWO OBJECTS (Sally, 2026-08-21). The pill is navigation; the
@@ -12795,6 +12796,15 @@ button.hud-resource-chip:active:not(:disabled) {
     border-color 200ms ease-out;
   outline: none;
   filter: none;
+}
+
+/* Use the interactive-action palette on confirmation CTAs. */
+.principal-button--purple {
+  --cta-primary-green-grad: var(--cta-primary-purple-grad);
+  --cta-primary-green-border: var(--cta-primary-purple-border);
+  --cta-primary-green-bevel: var(--cta-primary-purple-bevel);
+  --cta-primary-green-bevel-pressed: var(--cta-primary-purple-bevel-pressed);
+  --cta-primary-green-text-shadow: var(--cta-primary-purple-text-shadow);
 }
 
 .principal-button-medium {

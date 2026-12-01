@@ -1,3 +1,4 @@
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 /**
  * Mini-Arena best-score persistence — stores the minimum move count
  * achieved per setup in localStorage. Cheap, off-chain, survives
@@ -12,7 +13,7 @@ const STORAGE_KEY = "chesscito:mini-arena-best";
 function readMap(): Record<string, number> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = getProgressItem(STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -46,7 +47,7 @@ export function recordMiniArenaBest(
   if (!isImprovement) return false;
   try {
     const next = { ...map, [setupId]: moves };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setProgressItem(STORAGE_KEY, JSON.stringify(next));
     return true;
   } catch {
     return false;

@@ -17,6 +17,7 @@ import { computeAchievements } from "@/lib/achievements/compute";
 import { deriveLiteAchievements } from "@/lib/achievements/lite";
 import { getDailyProgress, type DailyProgress } from "@/lib/daily/progress";
 import { getMilestoneStore } from "@/lib/progression/milestone-storage";
+import { hasFirstGreatSession } from "@/lib/progression/types";
 import { useCoachHistoryCount } from "@/lib/coach/use-coach-history-count";
 import type { VictoryEntry } from "@/lib/game/victory-events";
 import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
@@ -69,7 +70,7 @@ export function TrophiesHeroBand({ showAchievements = true }: { showAchievements
   useEffect(() => {
     if (CHESSCITO_LITE_MODE) {
       setDailyProgress(getDailyProgress());
-      setHadGreatSession(getMilestoneStore().events["first-great-session"] !== undefined);
+      setHadGreatSession(hasFirstGreatSession(getMilestoneStore()));
     }
   }, []);
   const liteAchievements = CHESSCITO_LITE_MODE
@@ -173,7 +174,7 @@ export function TrophiesBody({
   useEffect(() => {
     if (CHESSCITO_LITE_MODE) {
       setDailyProgress(getDailyProgress());
-      setHadGreatSession(getMilestoneStore().events["first-great-session"] !== undefined);
+      setHadGreatSession(hasFirstGreatSession(getMilestoneStore()));
     }
   }, []);
 

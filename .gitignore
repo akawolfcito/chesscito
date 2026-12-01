@@ -198,3 +198,14 @@ artifacts/ops/
 *.pfx
 keystore.properties
 signing.properties
+
+# Android generated assets/build configuration and QA artifacts
+apps/web/android-dist/
+apps/web/android/.gradle/
+apps/web/android/local.properties
+apps/web/android/capacitor.settings.gradle
+apps/web/android/capacitor-cordova-android-plugins/
+apps/web/android/app/capacitor.build.gradle
+apps/web/android/app/src/main/assets/
+*.apk
+*.aab

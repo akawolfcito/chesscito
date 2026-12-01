@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { localizedExerciseCopy } from '@/lib/content/localized-exercise-copy'
 import { CandyIcon } from '@/components/redesign/candy-icon'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { ContextualHeader } from '@/components/ui/contextual-header'
 import { TileIconSlot } from '@/components/ui/tile-icon-slot'
 import { ThemeAssetPicture } from '@/components/themes/theme-asset-picture'
+import { androidBadgeRequiredCount, canNavigateAndroidExercise, isAndroidBonus } from '@/android/curriculum-access'
 import type { Exercise, PieceId, PieceProgress } from '@/lib/game/types'
 import {
   badgeRequiredCount,
@@ -56,6 +58,10 @@ type ExerciseDrawerProps = {
   activeIndex: number
   totalStars: number
   onNavigate: (index: number) => void
+  androidBonuses?: {
+    isUnlocked: (exerciseId: string) => boolean
+    onLockedSelect: (exercise: Exercise) => void
+  }
   shieldCount?: number
   streakCount?: number
   visibleExerciseIds?: ReadonlySet<string> | null
@@ -96,6 +102,7 @@ export function ExerciseDrawer({
   activeIndex,
   totalStars,
   onNavigate,
+  androidBonuses,
   shieldCount,
   streakCount,
   visibleExerciseIds,
@@ -108,7 +115,9 @@ export function ExerciseDrawer({
   badgeClaimable,
   onClaimBadge,
 }: ExerciseDrawerProps) {
+  const locale = useLocale()
   const t = useTranslations('EXERCISE_DRAWER_COPY')
+  const tBonus = useTranslations('ANDROID_HINT_COPY.bonus')
   const tPiece = useTranslations('PIECE_LABELS')
   const tPath = useTranslations('TRAINING_PATH_COPY')
   const descriptions = useTranslations('EXERCISE_DESCRIPTIONS')
@@ -119,7 +128,7 @@ export function ExerciseDrawer({
   const completedCount = exercises.filter(
     (ex) => (stars[ex.id] ?? 0) > 0,
   ).length
-  const badgeRequired = badgeRequiredCount(exercises.length)
+  const badgeRequired = androidBonuses ? androidBadgeRequiredCount(exercises) : badgeRequiredCount(exercises.length)
 
   const lastCompleted = exercises.reduce(
     (acc, exercise, i) => ((stars[exercise.id] ?? 0) > 0 ? i : acc),
@@ -173,6 +182,7 @@ export function ExerciseDrawer({
    * a lock with no key, on content the quota does not price. */
 
   function lockedFor(exercise: Exercise, index: number): boolean {
+    if (androidBonuses) return !canNavigateAndroidExercise(exercises, stars, index, androidBonuses.isUnlocked)
     const isDone = (stars[exercise.id] ?? 0) > 0
     // Rotation gates only fresh exercises. Solved ones stay open forever.
     if (rotationOn && !isDone && !visibleExerciseIds!.has(exercise.id))
@@ -200,7 +210,10 @@ export function ExerciseDrawer({
   // Learn IA separation: exercises first, Special Training after. The lane
   // rows stay reachable here (only 3 of 13 challenges are featured on the hub
   // at a time) but they no longer split the exercise sequence.
-  const orderedRows = appendTrainingRows(rows, labyrinthNodes ?? [])
+  const pathRows = androidBonuses
+    ? [...rows.filter(({ exercise }) => !isAndroidBonus(exercise)), ...rows.filter(({ exercise }) => isAndroidBonus(exercise))]
+    : rows
+  const orderedRows = appendTrainingRows(pathRows, labyrinthNodes ?? [])
 
   // Fixed base cap (node 0 = exercise 1) + seamless tiles repeated above it,
   // so any node count grows the trail. `layout.positions` are %coords over
@@ -496,16 +509,18 @@ export function ExerciseDrawer({
               const isActive = index === activeIndex
               const starCount = stars[exercise.id] ?? 0
               const isDone = starCount > 0
+              const bonus = androidBonuses && isAndroidBonus(exercise) ? androidBonuses : undefined
               const isLocked = lockedFor(exercise, index)
+              const bonusLocked = Boolean(bonus && isLocked)
               const isQuotaLocked = !isLocked && !isExerciseReplayable(exercise)
               const effectiveLocked = isLocked || isQuotaLocked
-              const description = resolveExerciseDescription(
+              const description = localizedExerciseCopy(exercise.id, resolveExerciseDescription(
                 exercise.id,
                 index,
                 (eid) => (descriptions.has(eid) ? descriptions(eid) : null),
                 (n) => t('exerciseFallbackFormat', { n }),
                 overlayDescriptions,
-              )
+              ), locale) ?? t('exerciseFallbackFormat', { n: index + 1 })
               // node 0 (exercise 1) sits on the base cap pad → its own knob.
               // Every other node takes the nudge for the column it landed in.
               const exOffset =
@@ -550,19 +565,20 @@ export function ExerciseDrawer({
                       <span
                         className="absolute -top-2 left-1/2 z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full text-[10px] font-bold text-white shadow"
                         style={{
-                          background: effectiveLocked
+                          background: bonus ? '#71459e' : effectiveLocked
                             ? 'rgba(63,34,8,0.80)'
                             : 'rgba(245,158,11,0.95)',
                         }}
                       >
-                        {index + 1}
+                        {bonus ? '★' : androidBonuses ? originalIndex + 1 : index + 1}
                       </span>
                     )}
 
                     {/* btn-nodo + piece on top */}
                     <button
                       type="button"
-                      aria-label={description}
+                      aria-label={bonus ? tBonus(bonusLocked ? 'open' : 'unlocked', { exercise: description }) : description}
+                      data-bonus={bonus ? (bonusLocked ? 'locked' : 'unlocked') : undefined}
                       data-locked={effectiveLocked ? 'true' : undefined}
                       data-quota-locked={isQuotaLocked ? 'true' : undefined}
                       /* ⛔ NOT `isActive && !isDone`. The glow below used that,
@@ -576,6 +592,10 @@ export function ExerciseDrawer({
                       data-active={isActive ? 'true' : undefined}
                       aria-current={isActive ? 'step' : undefined}
                       onClick={() => {
+                        if (bonus && bonusLocked) {
+                          bonus.onLockedSelect(exercise)
+                          return
+                        }
                         if (effectiveLocked) {
                           showLockedTooltip(description)
                           return
@@ -588,7 +608,7 @@ export function ExerciseDrawer({
                           : 'relative'
                       }
                       style={{
-                        filter: effectiveLocked
+                        filter: effectiveLocked && !bonusLocked
                           ? 'grayscale(1) brightness(0.85)'
                           : undefined,
                       }}
@@ -611,6 +631,7 @@ export function ExerciseDrawer({
                             name="lock"
                             className="h-5 w-5 opacity-90 drop-shadow"
                           />
+                          {bonusLocked && <span aria-hidden="true" className="rounded bg-[#71459e] px-1 text-[10px] font-bold leading-4 text-white">{tBonus('adMark')}</span>}
                         </span>
                       ) : null}
                       {/* Accessible text for screen readers and tests */}
@@ -634,7 +655,7 @@ export function ExerciseDrawer({
         <div
           className="absolute inset-x-0 bottom-0 z-20 space-y-1.5 rounded-t-2xl px-4 pt-3"
           style={{
-            paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.85rem)',
+            paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), var(--chesscito-android-safe-bottom, 0px)) + 0.85rem)',
             background: 'rgba(255,255,255,0.62)',
             backdropFilter: 'blur(6px)',
           }}

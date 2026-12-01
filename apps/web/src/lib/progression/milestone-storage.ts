@@ -1,4 +1,6 @@
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import type { PieceId } from "@/lib/game/types";
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import { todayUtc } from "@/lib/daily/progress";
 import { milestoneStorageKey } from "@/lib/lite-progress-storage";
 import type { EarnedMilestone } from "./milestones";
@@ -75,7 +77,13 @@ export function parseMilestoneStore(
       }
     }
   }
-  return { version: 1, events, dailyDate: today };
+  const restoredFirstGreatSession = (parsed as Partial<MilestoneStore>).restoredFirstGreatSession;
+  return {
+    version: 1,
+    events,
+    dailyDate: today,
+    ...(IS_ANDROID && restoredFirstGreatSession === true ? { restoredFirstGreatSession: true } : {}),
+  };
 }
 
 /** Records every earned milestone that is not already on disk. Returns the
@@ -144,7 +152,7 @@ export function selectPending(store: MilestoneStore): EarnedMilestone[] {
 export function getMilestoneStore(): MilestoneStore {
   if (typeof window === "undefined") return parseMilestoneStore(null);
   try {
-    return parseMilestoneStore(localStorage.getItem(milestoneStorageKey()));
+    return parseMilestoneStore(getProgressItem(milestoneStorageKey()));
   } catch {
     return parseMilestoneStore(null);
   }
@@ -156,7 +164,7 @@ export function getMilestoneStore(): MilestoneStore {
 export function persistMilestoneStore(store: MilestoneStore): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(milestoneStorageKey(), JSON.stringify(store));
+    setProgressItem(milestoneStorageKey(), JSON.stringify(store));
   } catch {
     // Quota or privacy mode — the caller still gets the correct state back.
   }

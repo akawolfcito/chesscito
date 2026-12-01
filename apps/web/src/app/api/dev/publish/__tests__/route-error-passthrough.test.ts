@@ -125,3 +125,38 @@ describe("overlay errors reach the caller", () => {
     expect(body.overlay?.ok).toBe(true);
   });
 });
+
+
+it("writes Android access into the baseline without forwarding it to the Web overlay", async () => {
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify({ ok: true, revalidated: true }), { status: 200 }),
+  );
+  const legacyFree = { ...SOLVABLE, id: "rook-free", target: "a8", order: 0 };
+  fsMocks.existsSync.mockImplementation((path) => String(path).endsWith("content/exercises.json"));
+  fsMocks.readFileSync.mockReturnValue(JSON.stringify([legacyFree]));
+
+  const record = { ...SOLVABLE, androidAccess: "rewarded" };
+  await POST(req({ bucket: "exercise", record }));
+
+  const fileWrite = fsMocks.writeFileSync.mock.calls.find(([path]) => String(path).endsWith("content/exercises.json"));
+  expect(fileWrite).toBeDefined();
+  expect(JSON.parse(String(fileWrite?.[1]))).toEqual([legacyFree, record]);
+  const forwarded = JSON.parse(String(fetchMock.mock.calls[0]?.[1].body));
+  expect(forwarded).toEqual({ kind: "exercise", record: SOLVABLE });
+});
+
+
+it("rejects converting Android's last free exercise before any write", async () => {
+  fsMocks.existsSync.mockImplementation((path) => String(path).endsWith("content/exercises.json"));
+  fsMocks.readFileSync.mockReturnValue(JSON.stringify([SOLVABLE]));
+  const res = await POST(req({
+    bucket: "exercise",
+    record: { ...SOLVABLE, androidAccess: "rewarded" },
+  }));
+
+  expect(res.status).toBe(400);
+  const result = await res.json();
+  expect(result.baseline.errors).toContain("rook: Android Learn requires at least one free exercise");
+  expect(fsMocks.writeFileSync).not.toHaveBeenCalled();
+  expect(fetchMock).not.toHaveBeenCalled();
+});

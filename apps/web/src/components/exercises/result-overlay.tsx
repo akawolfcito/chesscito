@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -676,12 +677,14 @@ export function BadgeEarnedPrompt({
 
           <StarsRow totalStars={totalStars} maxStars={maxPossibleStars} staggered />
 
+          {!IS_ANDROID && (
           <ShareRow
             variant="badge"
             pieceType={pieceType}
             totalStars={totalStars}
             maxPossibleStars={maxPossibleStars}
           />
+          )}
         </div>
 
         <div className="flex flex-col items-center gap-2">
@@ -690,6 +693,7 @@ export function BadgeEarnedPrompt({
           </PrincipalButton>
         </div>
 
+        {!IS_ANDROID && (
         <div
           className="mt-1 flex flex-col items-center gap-1.5 px-2 text-center text-[11px]"
           style={{ color: "rgba(110, 65, 15, 0.75)" }}
@@ -699,6 +703,7 @@ export function BadgeEarnedPrompt({
             <span className="opacity-70"> · on Celo</span>
           </span>
         </div>
+        )}
       </VictoryPopupShell>
     </div>
   );

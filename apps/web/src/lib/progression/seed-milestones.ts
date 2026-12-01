@@ -1,3 +1,4 @@
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import type { PieceId, PieceProgress } from "@/lib/game/types";
 import { readPieceStars } from "@/lib/game/exercise-progress";
 import { badgeRequiredCount, EXERCISES } from "@/lib/game/exercises";
@@ -92,7 +93,7 @@ export function computeSeededStore(
 export function hasSeededMilestones(): boolean {
   if (typeof window === "undefined") return true;
   try {
-    return localStorage.getItem(milestoneSeedStorageKey()) !== null;
+    return getProgressItem(milestoneSeedStorageKey()) !== null;
   } catch {
     // No storage → no migration. Refusing to seed is the safe read: seeding
     // is what SUPPRESSES overlays, and a store we cannot persist would make
@@ -108,7 +109,7 @@ export function hasSeededMilestones(): boolean {
 export function markMilestonesSeeded(now = new Date().toISOString()): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(milestoneSeedStorageKey(), now);
+    setProgressItem(milestoneSeedStorageKey(), now);
   } catch {
     // Quota or privacy mode — nothing to do.
   }

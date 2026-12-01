@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { useAccount } from "wagmi";
 import { getVictoryAddress } from "@/lib/game/victory-events";
 import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
+import { IS_ANDROID } from "@/lib/runtime-platform";
 import type { VictoryEntry } from "@/lib/game/victory-events";
 
 export type ApiVictoryRow = {
@@ -91,7 +92,21 @@ const TrophiesDataContext = createContext<TrophiesDataContextValue | null>(null)
  * `<TrophiesBody hideHero />` as siblings. The hook throws if consumed
  * outside the provider so callers can't silently regress to two fetches.
  */
+const LOCAL_TROPHIES = {
+  victories: undefined,
+  loading: false,
+  error: null,
+  reload: async () => {},
+};
+
 export function TrophiesDataProvider({ children }: { children: ReactNode }) {
+  if (IS_ANDROID) {
+    return <TrophiesDataContext.Provider value={LOCAL_TROPHIES}>{children}</TrophiesDataContext.Provider>;
+  }
+  return <WalletTrophiesDataProvider>{children}</WalletTrophiesDataProvider>;
+}
+
+function WalletTrophiesDataProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("TROPHY_VITRINE_COPY");
   const { address, isConnected } = useAccount();
   const configured = !CHESSCITO_LITE_MODE && getVictoryAddress() !== null;

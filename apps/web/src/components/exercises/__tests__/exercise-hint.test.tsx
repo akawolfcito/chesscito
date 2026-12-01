@@ -54,7 +54,7 @@ describe("ExerciseHint top-up recovery", () => {
     expect(reveal).not.toHaveBeenCalled();
 
     fireEvent.click(topUp);
-    expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("next square for 2 Peones");
+    expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("Unlock hints for 2 Peones");
     expect(submit).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByTestId("get-peones-pay"));
     expect(mocks.pay).toHaveBeenCalledTimes(1);

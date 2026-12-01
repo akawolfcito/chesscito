@@ -1,3 +1,4 @@
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import type { PieceId } from "@/lib/game/types";
 import { labyrinthBestStorageKey } from "@/lib/lite-progress-storage";
 
@@ -17,7 +18,7 @@ function storageKey(piece: PieceId): string {
 function readMap(piece: PieceId): Record<string, number> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = localStorage.getItem(storageKey(piece));
+    const raw = getProgressItem(storageKey(piece));
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -85,7 +86,7 @@ export function recordTourBest(
   const isImprovement = typeof prev !== "number" || visited > prev;
   if (!isImprovement) return false;
   try {
-    localStorage.setItem(storageKey(piece), JSON.stringify({ ...map, [tourId]: visited }));
+    setProgressItem(storageKey(piece), JSON.stringify({ ...map, [tourId]: visited }));
     return true;
   } catch {
     return false;
@@ -107,7 +108,7 @@ export function recordLabyrinthBest(
   if (!isImprovement) return false;
   try {
     const next = { ...map, [labyrinthId]: moves };
-    localStorage.setItem(storageKey(piece), JSON.stringify(next));
+    setProgressItem(storageKey(piece), JSON.stringify(next));
     return true;
   } catch {
     return false;

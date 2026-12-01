@@ -1,3 +1,4 @@
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import type { ContentAccess, Exercise, PieceId } from "@/lib/game/types";
 import type { EffectiveTrainingPass } from "@/lib/entitlements/effective-training-pass";
 import { trainingContentSelectionStorageKey } from "@/lib/lite-progress-storage";
@@ -143,7 +144,7 @@ export function canMountTrainingContent({
 export function readLastTrainingContentId(piece: PieceId): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(trainingContentSelectionStorageKey(piece));
+    return getProgressItem(trainingContentSelectionStorageKey(piece));
   } catch {
     return null;
   }
@@ -152,7 +153,7 @@ export function readLastTrainingContentId(piece: PieceId): string | null {
 export function writeLastTrainingContentId(piece: PieceId, contentId: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(trainingContentSelectionStorageKey(piece), contentId);
+    setProgressItem(trainingContentSelectionStorageKey(piece), contentId);
   } catch {
     // Storage is an optional resume affordance; gameplay must remain local-first.
   }

@@ -1,3 +1,4 @@
+import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import { todayUtc } from "@/lib/daily/progress";
 import { dailyStarsStorageKey } from "@/lib/lite-progress-storage";
 
@@ -46,7 +47,7 @@ export function computeAddNetStars(
 export function getDailyStarLedger(): DailyStarLedger {
   if (typeof window === "undefined") return parseDailyStars(null);
   try {
-    return parseDailyStars(localStorage.getItem(dailyStarsStorageKey()));
+    return parseDailyStars(getProgressItem(dailyStarsStorageKey()));
   } catch {
     return parseDailyStars(null);
   }
@@ -65,7 +66,7 @@ export function addNetStars(previousBest: number, newStars: number): DailyStarLe
   if (next === current) return current;
   if (typeof window !== "undefined") {
     try {
-      localStorage.setItem(dailyStarsStorageKey(), JSON.stringify(next));
+      setProgressItem(dailyStarsStorageKey(), JSON.stringify(next));
     } catch {
       // Quota or privacy mode — the caller still gets the correct state back.
     }

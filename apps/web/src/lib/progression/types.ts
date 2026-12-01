@@ -47,7 +47,13 @@ export type MilestoneStore = {
   events: Record<string, MilestoneEvent>;
   /** UTC date the daily milestones were last reset. */
   dailyDate: string | null;
+  /** Android backup records the permanent trophy without its event timestamp. */
+  restoredFirstGreatSession?: true;
 };
+
+export function hasFirstGreatSession(store: MilestoneStore): boolean {
+  return store.events["first-great-session"] !== undefined || store.restoredFirstGreatSession === true;
+}
 
 /** Shared, frozen — a fresh store must never let a caller mutate the module
  *  singleton. Callers that need a `dailyDate` stamp spread over this. */

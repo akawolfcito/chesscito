@@ -165,3 +165,30 @@ describe("validateBuilder — the live verdict knows about sweeps", () => {
     expect(res.path).toEqual([]);
   });
 });
+
+
+describe("Android curriculum authoring", () => {
+  it("edits access through the same draft, save, export and catalog pipeline", () => {
+    const rewarded = draft({ androidAccess: "rewarded" });
+    expect(validateBuilder(rewarded).preview?.androidAccess).toBe("rewarded");
+    expect(exportBlock(rewarded, buildFenBlock(rewarded))).toContain("androidAccess=rewarded");
+    const extras = extraFields({ ...toLabyrinthRecord(rewarded), access: "training_pass" });
+    expect(extras).not.toHaveProperty("androidAccess");
+    const free = draft({ androidAccess: "free" });
+    expect(buildSaveRecord(free, extras, buildFenBlock(free))).toMatchObject({
+      access: "training_pass",
+      androidAccess: "free",
+    });
+    expect(validateBuilder(draft()).preview).not.toHaveProperty("androidAccess");
+  });
+
+  it("rejects unsupported access values and access on special boards", () => {
+    const invalid = draft({ androidAccess: "other" as "free" });
+    expect(validateBuilder(invalid).errors).toEqual([
+      'androidAccess must be "free" or "rewarded"',
+    ]);
+    expect(validateBuilder(draft({ kind: "labyrinth", androidAccess: "rewarded" })).errors).toEqual([
+      "androidAccess is only supported in exercises.json",
+    ]);
+  });
+});

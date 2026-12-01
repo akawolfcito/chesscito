@@ -275,6 +275,7 @@ export type ThemeAssetKey =
   | "bg.wallpaper-lite"
   | "bg.dock-4slots"
   | "bg.menu-wall"
+  | "bg.dock-stone-tile"
   | "bg.path-map"
   | "bg.path-map-base"
   | "bg.splash-loading"
@@ -1024,6 +1025,7 @@ export const THEMES: Record<string, ThemeDefinition> = {
       "bg.login-play": { default: "/art/bg-login-play", usedIn: ["Web access gate — Play wallpaper", "↳ components/themes/theme-css-variables.tsx (--theme-bg-login-play)", "↳ globals.css .web-access-screen[data-surface=play]"] },
       "bg.wallpaper-lite": { default: "/art/bg-wallpaper-lite", usedIn: ["Lite wallpaper background", "↳ components/hub/hub-lite-scaffold.tsx (.hub-lite-scaffold)"] },
       "bg.dock-4slots": { default: "/art/redesign/bg/dock-4slots", usedIn: ["Dock (4 slots) background", "↳ components/exercises/persistent-dock.tsx (.chesscito-dock--four)"] },
+      "bg.dock-stone-tile": { default: "/art/redesign/bg/dock-stone-tile", usedIn: ["Android modular dock tile", "↳ components/exercises/persistent-dock.tsx"] },
       "bg.menu-wall": { default: "/art/redesign/bg/menu-wall", usedIn: ["Menu wall background", "↳ components/exercises/persistent-dock.tsx (.chesscito-dock)"] },
       "bg.path-map": { default: "/art/redesign/bg/path-map", usedIn: ["Learn path map", "↳ lib/exercises/path-layout.ts"] },
       "bg.path-map-base": { default: "/art/redesign/bg/path-map-base", usedIn: ["Learn path map base", "↳ lib/exercises/path-layout.ts"] },
@@ -1437,6 +1439,7 @@ const SHARED_SLOT_KEYS: readonly ThemeAssetKey[] = [
   "bg.splash-chesscito",
   "bg.dock-4slots",
   "bg.menu-wall",
+  "bg.dock-stone-tile",
   "bg.splash-loading",
   "shop.slot-frame",
   "hub.invite-icon",
