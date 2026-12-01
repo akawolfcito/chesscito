@@ -518,7 +518,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "route-planning",
       "title": "The long way round",
       "playerPrompt": "Three stars in a maze. The order you pick decides the cost.",
-      "learningObjective": "The player plans a multi-goal route through a dense board, where the nearest star first is not the cheapest route overall."
+      "learningObjective": "The player plans a multi-goal route through a dense board, where the nearest star first is not the cheapest route overall.",
+      "androidAccess": "rewarded"
     },
     {
       "id": "rook-7",
@@ -628,7 +629,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "route-planning-advanced",
       "title": "Plan the whole tour",
       "playerPrompt": "Every star is far. Plan all three before you move.",
-      "learningObjective": "The player commits to a full route before the first move, on the board where improvising costs the most."
+      "learningObjective": "The player commits to a full route before the first move, on the board where improvising costs the most.",
+      "androidAccess": "rewarded"
     }
   ],
   "bishop": [
@@ -1102,7 +1104,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "diagonal-choice",
       "title": "Three diagonals shut",
       "playerPrompt": "Knights close three of the four diagonals. The one that is left has to carry the whole route.",
-      "learningObjective": "From the centre four diagonals open up, but friendly knights shut three of them. The player reads which ray survives and plans a two star route through it."
+      "learningObjective": "From the centre four diagonals open up, but friendly knights shut three of them. The player reads which ray survives and plans a two star route through it.",
+      "androidAccess": "rewarded"
     },
     {
       "id": "bishop-fence-1",
@@ -1157,7 +1160,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "crossing-point",
       "title": "The fence",
       "playerPrompt": "A line of knights splits the board. Find the one square where you can cross, and plan the whole tour before you move.",
-      "learningObjective": "A line of friendly pieces cuts the bishop's colour in two, and only one square is left to cross on. The player finds that crossing and orders the three stars around it instead of walking back and forth."
+      "learningObjective": "A line of friendly pieces cuts the bishop's colour in two, and only one square is left to cross on. The player finds that crossing and orders the three stars around it instead of walking back and forth.",
+      "androidAccess": "rewarded"
     }
   ],
   "knight": [
@@ -1591,7 +1595,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "long-route-advanced",
       "title": "Across the board",
       "playerPrompt": "From the corner, reach deep into the far side. Chain the hops.",
-      "learningObjective": "The player gains confidence planning a long knight journey across open space."
+      "learningObjective": "The player gains confidence planning a long knight journey across open space.",
+      "androidAccess": "rewarded"
     },
     {
       "id": "knight-10",
@@ -1733,7 +1738,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "corner-departure",
       "title": "Across from the corner",
       "playerPrompt": "Leave the top corner and hop across to the star.",
-      "learningObjective": "The player learns to launch the knight out of a corner toward a far target, choosing an efficient chain of hops."
+      "learningObjective": "The player learns to launch the knight out of a corner toward a far target, choosing an efficient chain of hops.",
+      "androidAccess": "rewarded"
     }
   ],
   "pawn": [
@@ -1943,7 +1949,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "capture-chain",
       "title": "A path of captures",
       "playerPrompt": "Enemies stand in the way. Capture your way through to the star.",
-      "learningObjective": "The player strings diagonal captures together to carve a route forward."
+      "learningObjective": "The player strings diagonal captures together to carve a route forward.",
+      "androidAccess": "rewarded"
     },
     {
       "id": "pawn-9",
@@ -2007,7 +2014,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "promotion-by-capture",
       "title": "Capture into promotion",
       "playerPrompt": "The square ahead is blocked. Capture diagonally, then step onto the last rank.",
-      "learningObjective": "The player learns a pawn can capture past a blocker and still reach promotion."
+      "learningObjective": "The player learns a pawn can capture past a blocker and still reach promotion.",
+      "androidAccess": "rewarded"
     }
   ],
   "queen": [
@@ -2565,7 +2573,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "reopen-the-line",
       "title": "Leave and re-enter the rank",
       "playerPrompt": "The rank is shut just ahead. Step off, go around, and come back.",
-      "learningObjective": "The player learns to leave a blocked line and rejoin it beyond the blocker."
+      "learningObjective": "The player learns to leave a blocked line and rejoin it beyond the blocker.",
+      "androidAccess": "rewarded"
     },
     {
       "id": "queen-10",
@@ -2727,7 +2736,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "friendly-blocker",
       "title": "Around your own piece",
       "playerPrompt": "Your own piece blocks the rank. Loop around it to the star.",
-      "learningObjective": "The player confirms the queen must route around a friendly piece it cannot pass through."
+      "learningObjective": "The player confirms the queen must route around a friendly piece it cannot pass through.",
+      "androidAccess": "rewarded"
     }
   ],
   "king": [
@@ -3173,7 +3183,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "long-walk-advanced",
       "title": "Corner to corner",
       "playerPrompt": "Walk the king from this corner all the way to the opposite one.",
-      "learningObjective": "The player executes the king's longest journey, corner to corner."
+      "learningObjective": "The player executes the king's longest journey, corner to corner.",
+      "androidAccess": "rewarded"
     },
     {
       "id": "king-10",
@@ -3425,7 +3436,8 @@ export const GENERATED_EXERCISES: Record<PieceId, Exercise[]> = {
       "principle": "blocked-diagonal-step",
       "title": "The blocked diagonal",
       "playerPrompt": "The diagonal square is taken by your own piece. Find another way.",
-      "learningObjective": "The player detours the king when its direct diagonal step is blocked."
+      "learningObjective": "The player detours the king when its direct diagonal step is blocked.",
+      "androidAccess": "rewarded"
     }
   ]
 };

@@ -567,6 +567,7 @@ export default function LabyrinthBuilderPage() {
       order: rec.order,
       explanation: rec.explanation,
       tier: rec.tier,
+      androidAccess: rec.androidAccess,
       tags: rec.tags,
       // The authoring-only teaching guide, so the founder reads (and can edit)
       // what this level is meant to teach instead of it hiding in editExtras.
@@ -1373,6 +1374,11 @@ export default function LabyrinthBuilderPage() {
                         {rec.tier ?? "medium"}
                         {rec.tier ? "" : "?"}
                       </span>
+                      {rec.bucket === "exercise" && (
+                        <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[11px] text-neutral-300">
+                          Android: {rec.androidAccess === "rewarded" ? "rewarded bonus" : "free"}
+                        </span>
+                      )}
                       {/* ⚠️ Only when it ADDS something. Today not one authored
                           exercise carries a description, so the name falls back
                           to the id — and printing it again beside itself put
@@ -1487,6 +1493,18 @@ export default function LabyrinthBuilderPage() {
                   ))}
                 </select>
               </Field>
+              {bucket === "exercise" && (
+                <Field label="Android access" hint="Saved in the packaged Android catalog.">
+                  <select
+                    value={state.androidAccess ?? "free"}
+                    onChange={(e) => update({ androidAccess: e.target.value === "rewarded" ? "rewarded" : "free" })}
+                    className={devInputClass}
+                  >
+                    <option value="free">Free</option>
+                    <option value="rewarded">Rewarded bonus</option>
+                  </select>
+                </Field>
+              )}
               <Field label="tags" hint="Comma-separated.">
                 <input
                   type="text"

@@ -6,7 +6,7 @@
  * prod bundle. Pure: no node:fs, no process side-effects. The CLI (`main()` +
  * the argv guard) stays in scripts/import-puzzles.ts, which re-exports these.
  */
-import type { BoardPosition, ContentAccess, Exercise, ExerciseTier, PieceId } from "@/lib/game/types";
+import type { AndroidExerciseAccess, BoardPosition, ContentAccess, Exercise, ExerciseTier, PieceId } from "@/lib/game/types";
 import { mapFenPuzzle, parseFenBoard, puzzleId, posToSquare, isCoverageKind, usesOwnSolver, type PuzzleInput, type MappedPuzzle } from "@/lib/game/fen-puzzle";
 import { computeExerciseBfs } from "@/lib/game/exercise-bfs";
 import { computeSweepOptimal } from "@/lib/game/sweep-optimal";
@@ -69,6 +69,8 @@ export type LabyrinthRecord = {
   tier?: ExerciseTier; tags?: string[]; explanation?: string; order: number;
   /** Additive content entitlement. Missing stays backwards-compatible base. */
   access?: ContentAccess;
+  /** Optional classification for the packaged Android exercise curriculum. */
+  androidAccess?: AndroidExerciseAccess;
   /** `promotion-run` only, and REQUIRED there: the piece the level asks the pawn
    *  to crown (P3). Flat in the JSON because that is what an author types; it
    *  becomes the typed `mission` on the way into the catalog. */
@@ -155,6 +157,9 @@ function toExerciseFields(m: MappedPuzzle) {
 }
 
 export type BuildCatalogOptions = {
+  /** Enable for complete catalogs written to disk, where each populated piece
+   *  needs a playable free path. Leave off when previewing a single draft. */
+  requireFreeAndroidExercises?: boolean;
   /** Enforce complete pedagogy on curated pieces (lib/content/lint.ts).
    *
    *  ON for `pnpm import-puzzles` — the gate everything must cross before it can
@@ -200,6 +205,7 @@ export function buildCatalog(
 
   const addPuzzle = (
     input: PuzzleInput, label: string, idOverride: string | undefined, order: number,
+    androidAccess?: AndroidExerciseAccess,
   ) => {
     let mapped: MappedPuzzle;
     try { mapped = mapFenPuzzle(input); } catch (e) { errors.push(`${label}: ${(e as Error).message}`); return; }
@@ -526,6 +532,7 @@ export function buildCatalog(
     // DIFFERENT question for a sweep (the route to targets[0] only) and would
     // understate the optimum without any symptom.
     const exercise = { id, optimalMoves: coverageCeiling ?? safePathOptimal ?? promotionRunOptimal ?? diagonalRunOptimal ?? sweepOptimal ?? bfs!.optimalMoves, ...toExerciseFields(mapped) } as Exercise & { __order?: number };
+    if (androidAccess !== undefined) exercise.androidAccess = androidAccess;
     exercise.__order = order;
     if (input.kind === "promotion-run") promotionRun[input.piece].push(exercise);
     else if (input.kind === "safe-path") safePath[input.piece].push(exercise);
@@ -558,6 +565,10 @@ export function buildCatalog(
 
   for (const rec of labRecords) {
     if (rec.disabled) continue; // soft-deleted → excluded from the catalog
+    if (rec.androidAccess !== undefined) {
+      errors.push(`labyrinths.json '${rec.id ?? rec.fen}': androidAccess is only supported in exercises.json`);
+      continue;
+    }
     if (!PIECES.includes(rec.piece)) { errors.push(`labyrinths.json '${rec.id ?? rec.fen}': bad piece`); continue; }
     addPuzzle({
       kind: rec.kind ?? "labyrinth", piece: rec.piece, tier: rec.tier ?? "medium", fen: rec.fen,
@@ -580,6 +591,10 @@ export function buildCatalog(
 
   for (const rec of exerciseRecords) {
     if (rec.disabled) continue; // soft-deleted → excluded from the catalog
+    if (rec.androidAccess !== undefined && rec.androidAccess !== "free" && rec.androidAccess !== "rewarded") {
+      errors.push(`exercises.json '${rec.id ?? rec.fen}': androidAccess must be "free" or "rewarded"`);
+      continue;
+    }
     if (!PIECES.includes(rec.piece)) { errors.push(`exercises.json '${rec.id ?? rec.fen}': bad piece`); continue; }
     addPuzzle({
       kind: "exercise", piece: rec.piece, tier: rec.tier ?? "medium", fen: rec.fen,
@@ -589,13 +604,17 @@ export function buildCatalog(
       access: rec.access,
       principle: rec.principle, title: rec.title,
       playerPrompt: rec.playerPrompt, learningObjective: rec.learningObjective,
-    }, `exercises.json '${rec.id ?? rec.fen}'`, rec.id, rec.order);
+    }, `exercises.json '${rec.id ?? rec.fen}'`, rec.id, rec.order, rec.androidAccess);
   }
 
   // Both buckets sort by (order, id) then strip the __order sort key. order
   // is the authored catalog index, so the round-trip preserves the live
   // training-path order exactly (CSV/legacy callers pass order 0 → id-sort).
   for (const p of PIECES) {
+    if (options.requireFreeAndroidExercises && exercises[p].length > 0 &&
+        exercises[p].every((exercise) => exercise.androidAccess === "rewarded")) {
+      errors.push(`${p}: Android Learn requires at least one free exercise`);
+    }
     const byOrderThenId = (
       a: Exercise & { __order?: number },
       b: Exercise & { __order?: number },

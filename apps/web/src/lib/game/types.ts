@@ -56,6 +56,9 @@ export type ExerciseTier = "easy" | "medium" | "hard";
  *  every existing catalog row remains available under its current rules. */
 export type ContentAccess = "base" | "training_pass";
 
+/** Access in the packaged Android Learn curriculum. Unclassified exercises are free. */
+export type AndroidExerciseAccess = "free" | "rewarded";
+
 export type Exercise = {
   id: string;
   startPos: BoardPosition;   // posición inicial de la pieza
@@ -69,6 +72,7 @@ export type Exercise = {
   /** Additive entitlement requirement. Absent means `base` for backwards
    *  compatibility; consumers must resolve it through content-access.ts. */
   access?: ContentAccess;
+  androidAccess?: AndroidExerciseAccess;
   /** Authoring-only pedagogical objective, EN. NOT user-facing copy yet
    *  — if surfaced later it gets EN/ES i18n in a separate commit. Plain
    *  guidance for content reviewers on what the exercise teaches. */

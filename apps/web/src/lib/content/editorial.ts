@@ -142,7 +142,7 @@ export const TRAINING_PATH_COPY = {
   /** Contextual pin shown when the path's next challenge is an
    *  unlocked, uncompleted labyrinth — the challenge comes to the
    *  player instead of hiding in the Mission sheet (Slice 3D). */
-  nextChallengeCta: "Enter Labyrinth",
+  nextChallengeCta: "Play",
 } as const;
 
 export const MISSION_DETAIL_COPY = {

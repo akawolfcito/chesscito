@@ -172,7 +172,10 @@ export async function POST(req: Request) {
   // Step 2 — overlay (network). The id comes off the result (the writer does not
   // mutate `record`), so pin it on explicitly.
   const origin = new URL(req.url).origin;
-  const overlay = await publishToOverlay(bucket, { ...record, id: baseline.id }, origin);
+  // Android access ships with the baseline catalog. The Web overlay retains
+  // its existing record contract.
+  const { androidAccess: _androidAccess, ...overlayRecord } = record;
+  const overlay = await publishToOverlay(bucket, { ...overlayRecord, id: baseline.id }, origin);
 
   // Audit — never log the token.
   console.info("[dev/publish]", {

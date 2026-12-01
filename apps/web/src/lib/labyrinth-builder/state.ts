@@ -1,4 +1,4 @@
-import type { ExerciseTier, PieceId } from "@/lib/game/types";
+import type { AndroidExerciseAccess, ExerciseTier, PieceId } from "@/lib/game/types";
 import {
   parseFenBoard,
   squareToPos,
@@ -58,6 +58,8 @@ export type BuilderState = {
   /** Difficulty tier — drives the rotation engine's gating. Defaults to
    *  "medium" downstream when unset. Author-editable for exercises. */
   tier?: ExerciseTier;
+  /** Authored access for packaged Android exercises. Absent means free. */
+  androidAccess?: AndroidExerciseAccess;
   /** Freeform authoring tags (e.g. "straight-line"). Persisted verbatim. */
   tags?: string[];
   /** The teaching guide — AUTHORING-ONLY pedagogy the player never sees. The
@@ -104,6 +106,7 @@ const UI_OWNED_FIELDS = new Set([
   "order",
   "explanation",
   "tier",
+  "androidAccess",
   "tags",
   // The stars. UI-owned since the builder can paint them (sweeps-in-the-builder
   // stage 2) — and it MUST be, or the loaded copy would win over the edit and
@@ -191,6 +194,7 @@ export function toLabyrinthRecord(s: BuilderState, id = "draft"): LabyrinthRecor
     targets: sweepTargets(s) ?? undefined,
     promoteTo: s.promoteTo,
     tier: s.tier,
+    androidAccess: s.androidAccess,
     tags: s.tags,
     explanation: s.explanation,
     // Authoring-only teaching guide (never shown to players).
@@ -230,6 +234,7 @@ export function buildSaveRecord(
     promoteTo: s.promoteTo,
     explanation: s.explanation || undefined,
     tier: s.tier || undefined,
+    androidAccess: s.androidAccess,
     tags: s.tags && s.tags.length ? s.tags : undefined,
     principle: s.principle || undefined,
     learningObjective: s.learningObjective || undefined,
@@ -254,7 +259,8 @@ export function exportBlock(
     `fen=${fenBlock.fen}\n` +
     `target=${fenBlock.target}\n` +
     `mover=${fenBlock.mover}` +
-    (targets ? `\ntargets=${targets.join(",")}` : "")
+    (targets ? `\ntargets=${targets.join(",")}` : "") +
+    (s.androidAccess ? `\nandroidAccess=${s.androidAccess}` : "")
   );
 }
 

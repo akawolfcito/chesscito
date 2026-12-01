@@ -34,7 +34,7 @@ async function main() {
   // the "Exercise N" fallback unreachable in the shipped catalog. Authoring paths
   // (builder routes, Supabase overlay) stay permissive — a draft may be
   // incomplete; a release may not.
-  const cat = buildCatalog(rows, labs, exes, { requirePedagogy: true });
+  const cat = buildCatalog(rows, labs, exes, { requirePedagogy: true, requireFreeAndroidExercises: true });
   if (cat.errors.length) {
     console.error(`import-puzzles: ${cat.errors.length} error(s):`);
     for (const e of cat.errors) console.error("  - " + e);

@@ -523,6 +523,7 @@ export function ExercisesScreen({
   const { writeContractAsync: writeBadgeAsync } = useWriteContract();
   const { writeContractAsync: writeShopAsync, isPending: isShopWriting } = useWriteContract();
   const [selectedPiece, setSelectedPiece] = useState<PieceKey>(initialPiece);
+  const rookJourney = CHESSCITO_LITE_MODE && selectedPiece === "rook";
   // Lets the Special Training celebration open the bridge sheet directly. The
   // pedestal still manages itself on a normal tap; this only adds an outside
   // opener. See `handleMilestoneNavigate`.
@@ -2076,6 +2077,8 @@ export function ExercisesScreen({
            mini-games when they are visible, and an auto-jump starts them
            without visibility. Restoring it is a one-line revert to
            `getLabyrinthForAutoAdvance` — see the note in lib/training/path.ts. */
+        if (rookJourney && (isLastExercise || exerciseTargets(currentExercise).length > 1)
+          && continueRookJourneyRef.current()) return;
         if (!isLastExercise) {
           advanceExercise();
           resetBoard();
@@ -3709,6 +3712,16 @@ export function ExercisesScreen({
     }),
   );
 
+  const continueRookJourneyRef = useRef<() => boolean>(() => false);
+  continueRookJourneyRef.current = () => {
+    if (!rookJourney || !nextChallenge || isSessionOver(getDailySession())) return false;
+    const settlement = requestTrainingContent(nextChallenge.id, "automatic");
+    if (settlement.action !== "start") return false;
+    setPhase("ready");
+    setAwaitFlashTap(false);
+    return true;
+  };
+
   const handleExitLabyrinth = useCallback(() => {
     setLabyrinthMode(false);
     setSelectedLabyrinthId(null);
@@ -3783,11 +3796,16 @@ export function ExercisesScreen({
         (progress.stars[exercise.id] ?? 0) === 0 &&
         (!visibleExerciseIds || visibleExerciseIds.has(exercise.id)),
     );
-    const route = resolvePostLabContinue(trainingPath, nextIdx >= 0);
+    const availablePath = rookJourney
+      ? trainingPath.filter((node) => node.kind !== "labyrinth" || node.id === nextChallenge?.id)
+      : trainingPath;
+    const route = resolvePostLabContinue(availablePath, nextIdx >= 0);
     if (route.action === "next-exercise") {
       handleExerciseNavigate(nextIdx);
     } else if (route.action === "next-labyrinth") {
-      requestTrainingContent(route.labyrinthId, "automatic");
+      if (rookJourney) {
+        if (!continueRookJourneyRef.current()) setExerciseDrawerOpen(true);
+      } else requestTrainingContent(route.labyrinthId, "automatic");
     } else {
       setShowPieceComplete(true);
     }
@@ -4448,7 +4466,7 @@ export function ExercisesScreen({
               </div>
             ) : contextAction === null &&
               nextChallenge &&
-              showLanePathRows &&
+              (showLanePathRows || (rookJourney && !quotaDisplayState?.isAtLimit)) &&
               !effectiveLabyrinthMode ? (
               // Slice 3D — the next challenge comes to the player: when
               // the slot is otherwise idle and the path recommends an
@@ -4476,7 +4494,10 @@ export function ExercisesScreen({
                   tone="default"
                   label={tPath("nextChallengeCta")}
                   ariaLabel={tPath("nextChallengeCta")}
-                  onPress={() => requestTrainingContent(nextChallenge.id, "automatic")}
+                  onPress={() => {
+                    if (rookJourney) continueRookJourneyRef.current();
+                    else requestTrainingContent(nextChallenge.id, "automatic");
+                  }}
                 />
               </div>
             ) : (

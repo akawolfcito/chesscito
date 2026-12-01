@@ -917,7 +917,7 @@ const messages = {
     masteryLocked: "Insignia + laberintos",
     masteryAlmost: "Faltan laberintos",
     masteryComplete: "Dominada",
-    nextChallengeCta: "Entrar al Laberinto",
+    nextChallengeCta: "Jugar",
   },
   TX_PROGRESS_COPY: {
     pillsPrepare: "PREPARAR",
@@ -2343,7 +2343,7 @@ const messages = {
     openInMiniPay: "Abrir en MiniPay",
   },
   DAILY_BADGE_COPY: {
-    label: "Diario listo",
+    label: "Reto diario",
     ariaLabel: "La táctica del día está lista: toca para jugar",
   },
   DIFFICULTY_LABELS: {
@@ -2624,7 +2624,7 @@ const messages = {
         rook: {
           title: "Primer Laberinto Desbloqueado",
           body: "Guía a la torre hasta la estrella en los menos movimientos posibles.",
-          primary: "Entrar al Laberinto",
+          primary: "Jugar",
         },
         bishop: {
           title: "Carrera Diagonal Desbloqueada",
@@ -2644,12 +2644,12 @@ const messages = {
         pawn: {
           title: "Primer Laberinto Desbloqueado",
           body: "Guía al peón hasta la estrella en los menos movimientos posibles.",
-          primary: "Entrar al Laberinto",
+          primary: "Jugar",
         },
         king: {
           title: "Primer Laberinto Desbloqueado",
           body: "Guía al rey hasta la estrella en los menos movimientos posibles.",
-          primary: "Entrar al Laberinto",
+          primary: "Jugar",
         },
       },
     },
