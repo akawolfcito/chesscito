@@ -187,3 +187,14 @@ artifacts/ops/
 !/docs/testing/dev-probes.expected.txt
 /SESSION.md
 /.claude/TODO.md
+
+# Local Cosmetic Shop browser evidence (not application assets)
+/output/playwright/cosmetics/
+
+# Android signing material and local credential configuration.
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
