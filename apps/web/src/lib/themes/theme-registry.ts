@@ -148,6 +148,17 @@ export type ThemeAssetKey =
   // shared — cross-cutting assets used by 3+ surfaces (one slot, not per-screen)
   | "shared.avatar-small-account"
   | "shared.lock"
+  | "shared.check"
+  | "shared.chevron-down"
+  | "shared.coach"
+  | "shared.copy"
+  | "shared.crosshair"
+  | "shared.fingerprint"
+  | "shared.loading"
+  | "shared.move"
+  | "shared.refresh"
+  | "shared.share"
+  | "shared.wallet"
   | "shared.welcome-gift"
   | "shared.inbox-bell"
   | "shared.feedback-happy"
@@ -1121,6 +1132,17 @@ export const THEMES: Record<string, ThemeDefinition> = {
       // account addition
       "account.account-icon": { default: "/art/screen-mission/account-icon", usedIn: ["Account — account icon", "↳ components/account/account-sheet.tsx"] },
       // shared additions
+      "shared.check": { default: "/art/redesign/icons/check", usedIn: ["Shared CandyIcon — check (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.chevron-down": { default: "/art/redesign/icons/chevron-down", usedIn: ["Shared CandyIcon — chevron-down (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.coach": { default: "/art/redesign/icons/coach", usedIn: ["Shared CandyIcon — coach (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.copy": { default: "/art/redesign/icons/copy", usedIn: ["Shared CandyIcon — copy (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.crosshair": { default: "/art/redesign/icons/crosshair", usedIn: ["Shared CandyIcon — crosshair (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.fingerprint": { default: "/art/redesign/icons/fingerprint", usedIn: ["Shared CandyIcon — fingerprint (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.loading": { default: "/art/redesign/icons/loading", usedIn: ["Shared CandyIcon — loading (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.move": { default: "/art/redesign/icons/move", usedIn: ["Shared CandyIcon — move (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.refresh": { default: "/art/redesign/icons/refresh", usedIn: ["Shared CandyIcon — refresh (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.share": { default: "/art/redesign/icons/share", usedIn: ["Shared CandyIcon — share (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
+      "shared.wallet": { default: "/art/redesign/icons/wallet", usedIn: ["Shared CandyIcon — wallet (web and landing)", "↳ components/redesign/candy-icon.tsx", "↳ apps/landing · components/redesign/candy-icon.tsx (mirrored by art:sync-landing)"] },
       "shared.panel-frame": { default: "/art/panel-frame-rune", usedIn: ["Panel frame (rune)", "↳ globals.css .rune-frame / --playhub-rune-frame (CSS-only)"] },
       "shared.time": { default: "/art/redesign/icons/time", usedIn: ["Time icon", "↳ components/account/account-sheet.tsx", "↳ components/arena/arena-board.tsx", "↳ components/arena/arena-end-state.tsx", "↳ components/arena/arena-hud.tsx", "↳ +154 more"] },
       // brand addition
@@ -1309,6 +1331,17 @@ const PLAY_SLOT_KEYS: readonly ThemeAssetKey[] = [
 ];
 
 const SHARED_SLOT_KEYS: readonly ThemeAssetKey[] = [
+  "shared.check",
+  "shared.chevron-down",
+  "shared.coach",
+  "shared.copy",
+  "shared.crosshair",
+  "shared.fingerprint",
+  "shared.loading",
+  "shared.move",
+  "shared.refresh",
+  "shared.share",
+  "shared.wallet",
   "hub.avatar",
   "hub.enter-arena",
   "hub.train-pieces",

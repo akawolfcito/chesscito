@@ -68,10 +68,11 @@ describe("theme runtime catalog coverage", () => {
     // Reemplaza el emoji ✉️ por arte del catalogo, asi que cambiarlo pasa a ser
     // una edicion del builder. Conectado por ThemeAssetPicture desde
     // inbox-trigger.tsx: initial B 97 -> 98.
-    expect(report.totalSlots).toBe(194);
+    // Includes the eleven shared CandyIcon slots previously using composed paths.
+    expect(report.totalSlots).toBe(205);
     expect(report.initialCategoryCounts).toEqual({
       A: 2,
-      B: 98,
+      B: 109,
       C: 26,
       D: 38,
       E: 19,
@@ -83,7 +84,7 @@ describe("theme runtime catalog coverage", () => {
     // 180 (2026-08-19): + los siete del rail de LEARN. Los siete estan
     // CONECTADOS al resolver desde el dia uno — HubActionTile los pasa por
     // ThemeAssetPicture — asi que ninguno entra como literal hardcodeado.
-    expect(report.connectedSlots).toBe(181);
+    expect(report.connectedSlots).toBe(192);
     expect(report.excludedSlots).toBe(13);
     expect(
       report.slots.filter(

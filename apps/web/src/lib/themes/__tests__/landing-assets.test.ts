@@ -208,6 +208,15 @@ describe("landing art coverage", () => {
     expect(missing).toEqual([]);
   });
 
+  it("makes every mirrored image replaceable through a web-owned catalog slot", () => {
+    const webPaths = new Set(
+      Object.values(assets)
+        .filter((entry) => (entry.root ?? "web") === "web")
+        .flatMap(basenamesOf),
+    );
+    expect(SHARED_LANDING_ASSETS.filter((basename) => !webPaths.has(basename))).toEqual([]);
+  });
+
   it("keeps every shared asset byte-identical across the two apps", () => {
     // The drift this catches is silent by nature: both files exist, both
     // render, and only one of them got the new art. Run

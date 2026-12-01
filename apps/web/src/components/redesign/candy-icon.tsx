@@ -33,6 +33,17 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt"> & {
 };
 
 const THEME_SLOTS: Partial<Record<CandyIconName, ThemeAssetKey>> = {
+  "check": "shared.check",
+  "chevron-down": "shared.chevron-down",
+  "coach": "shared.coach",
+  "copy": "shared.copy",
+  "crosshair": "shared.crosshair",
+  "fingerprint": "shared.fingerprint",
+  "loading": "shared.loading",
+  "move": "shared.move",
+  "refresh": "shared.refresh",
+  "share": "shared.share",
+  "wallet": "shared.wallet",
   crown: "hud.crown",
   lock: "shared.lock",
   shield: "shared.shield",

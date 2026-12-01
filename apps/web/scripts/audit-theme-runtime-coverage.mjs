@@ -558,12 +558,13 @@ if (CHECK_MODE) {
   // header. Antes era el emoji ✉️ escrito en el JSX, o sea arte que no se podia
   // cambiar sin tocar codigo. Conectado por ThemeAssetPicture desde
   // inbox-trigger.tsx.
-  const expectedInitial = { A: 2, B: 98, C: 26, D: 38, E: 19, F: 11, G: 0 };
+  // +11 shared CandyIcon slots: composed paths now resolve through the catalog.
+  const expectedInitial = { A: 2, B: 109, C: 26, D: 38, E: 19, F: 11, G: 0 };
   const initialCountsMatch = Object.entries(expectedInitial).every(
     ([category, count]) => initialCategoryCounts[category] === count,
   );
   if (
-    inventory.length !== 194 ||
+    inventory.length !== 205 ||
     !initialCountsMatch ||
     activeFailures.length > 0 ||
     unexpectedLiterals.length > 0 ||
