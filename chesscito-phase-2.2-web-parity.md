@@ -1,6 +1,22 @@
 # Chesscito Phase 2.2 — Recuperación local y aceptación de release
 
-**Build y validación local aprobados. Aceptación del release pendiente de Preview y QA real.**
+**Implementación y validación local aceptadas. Variables y preflight de Preview verificados. Despliegue pendiente de confirmar cuota.**
+
+## Preflight remoto inicial de Preview
+
+| Comprobación | Resultado |
+| --- | --- |
+| Fuente | `feat/chesscito-shared-core` en `18dd3d330a645d77defe42368ec6cdf279baf864`. Vercel enumeró 2.731 entradas de carga y 59.874.722 bytes, por debajo del límite de Hobby de 100 MB. El paquete excluye archivos de entorno local, artefactos Android y dos fixtures con cadenas de conexión de ejemplo. Manifiesto verificado por SHA-256 `a6254a372aaff50e0e9ac80e3b2a3a571883d6b3799106e605ab940431b6a4f0`. |
+| Destino | `learn-chess/chesscito-learn`, ID `prj_s7BO914NONrXoK4hniM4ARlkncWG`, raíz `apps/web`, Node remoto 24.x. El equipo está activo y la protección Vercel Authentication cubre los Preview generados. |
+| Cuota | Hobby confirmado, sin bloqueo de equipo y con 0 despliegues en las últimas 24 horas. La CLI devolvió que el uso de facturación no estaba disponible y la sesión no pudo abrir el panel web. Pendiente confirmar capacidad restante de Build Execution y Deployment Storage antes de subir la fuente. Hobby restringe el uso a proyectos personales no comerciales. [Plan Hobby](https://vercel.com/docs/plans/hobby) · [Límites](https://vercel.com/docs/limits) |
+| Despliegue | Simulación con `--dry` completada. URL exacta y commit desplegado pendientes. Las variables se aplicarán al Preview autorizado y los valores de producción se mantendrán intactos. |
+| Supabase Learn | La clave publicable del AAB aprobado funcionó con la API de Learn. La configuración pública confirma Google habilitado, acceso anónimo habilitado y signup abierto. La API administrativa devolvió HTTP 401, por lo que quedan por verificar la vinculación manual, el signup guard y la lista de redirects. |
+| Google OAuth | Supabase respondió 302 hacia Google y envió `https://zqzgtkdwhoammgcdoysl.supabase.co/auth/v1/callback` como redirect de proveedor. El redirect de aplicación será `https://<host-exacto-del-preview>/training/auth/callback/<nonce>`. Confirmar el host asignado y comprobar la lista de redirects antes de hacer login. |
+| QA con cuentas dedicadas | Pendiente ejecutar en el Preview. Incluye invitado, recarga, login, logout y asociación, coincidencia de IDs y sincronización bidireccional Android/Web, aislamiento, RLS, concurrencia, eliminación descartable, Journey Torre completo, pistas progresivas y BONUS local. |
+| MiniPay físico | ADB no detectó un dispositivo conectado. Pendiente el TECNO BG6. Si Vercel Authentication bloquea el WebView, evaluar un enlace compartible limitado al Preview y entregado por un canal privado, o el acceso del propietario si el WebView lo admite. La protección del proyecto se mantiene activa. [Acceso protegido a Preview](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection) |
+| H5 | El código fuerza el modo de prueba. El AAB y los perfiles locales examinados no aportaron un publisher H5 de prueba autorizado. Pendientes la configuración y la verificación con Google. La activación comercial requiere aprobación, consentimiento, privacidad e inventario. [Modo de prueba de Google H5](https://developers.google.com/ad-placement/docs/test) |
+
+Las 126 pruebas dirigidas fueron la ejecución histórica de Work. La aceptación local posterior registró 115 pruebas dirigidas y 36 en las cuatro suites recuperadas de Sharp. Las cifras de Work se conservan como evidencia histórica y no se suman a la validación posterior. El volumen reportó 8,0 GiB disponibles al iniciar este preflight, por debajo del mínimo de 10 GiB para un AAB nuevo. Se conserva Android 1.0.3 (4).
 
 ## Producto y datos
 
@@ -66,8 +82,84 @@ La evidencia local nueva quedó en `.cache/phase-2.2/acceptance-MyY7E5/`. La evi
 2. Aprovisionar únicamente Preview. El listado general y el de `feat/chesscito-shared-core` volvieron vacíos. Se requieren `NEXT_PUBLIC_CHESSCITO_MODE=learn`, `CHESSCITO_LEARN_WEB_ENABLED=1`, `CHESSCITO_WEB_SUPABASE_PROJECT_REF`, `CHESSCITO_WEB_SUPABASE_URL` y `CHESSCITO_WEB_SUPABASE_PUBLISHABLE_KEY` del Learn existente. Para probar H5 con Google configurar `CHESSCITO_WEB_H5_TEST_PUBLISHER`. El cargador activa el modo de prueba. Los secretos de servicio permanecen en el servidor.
 3. Confirmar protección de Preview y acceso QA desde ambos dispositivos. Verificar en Google el redirect HTTPS de Supabase y en Supabase la lista de redirecciones para el origin de Preview y su callback bajo `/training/auth/callback/`. Confirmar Google, vinculación manual y acceso anónimo requeridos por el flujo. Preview puede compartir los datos persistentes de Learn, por lo que las operaciones de QA se limitan a cuentas dedicadas.
 4. Confirmar el uso permitido y la cuota disponible en Hobby. Un Preview consume cuota de build, almacenamiento y tráfico, y la QA consume las cuotas de autenticación y base de datos de Supabase Learn. Mantener anuncios de prueba y verificar aprobación comercial, consentimiento, privacidad e inventario real antes de activar anuncios comerciales. [Plan Hobby de Vercel](https://vercel.com/docs/plans/hobby) · [Redirecciones de Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
-5. Consultar el registro privado y la [topología canónica](docs/ops/deployment-topology.md). Preparar una fuente de upload del commit consolidado sin archivos locales, credenciales, cachés ni artefactos. Solicitar autorización puntual para desplegar solo Preview. Comprobar el commit, el estado, la protección y el destino HTTPS. El release de producción sigue el procedimiento manual y parte de `main` una vez aprobada la fase.
+5. Consultar el registro privado y la [topología canónica](docs/ops/deployment-topology.md). Usar la fuente aislada del commit consolidado sin archivos locales, credenciales, cachés ni artefactos. El propietario autorizó desplegar solo Preview en el proyecto Learn. Tras confirmar la cuota, comprobar el commit, el estado, la protección y el destino HTTPS. El release de producción sigue el procedimiento manual y parte de `main` una vez aprobada la fase.
 6. Con dos cuentas QA, comprobar que Android y Web obtienen el mismo `auth.users.id` y `player_id`, recuperan progreso en ambos sentidos, aíslan cuentas bajo RLS y conservan resultados ante escrituras concurrentes. Verificar eliminación con una cuenta descartable, persistencia local, pistas progresivas, BONUS y Journey Torre completo. Verificar H5 de prueba con Google y MiniPay en dispositivo físico. En MiniPay comprobar rutas, redirecciones, autorización de pistas, saldo e idempotencia sin compras o consumos no autorizados.
 7. Si QA exige otro AAB, comprobar primero espacio, disponibilidad del VersionCode y perfil Learn. Usar Node 22.23.2, Corretto 21 y el procedimiento aprobado con la Upload Key existente. Validar integridad, certificado y SHA-256 antes de aceptar el candidato.
 
-El Preview requiere configuración y autorización. Google, Supabase, RLS, concurrencia, eliminación real y MiniPay físico permanecen pendientes. La rama recuperada es local y la validación realizada no desplegó ni ejecutó operaciones económicas.
+El Preview está autorizado y requiere confirmar cuota y completar su configuración. La comprobación remota de Google y Supabase es parcial. RLS, concurrencia, eliminación real y MiniPay físico esperan QA. Este preflight no desplegó ni ejecutó operaciones económicas.
+
+## Higiene de entorno y recuperación de Preview
+
+La consulta inicial de Learn encontró **36 nombres configurados en Production, 0 en Preview y 0 en Development**. Se aplicaron **cinco asignaciones exclusivamente para Preview**, cuatro nombres nuevos y una asignación separada de `NEXT_PUBLIC_CHESSCITO_MODE`. El resultado es **40 nombres distintos y 41 asignaciones**. Los 36 registros de Production conservaron su identidad y fecha de modificación. No se encontraron variables remotas de Learn sin referencias verificables. Los controles de Founder, Inbox, PRO, Coach IA, créditos y ventas siguen bajo sus controles existentes.
+
+El build fallido registró carga de `apps/web/.env` y abortó durante la recolección de `/[locale]/[...slug]`. El perfil local de Web contiene `NEXT_PUBLIC_APP_URL=X`. El layout usa esa variable directamente al crear `metadataBase` con `new URL()`. Como el marcador tiene contenido, evita el fallback y produce `ERR_INVALID_URL`. La configuración efectiva de Production devuelve una URL HTTP(S) válida para ese nombre. El marcador activo en Production es `NEXT_PUBLIC_LITE_PROGRESS_VERSION`. El código lo admite como sufijo del almacenamiento existente, por lo que su retiro o cambio puede ocultar progreso a jugadores anteriores.
+
+El wrapper de build en Vercel rechaza dotenv locales en la raíz y en `apps/web`. Next también valida `NEXT_PUBLIC_APP_URL` después de cargar su entorno, con un diagnóstico que muestra solo el nombre de la variable. El preflight y Vite comparten la validación del proyecto Learn, la URL HTTPS, el tipo de clave y el publisher H5 opcional. Turbo pasa estas variables al build y registra sus cambios para el caché. La secuencia Learn ejecuta Vite primero y Next después. Play conserva su build Next.
+
+### Inventario de los 36 nombres existentes
+
+«Fuera de Preview» se refiere al Preview de Learn Web convencional. Los consumidores de Web3, Landing y Android conservan sus propios perfiles.
+
+| Variable | Consumidores | Motivo de existencia | Decisión | Impacto |
+| --- | --- | --- | --- | --- |
+| `CELO_RPC_URL` | Clientes Celo de servidor, Hardhat, scripts de seed y atribución | RPC para lecturas e infraestructura Web3 | Operativa y de servidor. Fuera de Preview. | No introduce el proveedor de Production ni su cuota. |
+| `CLAIM_IP_HASH_SALT` | Welcome Pack y su persistencia | Seudonimización de IP y control de abuso | Sensible. Conservar. | Evita romper controles de canje. |
+| `CONTENT_STAGE` | Catálogo, Exercises y verificación de contenido | Selecciona etapa del catálogo | Operativa. Usar el valor por defecto en Preview. | Conserva la selección existente por entorno. |
+| `FOCUS_DAYS_LEDGER_ENABLED` | API Focus Day y estado Season Pass | Controla escrituras y lecturas del ledger histórico | Operativa. Conservar y no copiar. | Protege datos y entitlements históricos. |
+| `LOG_SALT` | Logging, rate limit, guardado de puntuaciones y operaciones | Seudonimización de identificadores | Sensible. Conservar. | Evita ruptura de observabilidad y correlación. |
+| `NEXT_PUBLIC_APP_URL` | Layout de Next, sitemap, Landing, scripts y guards de origen | URL canónica del producto | Opcional para Preview. Solo usar una URL válida elegida para el destino. | Omitir permite el fallback. El marcador dotenv provocaba el fallo. |
+| `NEXT_PUBLIC_ATTEMPT_LANE_ENABLED` | Feature flags y Vite Android | Kill switch del canal de intentos | Operativa. Conservar el default en Preview Learn. | No afecta colas existentes ni su drenado. |
+| `NEXT_PUBLIC_CELO_ATTRIBUTION_TAG` | Pagos Web3 y verificación de atribución | Identifica transacciones para atribución | Configuración pública de Web3. Fuera de Preview. | No activa integración ni atribución económica en Learn. |
+| `NEXT_PUBLIC_CHAIN_ID` | Contratos, wallet, challenge firmado y scripts | Selecciona la red Celo | Necesaria para perfiles Web3. Fuera de Preview. | Conserva la separación de canales. |
+| `NEXT_PUBLIC_CHESSCITO_MODE` | Layout, middleware, rutas, Vite indirecto, Turbo y scripts QA | Selecciona producto Web | Flag selector consolidado. Preview `learn`. | Mantiene Learn separado de Play y Full. |
+| `NEXT_PUBLIC_CHESSCITO_SESSION_LIMIT` | Cuota diaria de ejercicios | Controla cupos y UX de sesiones | Operativa. Conservar. | No altera el acceso ni los cupos existentes. |
+| `NEXT_PUBLIC_ENABLE_EXERCISE_ROTATION` | Motor de rotación de ejercicios | Permite rollout independiente de la rotación | Operativa. Conservar. | No cambia la asignación de ejercicios. |
+| `NEXT_PUBLIC_I18N_ES_READY` | Middleware y traducciones de la superficie Next | Controla exposición de español durante rollout | Operativa. Conservar. | `/training` usa las rutas del adaptador Learn. |
+| `NEXT_PUBLIC_LITE_PROGRESS_VERSION` | Claves locales de progreso, Focus y minijuegos | Aísla namespaces de almacenamiento | Compatibilidad. Marcar el placeholder efectivo y conservar hasta un plan de migración. | Cambiarlo puede ocultar progreso aunque la cadena sea válida. |
+| `NEXT_PUBLIC_ONBOARDING_FIRST_ACTIVITY_PCT` | Learn Hub y experimento de onboarding | Distribuye cohortes y permite revertir rollout | Operativa. Conservar. | No reasigna usuarios ni reactiva el experimento. |
+| `NEXT_PUBLIC_PREVIEW_URL` | Guards de origen, demo signing, PRO, juegos y QA | Origen adicional para operaciones autorizadas | Operativa de seguridad. No copiar desde Production. | Evita ampliar orígenes de confianza. |
+| `NEXT_PUBLIC_PRIVY_ENABLED` | Límite de wallet, sesión y proveedor Web | Selecciona la integración de wallet Web | Operativa. Fuera de Preview Learn. | Android y MiniPay conservan sus identidades. |
+| `NEXT_PUBLIC_STREAK_NUDGE_ENABLED` | Feature flags de progreso | Kill switch del estímulo de racha | Operativa. Conservar. | Protege comportamiento y datos de la racha. |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | Editorial Web, Landing y build Vinext | Configuración pública de contacto | Opcional. Puede replicarse selectivamente. | Cambia solo el destino de soporte. |
+| `NEXT_PUBLIC_TELEMETRY_ENABLED` | Cliente de telemetría y Vite Android | Controla emisión de telemetría | Operativa. No copiar desde Production. | QA evita mezclarse con métricas de clientes. |
+| `NEXT_PUBLIC_WEEKLY_LEADERS_ENABLED` | Feature flags, API Leaderboard y CSS | Rollout de clasificación semanal | Operativa. Conservar. | Evita cambiar la vista y tráfico del Leaderboard. |
+| `PEONES_SPEND_REQUIRE_SESSION` | Guard de sesión en consumos | Exige sesión en operaciones de Peones | Guard operativo. Conservar. | No se relaja autorización económica. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Web, Landing, operaciones, scripts y backend | Acceso privilegiado al backend histórico | Sensible y server-only. No copiar. | Protege la separación entre respaldo Learn y backend Web3. |
+| `SUPABASE_URL` | Backend Web, Landing, scripts y validación Vite | Origen del backend histórico | Server-only. No copiar. | Learn usa exclusivamente su origen publicable separado. |
+| `TELEMETRY_ACCOUNT_SECRET` | Analítica de cuenta y operaciones de seudonimización | Deriva identificadores opacos | Sensible. Conservar. | Evita romper continuidad y privacidad. |
+| `UPSTASH_REDIS_REST_TOKEN` | `Redis.fromEnv()`, Landing y scripts de operaciones | Autoriza el Redis de Production | Sensible. No copiar. | Previene acceso al Redis compartido. |
+| `UPSTASH_REDIS_REST_URL` | `Redis.fromEnv()`, Landing y scripts de operaciones | Selecciona endpoint Redis | Necesaria junto al token en esos flujos. No copiar. | Evita tráfico de QA a infraestructura histórica. |
+| `CHESSCITO_TREASURY_ADDRESS` | Validación de pagos, canary, Hardhat y smoke de rail | Receptor autoritativo de pagos de servidor | Operativa económica. Conservar. | Mantiene fail-closed de verificación. |
+| `NEXT_PUBLIC_CHESSCITO_TREASURY_ADDRESS` | Configuración del rail cliente y smoke de pagos | Receptor público de la interfaz de pagos | Par deliberado de la variable anterior. No consolidar. | Separa información cliente y verificación de servidor. |
+| `DRAGON` | Firmador demo mediante lookup dinámico y scripts de cifrado | Material de firma del servidor | Sensible. Conservar y no copiar. | Impide emitir firmas desde Preview. |
+| `TORRE_PRINCESA` | Firmador demo mediante lookup dinámico y scripts de cifrado | Material de firma del servidor | Sensible. Conservar y no copiar. | Impide emitir firmas desde Preview. |
+| `NEXT_PUBLIC_BADGES_ADDRESS` | Contratos, chains y firmador | Dirección pública del contrato de insignias | Necesaria en su perfil Web3. No copiar. | Respeta la configuración de premios existente. |
+| `NEXT_PUBLIC_SCOREBOARD_ADDRESS` | Contratos, chains, firmador, sincronización y seed | Dirección pública de Scoreboard | Necesaria en su perfil Web3. No copiar. | No vincula entrenamiento convencional con el ledger. |
+| `NEXT_PUBLIC_USDC_ADDRESS` | Configuración de cadenas | Dirección pública del token | Configuración Web3. No copiar. | Preserva el rail existente. |
+| `NEXT_PUBLIC_VICTORY_NFT_ADDRESS` | Chains, Victory, Open Graph, contratos y seed | Dirección pública de Victory NFT | Necesaria en su perfil Web3. No copiar. | No activa emisión de NFTs para Learn. |
+| `NEXT_PUBLIC_PRIVY_APP_ID` | Proveedor de wallet Web | ID público de la aplicación Privy | Necesaria solo con Privy habilitado. No copiar. | El Preview convencional mantiene Google sin wallet. |
+
+### Simplificación propuesta para una intervención posterior
+
+| Variable | Consumidores | Motivo de existencia | Decisión | Impacto |
+| --- | --- | --- | --- | --- |
+| `NEXT_PUBLIC_USE_EXTRACTED_COACH_HOOKS` | Comentario histórico del hook y referencias de desarrollo | Rollout de una extracción ya incorporada | Retirar referencias obsoletas tras aprobación agrupada. | Sin cambio de comportamiento. `COACH_AI_ENABLED` y el guard de Arena conservan la hibernación. |
+| `NEXT_PUBLIC_USE_EXTRACTED_MINT_HOOK` | Comentario histórico del hook y referencias de desarrollo | Migración de un hook ya incorporado | Retirar referencias obsoletas tras aprobación agrupada. | Sin cambio a mint, contratos o autorización. |
+| `NEXT_PUBLIC_CHESSCITO_LITE_MODE` | Selector histórico de Web, tests y plantilla | Alias anterior al selector de producto | Consolidar en `NEXT_PUBLIC_CHESSCITO_MODE` después de verificar compatibilidad y perfiles de Play/MiniPay. | Requiere mantener acceso de despliegues históricos que dependan del fallback. |
+
+El propietario aprobó esta simplificación para una intervención posterior y un commit independiente. Antes de retirar las referencias, comprobar que los hooks extraídos son las implementaciones definitivas. Antes de consolidar el selector, verificar Learn, Play, MiniPay y los perfiles históricos, incluido `lite.chesscito.com`. Mantener los controles de hibernación, seguridad y economía. Las tres variables están fuera del inventario remoto de Learn. Cualquier eliminación remota requiere autorización propia. Esta limpieza queda fuera del camino crítico de Preview.
+
+El selector de producto, el gate de activación `CHESSCITO_LEARN_WEB_ENABLED`, su valor derivado `NEXT_PUBLIC_CHESSCITO_LEARN_WEB_ENABLED` y el runtime interno de Vite tienen consumidores distintos. Se conservan los flags de Google OAuth, Restore y AdMob de Android, y H5 de Web.
+
+### Configuración mínima efectiva y verificación
+
+| Variable Preview | Consumidores | Motivo y decisión | Impacto |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_CHESSCITO_MODE` | Next, Turbo y selector | `learn`, asignación exclusiva de Preview | Selecciona Learn. |
+| `CHESSCITO_LEARN_WEB_ENABLED` | Wrapper, Next y Turbo | `1`, nueva | Activa el bundle Vite y los rewrites bajo `/training`. |
+| `CHESSCITO_WEB_SUPABASE_PROJECT_REF` | Vite, preflight y Turbo | `zqzgtkdwhoammgcdoysl`, nueva | Fija el proyecto Android existente. |
+| `CHESSCITO_WEB_SUPABASE_URL` | Vite, cuenta Web y Turbo | `https://zqzgtkdwhoammgcdoysl.supabase.co`, nueva | Autoriza el origen HTTPS de Learn. |
+| `CHESSCITO_WEB_SUPABASE_PUBLISHABLE_KEY` | Vite, cliente Supabase Learn, preflight y Turbo | Nueva. Recuperada del AAB aprobado y verificada en memoria. | Usa la clave publicable, con autorización de usuarios y RLS en Supabase. |
+| `CHESSCITO_WEB_H5_TEST_PUBLISHER` | Vite, CSP y cargador H5 | Diferida hasta disponer de un publisher autorizado. | Sin entrega H5 en este Preview. Se conserva el modo de prueba. |
+
+La ejecución con el entorno real de Preview confirmó los cinco valores, la coincidencia con el AAB, el envío de variables por Turbo y la configuración integrada de Vite y Next. Se probaron seis casos del wrapper con un sustituto de pnpm, incluidos orden Vite → Next, Play solo Next, URL inválida, clave ausente, origen Learn incorrecto y rechazo de dotenv. La simulación del paquete actualizado enumeró 2.732 entradas y 59.877.386 bytes, sin dotenv, artefactos Android ni firmas de credenciales en el manifiesto. Su SHA-256 es `00a251c7d4fe974a5d3f99c2a6f380e74560c318845a3065379062a9ea27f341`. El build completo histórico permanece como evidencia del commit aceptado. Los cambios de preflight de esta revisión están en el árbol local. Quedan pendientes la cuota, el nuevo Preview y la QA real.

@@ -4,6 +4,7 @@ import autoprefixer from "autoprefixer";
 import type { Plugin } from "postcss";
 import tailwindcss from "tailwindcss";
 import { defineConfig, type UserConfig } from "vite";
+import { validateLearnWebEnvironment } from "./scripts/lib/build-env.cjs";
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 const localRequire = createRequire(import.meta.url);
@@ -42,24 +43,17 @@ export default defineConfig(({ mode }) => {
   const googleOAuth = web ? "0" : process.env.CHESSCITO_ANDROID_GOOGLE_OAUTH ?? "0";
   const googleRestore = web ? "0" : process.env.CHESSCITO_ANDROID_GOOGLE_RESTORE ?? "0";
   const adTestPublisher = web ? process.env.CHESSCITO_WEB_H5_TEST_PUBLISHER?.trim() : undefined;
-  if (adTestPublisher && !/^ca-pub-[0-9]{16}$/.test(adTestPublisher)) {
-    throw new Error("Web H5 test ads require a valid public publisher ID.");
-  }
-  if (web && (configuredOrigin || configuredKey || isolatedRef) &&
-    isolatedRef !== "zqzgtkdwhoammgcdoysl") {
-    throw new Error("Web backup must target the existing Chesscito Learn project.");
-  }
+  if (web) validateLearnWebEnvironment(process.env);
   if (!["0", "1"].includes(googleOAuth) || (googleOAuth === "1" && (!configuredOrigin || !configuredKey))) {
     throw new Error("Android Google login requires an isolated Supabase project.");
   }
   if (!["0", "1"].includes(googleRestore) || (googleRestore === "1" && googleOAuth !== "1")) {
     throw new Error("Android Google recovery requires Google OAuth and a verified signup guard.");
   }
-  if (configuredOrigin || configuredKey || isolatedRef) {
+  if (!web && (configuredOrigin || configuredKey || isolatedRef)) {
     if (!isolatedRef || !/^[a-z0-9]{20}$/.test(isolatedRef) ||
       configuredOrigin !== `https://${isolatedRef}.supabase.co` ||
       configuredOrigin === process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()?.replace(/\/$/, "") ||
-      (web && configuredOrigin === process.env.SUPABASE_URL?.trim()?.replace(/\/$/, "")) ||
       !configuredKey || !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(configuredKey)) {
       throw new Error("Learn sync requires the isolated .supabase.co project origin and its publishable key.");
     }

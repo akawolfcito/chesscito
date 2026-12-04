@@ -1,9 +1,11 @@
 const createNextIntlPlugin = require('next-intl/plugin');
+const { validatePublicAppUrl } = require('./scripts/lib/build-env.cjs');
 
 // next-intl plugin wires the request-time config at
 // `src/i18n/request.ts` so server components can call
 // `getTranslations()` without per-route boilerplate.
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+validatePublicAppUrl(process.env);
 
 /** @type {import('next').NextConfig} */
 const learnTraining = process.env.NEXT_PUBLIC_CHESSCITO_MODE === "learn" && process.env.CHESSCITO_LEARN_WEB_ENABLED === "1";
