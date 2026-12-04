@@ -21,7 +21,7 @@ Web conserva el `player_id` canónico y reutiliza la proyección de perfil, mejo
 | --- | --- |
 | Regresión dirigida | 126 pruebas aprobadas. TypeScript sin errores en la revisión dirigida. |
 | Suite completa | 9.561 aprobadas, 6 fallidas y 1 pendiente. Cuatro suites no cargaron por Sharp. Los mismos seis fallos y las mismas cuatro suites se reprodujeron en el baseline d5b56773. |
-| Chromium y proveedores simulados | Invitado, recarga, pistas progresivas, BONUS, PKCE, cierre de sesión, restauración con UUID canónico y eliminación. La ejecución no prueba servicios reales. |
+| Chromium y proveedores simulados | Invitado, recarga, pistas progresivas, BONUS, PKCE, cierre de sesión, restauración con UUID canónico y eliminación. También pasaron el Journey Torre hasta completar el primer laberinto, el aislamiento simulado entre cuentas y el retorno de MiniPay simulado a la entrada existente. Los proveedores se simularon. |
 | Next Learn | Compiló el código y generó los rewrites a /training/index.html. La recolección de datos falló por Sharp en Darwin arm64 y la comprobación HTTP local se bloqueó al abrir el listener. |
 | AAB Android | El artefacto firmado 1.0.3 (4) conserva el SHA-256 aprobado y el origen Supabase Learn. Smoke del bundle en Chromium aprobado. El espacio libre era inferior a los 10 GiB exigidos para otro candidato. |
 | Verificación real | Google y RLS con cuentas QA, restauración cruzada en dispositivo, H5 real y MiniPay físico pendientes. |
