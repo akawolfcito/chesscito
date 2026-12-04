@@ -4,7 +4,8 @@ import { IS_ANDROID } from "@/lib/runtime-platform";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localizedDailyCopy } from "@/lib/content/daily-copy-es";
 import { DailyTacticSheet } from "@/components/daily/daily-tactic-sheet";
 import {
   HubDailyTrigger,
@@ -88,6 +89,7 @@ export function HubDailyTile({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 } = {}) {
+  const locale = useLocale();
   const t = useTranslations("HUB_ACTION_RAIL_COPY");
   const [hydrated, setHydrated] = useState(false);
   const [progress, setProgress] = useState<DailyProgress>(DEFAULT_PROGRESS);
@@ -297,7 +299,7 @@ export function HubDailyTile({
 
   const ariaLabel = completed
     ? t("dailyCompletedAriaFormat", { hours: Math.floor(hoursUntilNextUtcDay()) })
-    : t("dailyPlayAriaFormat", { name: puzzleData.name });
+    : t("dailyPlayAriaFormat", { name: localizedDailyCopy(puzzleData, locale).name });
 
   const badge =
     progress.streak > 0 ? (

@@ -23,6 +23,7 @@ vi.mock("wagmi", () => ({
 }));
 
 import { HubDailyTile } from "../hub-daily-tile";
+import * as dailyPuzzles from "@/lib/daily/daily-puzzles";
 import { HubArenaTile } from "../hub-arena-tile";
 import { MINI_ARENA_SETUPS } from "@/lib/game/mini-arena";
 import { todayUtc } from "@/lib/daily/progress";
@@ -44,6 +45,22 @@ function appIntervalCalls(spy: ReturnType<typeof vi.spyOn>) {
 }
 
 describe("HubDailyTile availability signal", () => {
+  it.each([
+    ["en", "Rook — capture down the file"],
+    ["es", "Torre · Captura por la columna"],
+  ] as const)("localizes the Daily corner accessible name in %s", async (locale, name) => {
+    const puzzle = dailyPuzzles.DAILY_TACTIC_PUZZLES.find((entry) => entry.id === "dt-rook-4")!;
+    const daily = vi.spyOn(dailyPuzzles, "getDailyTactic").mockReturnValue(puzzle);
+    try {
+      render(<HubDailyTile variant="corner-icon" />, { locale });
+      const trigger = await screen.findByTestId("hub-daily-corner-icon");
+      expect(trigger).toHaveAttribute("aria-label", expect.stringContaining(name));
+      if (locale === "es") expect(trigger.getAttribute("aria-label")).not.toContain(puzzle.name);
+    } finally {
+      daily.mockRestore();
+    }
+  });
+
   it("available daily shows the ready dot", async () => {
     render(<HubDailyTile />);
     const status = await screen.findByTestId("hub-tile-status");
