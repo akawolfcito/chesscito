@@ -1,3 +1,5 @@
+import { IS_WEB_LEARN } from "@/lib/runtime-platform";
+import { isMiniPayEnv } from "@/lib/minipay";
 import { HintAuthorizationProvider, type RewardPurpose } from "@/lib/hints/authorization-context";
 import { configureAndroidIdentity } from "./identity";
 import { configureAndroidBonusUnlocks } from "./bonus-unlocks";
@@ -33,10 +35,11 @@ const Trophies = lazy(() => import("@/app/[locale]/trophies/page"));
 const AdPrivacyOptions = lazy(async () => ({ default: (await import("./ad-privacy-options")).AndroidAdPrivacyOptions }));
 const rewardedHintAuthorization = {
   requiresAd: true,
-  PrivacyOptions: function PrivacyOptions() {
+  PrivacyOptions: IS_WEB_LEARN ? undefined : function PrivacyOptions() {
     return <Suspense fallback={null}><AdPrivacyOptions /></Suspense>;
   },
   async authorize(isCurrent?: () => boolean, purpose?: RewardPurpose) {
+    if (IS_WEB_LEARN) return (await import("../web-learn/rewarded-ads")).authorizeWebReward(isCurrent, purpose);
     return (await import("./hint-authorization")).authorizeAndroidHint(isCurrent, purpose);
   },
 };
@@ -180,7 +183,8 @@ if (!element) throw new Error("Chesscito Learn root element is missing.");
 
 async function initializeProgress(): Promise<AndroidRemote> {
   try {
-    const store = await openAndroidProgress();
+    const web = IS_WEB_LEARN ? await (await import("../web-learn/account")).openWebLearnAccount() : undefined;
+    const store = web?.store ?? await openAndroidProgress();
     const url = process.env.CHESSCITO_ANDROID_SUPABASE_URL;
     const publishableKey = process.env.CHESSCITO_ANDROID_SUPABASE_PUBLISHABLE_KEY;
     const sync = url && publishableKey
@@ -191,12 +195,16 @@ async function initializeProgress(): Promise<AndroidRemote> {
           enableGoogleRestore: process.env.CHESSCITO_ANDROID_GOOGLE_RESTORE === "1",
         })).catch(() => null)
       : Promise.resolve(null);
-    await configureAndroidIdentity(store, () => { void sync.then((service) => service?.notify()); })
+    await configureAndroidIdentity(store, () => {
+      if (web) web.notify();
+      else void sync.then((service) => service?.notify());
+    })
       .then(() => configureAndroidBonusUnlocks(store))
       .catch(() => setStorageError(true));
     const adapter = createAndroidProgressAdapter(store, {
       onSaved(shouldSync) {
         setStorageError(false);
+        web?.notify();
         if (shouldSync) void sync.then((service) => service?.notify());
       },
       onError() {
@@ -207,21 +215,31 @@ async function initializeProgress(): Promise<AndroidRemote> {
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) void adapter.retry();
     });
-    return { googleIdentity: sync.then((service) => service?.identity), backupAccount: sync.then((service) => service?.account) };
+    web?.setBeforeAccountChange(adapter.flushForAccountChange);
+    return {
+      googleIdentity: web ? Promise.resolve(web.google) : sync.then((service) => service?.identity),
+      backupAccount: web ? Promise.resolve(web.account) : sync.then((service) => service?.account),
+    };
   } catch {
     setStorageError(true);
     return {};
   }
 }
 
-initializeAndroidLocale();
-const root = createRoot(element);
-void initializeProgress().then(({ googleIdentity, backupAccount }) => {
-  root.render(
-    <QueryClientProvider client={new QueryClient()}>
-      <HintAuthorizationProvider value={rewardedHintAuthorization}>
-        <AndroidApp googleIdentity={googleIdentity} backupAccount={backupAccount} />
-      </HintAuthorizationProvider>
-    </QueryClientProvider>,
-  );
-});
+if (IS_WEB_LEARN && isMiniPayEnv()) {
+  const { locale } = splitLocalizedPath(location.pathname);
+  location.replace(locale === "es" ? "/es" : "/");
+} else {
+  if (!IS_WEB_LEARN) initializeAndroidLocale();
+  const root = createRoot(element);
+  void initializeProgress().then(({ googleIdentity, backupAccount }) => {
+    if (IS_WEB_LEARN) initializeAndroidLocale();
+    root.render(
+      <QueryClientProvider client={new QueryClient()}>
+        <HintAuthorizationProvider value={rewardedHintAuthorization}>
+          <AndroidApp googleIdentity={googleIdentity} backupAccount={backupAccount} />
+        </HintAuthorizationProvider>
+      </QueryClientProvider>,
+    );
+  });
+}

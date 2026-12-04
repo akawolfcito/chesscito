@@ -158,3 +158,21 @@ export function decodeAndroidBackup(value: unknown): { identity: AndroidIdentity
 
   return { identity: { id: remote.player_id, nickname: nickname?.ok ? nickname.value : null }, changes };
 }
+
+/** Payload shared by Android and conventional Web for the existing Learn RPC. */
+export function learnBackupWriteArgs(
+  player: AndroidIdentity,
+  changes: AndroidProgressChange[],
+  nicknameChanged: boolean,
+) {
+  const projected = projectAndroidBackup(changes);
+  return {
+    p_player: player.id,
+    p_nickname: player.nickname,
+    p_nickname_changed: nicknameChanged && player.nickname !== null,
+    p_exercises: projected.exercises,
+    p_focus_days: projected.focus_days,
+    p_legacy_focus: projected.legacy_focus,
+    p_first_great_session: projected.first_great_session,
+  };
+}

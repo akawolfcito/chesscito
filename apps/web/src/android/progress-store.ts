@@ -109,8 +109,8 @@ async function transaction<T>(
   return value;
 }
 
-function openDatabase(): Promise<IDBDatabase> {
-  const request = indexedDB.open(DB_NAME, 2);
+function openDatabase(name: string): Promise<IDBDatabase> {
+  const request = indexedDB.open(name, 2);
   request.onupgradeneeded = (event) => {
     if (event.oldVersion === 0) {
       const store = request.result.createObjectStore(PROGRESS, { keyPath: "key" });
@@ -131,8 +131,11 @@ function openDatabase(): Promise<IDBDatabase> {
   return requestResult(request);
 }
 
-export async function openAndroidProgress(): Promise<AndroidProgressStore> {
-  const db = await openDatabase();
+export async function openAndroidProgress(
+  name = DB_NAME,
+  merge?: (key: string, existing: string | null, incoming: string | null) => string | null,
+) {
+  const db = await openDatabase(name);
   db.onversionchange = () => db.close();
   let rows: StoredProgress[];
   try {
@@ -147,16 +150,17 @@ export async function openAndroidProgress(): Promise<AndroidProgressStore> {
   const values = new Map(rows.map(({ key, value }) => [key, value]));
   let activeFlush: Promise<void> | undefined;
 
-  async function commit(key: string, value: string | null) {
+  async function commit(key: string, value: string | null, fromBackup = false) {
     if (!isAndroidProgressKey(key)) throw new Error("Unsupported Android progress key");
 
-    const changed = await transaction(db, PROGRESS, "readwrite", async (store) => {
+    const result = await transaction(db, PROGRESS, "readwrite", async (store) => {
       const existing: StoredProgress | undefined = await requestResult(store.get(key));
       const previous = existing?.value ?? null;
-      if (previous === value) return false;
+      value = merge ? merge(key, previous, value) : value;
+      if (previous === value) return { changed: false, value: previous };
 
-      const remoteChanged = key === ANDROID_IDENTITY_KEY || (isBackupProgressKey(key) &&
-        backupValue(key, previous) !== backupValue(key, value));
+      const remoteChanged = !fromBackup && (key === ANDROID_IDENTITY_KEY || (isBackupProgressKey(key) &&
+        backupValue(key, previous) !== backupValue(key, value)));
       const change: StoredProgress = {
         key,
         value,
@@ -164,10 +168,10 @@ export async function openAndroidProgress(): Promise<AndroidProgressStore> {
         pending: remoteChanged ? 1 : existing?.pending ?? 0,
       };
       await requestResult(store.put(change));
-      return remoteChanged;
+      return { changed: remoteChanged, value };
     });
-    values.set(key, value);
-    return changed;
+    values.set(key, result.value);
+    return result.changed;
   }
 
   async function drain(upload: (changes: AndroidProgressChange[]) => Promise<void>) {
@@ -245,6 +249,11 @@ export async function openAndroidProgress(): Promise<AndroidProgressStore> {
   return {
     canRestore,
     restoreCloudProgress,
+    applyBackupItem: (key: string, value: string) => commit(key, value, true),
+    async readAll() {
+      const rows = await transaction(db, PROGRESS, "readonly", (store) => requestResult<StoredProgress[]>(store.getAll()));
+      return rows.filter((row): row is StoredProgress & { value: string } => row.value !== null);
+    },
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => commit(key, value),
     removeItem: (key) => commit(key, null),
@@ -265,7 +274,7 @@ export async function openAndroidProgress(): Promise<AndroidProgressStore> {
       },
     },
     close: () => db.close(),
-  };
+  } satisfies AndroidProgressStore & { applyBackupItem(key: string, value: string): Promise<boolean>; readAll(): Promise<AndroidProgressChange[]> };
 }
 
 /** Bridge for shared components that read a storage update synchronously.
@@ -275,11 +284,14 @@ export function createAndroidProgressAdapter(
   callbacks: { onSaved?: (shouldSync: boolean) => void; onError?: (error: unknown) => void } = {},
 ) {
   const pending = new Map<string, { value: string | null }>();
-  let working = false;
+  let active: Promise<void> | undefined;
 
-  async function retry() {
-    if (working) return;
-    working = true;
+  function retry() {
+    active ??= drain().finally(() => { active = undefined; });
+    return active;
+  }
+
+  async function drain() {
     try {
       for (const [key, change] of pending) {
         const shouldSync = change.value === null
@@ -290,8 +302,6 @@ export function createAndroidProgressAdapter(
       }
     } catch (error) {
       callbacks.onError?.(error);
-    } finally {
-      working = false;
     }
   }
 
@@ -312,5 +322,9 @@ export function createAndroidProgressAdapter(
     setItem: (key: string, value: string) => enqueue(key, value),
     removeItem: (key: string) => enqueue(key, null),
     retry,
+    async flushForAccountChange() {
+      await retry();
+      if (pending.size) throw new Error("Local progress could not be saved");
+    },
   };
 }

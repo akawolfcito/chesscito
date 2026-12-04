@@ -1,6 +1,6 @@
 import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import type { PieceId } from "@/lib/game/types";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { todayUtc } from "@/lib/daily/progress";
 import { milestoneStorageKey } from "@/lib/lite-progress-storage";
 import type { EarnedMilestone } from "./milestones";
@@ -82,7 +82,7 @@ export function parseMilestoneStore(
     version: 1,
     events,
     dailyDate: today,
-    ...(IS_ANDROID && restoredFirstGreatSession === true ? { restoredFirstGreatSession: true } : {}),
+    ...(IS_LOCAL_LEARN && restoredFirstGreatSession === true ? { restoredFirstGreatSession: true } : {}),
   };
 }
 

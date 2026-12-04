@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { useCurrentThemeAsset } from "@/lib/themes/use-current-theme-asset";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { useTranslations } from "next-intl";
 import { CandyIcon, type CandyIconName } from "@/components/redesign/candy-icon";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -208,9 +208,9 @@ function SideItem({
       >
         {showSaveDot ? <PinStatusMarker status="pending" /> : null}
         <DockIcon iconSlot={item.iconSlot} icon={item.icon} />
-        {IS_ANDROID && caption}
+        {IS_LOCAL_LEARN && caption}
       </button>
-      {!IS_ANDROID && caption}
+      {!IS_LOCAL_LEARN && caption}
     </div>
   );
 }
@@ -259,11 +259,11 @@ export function PersistentDock() {
   // puzzle leaderboard. Pure render-time filter — no leaderboard logic
   // touched; the sheet stays mounted for any deep link.
   const isArena = pathname.startsWith("/arena");
-  const sideLeft = IS_ANDROID ? SIDE_LEFT.filter((item) => item.id === "badge") : SIDE_LEFT;
+  const sideLeft = IS_LOCAL_LEARN ? SIDE_LEFT.filter((item) => item.id === "badge") : SIDE_LEFT;
   const leftItems = sideLeft.map((item) => (
     <SideItem key={item.id} item={item} pathname={pathname} router={router} openSheet={openSheet} label={t(item.labelKey)} />
   ));
-  const sideRight = isArena || IS_ANDROID
+  const sideRight = isArena || IS_LOCAL_LEARN
     ? SIDE_RIGHT.filter((item) => item.id !== "leaderboard")
     : SIDE_RIGHT;
 
@@ -294,16 +294,16 @@ export function PersistentDock() {
         }}
       >
         <DockIcon iconSlot={display.iconSlot} icon={display.icon} />
-        {IS_ANDROID && caption}
+        {IS_LOCAL_LEARN && caption}
       </button>
-      {!IS_ANDROID && caption}
+      {!IS_LOCAL_LEARN && caption}
     </div>
   );
   const rightItems = sideRight.map((item) => (
     <SideItem key={item.id} item={item} pathname={pathname} router={router} openSheet={openSheet} label={t(item.labelKey)} />
   ));
 
-  if (IS_ANDROID) {
+  if (IS_LOCAL_LEARN) {
     return (
       <AndroidDock label={t("navAriaLabel")}>
         {centerItem}

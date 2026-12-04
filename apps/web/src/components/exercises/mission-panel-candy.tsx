@@ -1,6 +1,6 @@
 'use client'
 
-import { IS_ANDROID } from "@/lib/runtime-platform"
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform"
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
@@ -961,7 +961,7 @@ export function MissionPanelCandy({
       <div
         className="shrink-0 relative z-[60] pointer-events-auto"
         style={{
-          paddingBottom: IS_ANDROID ? 0 : 'max(env(safe-area-inset-bottom, 0px), var(--chesscito-android-safe-bottom, 0px))',
+          paddingBottom: IS_LOCAL_LEARN ? 0 : 'max(env(safe-area-inset-bottom, 0px), var(--chesscito-android-safe-bottom, 0px))',
           marginTop: 'var(--shell-gap-sm)',
         }}
       >

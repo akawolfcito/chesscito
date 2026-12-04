@@ -6,7 +6,7 @@ import { parseMilestoneStore } from "@/lib/progression/milestone-storage";
 import { decodeAndroidBackup, projectAndroidBackup } from "./backup-data";
 import type { AndroidProgressChange } from "./progress-store";
 
-vi.mock("@/lib/runtime-platform", () => ({ IS_ANDROID: true }));
+vi.mock("@/lib/runtime-platform", () => ({ IS_LOCAL_LEARN: true }));
 
 const PLAYER_ID = "00000000-0000-4000-8000-000000000001";
 const ROOK_EXERCISE = EXERCISES.rook[0].id;

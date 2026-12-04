@@ -18,11 +18,12 @@ import { useThemeBackground } from "@/lib/themes/use-theme-background";
 import { getAndroidIdentity, saveAndroidNickname } from "./identity";
 
 type GoogleState = "guest" | "linked" | "unavailable";
-type GoogleIssue = "cancelled" | "conflict" | "failed" | "restore-unavailable";
+type GoogleIssue = "cancelled" | "conflict" | "failed" | "restore-unavailable" | "backup-unavailable";
 export type AndroidProfileGoogle = {
   getState(): Promise<GoogleState>;
   subscribe(listener: () => void): () => void;
   linkGoogle(): Promise<void>;
+  signOut?(): Promise<void>;
   canRestore(): boolean;
   restoreWithGoogle(): Promise<void>;
   wasRestored(): boolean;
@@ -32,6 +33,7 @@ export type AndroidProfileGoogle = {
 export type AndroidBackupAccount = {
   getState(): Promise<"hidden" | "active" | "pending" | "deleted">;
   deleteAccount(): Promise<void>;
+  deletesLocalProfile?: boolean;
 };
 
 type ValidationError = Extract<NicknameValidation, { ok: false }>["reason"] | "storage";
@@ -39,7 +41,7 @@ type ValidationError = Extract<NicknameValidation, { ok: false }>["reason"] | "s
 function GoogleProfileAction({ google }: { google: AndroidProfileGoogle }) {
   const t = useTranslations("ANDROID_PROFILE_COPY");
   const [status, setStatus] = useState<GoogleState>("unavailable");
-  const [connecting, setConnecting] = useState<"link" | "restore">();
+  const [connecting, setConnecting] = useState<"link" | "restore" | "logout">();
   const [issue, setIssue] = useState<GoogleIssue | null>(null);
 
   useEffect(() => {
@@ -60,12 +62,13 @@ function GoogleProfileAction({ google }: { google: AndroidProfileGoogle }) {
     };
   }, [google]);
 
-  async function launch(operation: "link" | "restore") {
+  async function launch(operation: "link" | "restore" | "logout") {
     setConnecting(operation);
     setIssue(null);
     try {
       if (operation === "link") await google.linkGoogle();
-      else await google.restoreWithGoogle();
+      else if (operation === "restore") await google.restoreWithGoogle();
+      else await google.signOut?.();
     } catch {
       setIssue(google.getIssue() ?? "failed");
     } finally {
@@ -74,7 +77,17 @@ function GoogleProfileAction({ google }: { google: AndroidProfileGoogle }) {
   }
 
   if (status === "unavailable") return null;
-  if (status === "linked") return <p role="status" className="mt-3 text-sm">{t("googleLinked")}</p>;
+  if (status === "linked") return (
+    <div className="mt-3 text-sm">
+      <p role="status">{t("googleLinked")}</p>
+      {google.signOut && (
+        <button type="button" className="min-h-11 underline" disabled={Boolean(connecting)} onClick={() => void launch("logout")}>
+          {t("googleSignOut")}
+        </button>
+      )}
+      {issue && <p role="alert">{t("googleIssues." + issue)}</p>}
+    </div>
+  );
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4">
       <button
@@ -83,7 +96,7 @@ function GoogleProfileAction({ google }: { google: AndroidProfileGoogle }) {
         disabled={Boolean(connecting)}
         onClick={() => void launch("link")}
       >
-        {connecting === "link" ? t("googleLinking") : t("googleLink")}
+        {connecting === "link" ? t("googleLinking") : t(google.signOut ? "googleAttachProgress" : "googleLink")}
       </button>
       {google.canRestore() && (
         <button
@@ -139,10 +152,10 @@ function BackupAccountAction({ account, onRemoved }: {
   if (status === "deleted") return <p className="mt-3 text-sm" role="status">{t("backupDeleted")}</p>;
   return (
     <div className="mt-3 text-sm">
-      {failed && <p role="alert">{t("backupDeleteError")}</p>}
+      {failed && <p role="alert">{t(account.deletesLocalProfile ? "webBackupDeleteError" : "backupDeleteError")}</p>}
       {confirm ? (
         <>
-          <p>{t("backupDeleteConfirm")}</p>
+          <p>{t(account.deletesLocalProfile ? "webBackupDeleteConfirm" : "backupDeleteConfirm")}</p>
           <div className="flex gap-4">
             <button type="button" disabled={busy} className="min-h-11 font-semibold underline" onClick={() => void remove()}>
               {busy ? t("backupDeleting") : t("backupDelete")}

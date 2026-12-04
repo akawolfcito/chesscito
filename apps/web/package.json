@@ -5,7 +5,7 @@
   "description": "MiniPay MiniApp for playful cognitive enrichment through pre-chess challenges",
   "author": "Wolfcito (@akawolfcito)",
   "scripts": {
-    "build": "next build",
+    "build": "node scripts/build-learn-surface.cjs",
     "dev": "next dev",
     "lint": "next lint",
     "start": "next start",
@@ -40,6 +40,7 @@
     "migrate-exercises": "tsx scripts/migrate-exercises.ts",
     "db:backup": "tsx scripts/db/backup.ts",
     "db:restore-local": "tsx scripts/db/restore-local.ts",
+    "build:learn:web": "vite build --config vite.android.config.ts --mode web-learn",
     "build:android:web": "vite build --config vite.android.config.ts",
     "test:android:web": "node scripts/smoke-android-web.cjs",
     "android:sync": "pnpm build:android:web && cap sync android",

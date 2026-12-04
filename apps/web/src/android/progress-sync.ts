@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { ANDROID_IDENTITY_KEY, type AndroidProgressStore } from "./progress-store";
 import { getAndroidIdentity } from "./identity";
-import { decodeAndroidBackup, projectAndroidBackup } from "./backup-data";
+import { decodeAndroidBackup, projectAndroidBackup, learnBackupWriteArgs } from "./backup-data";
 import { createOAuthSessionStorage, startGoogleIdentity } from "./google-identity";
 import { androidGoogleBridge } from "./google-oauth-native";
 
@@ -12,7 +12,7 @@ type ProgressSyncConfig = {
   enableGoogleRestore?: boolean;
 };
 
-function requestWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
+export function requestWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
   const controller = new AbortController();
   const existing = init?.signal;
   const abort = () => controller.abort(existing?.reason);
@@ -166,15 +166,9 @@ export function startAndroidProgressSync(
 
         if (!available()) throw new Error("Android progress sync is paused");
         const player = getAndroidIdentity();
-        const { error } = await client.rpc("sync_android_backup", {
-          p_player: player.id,
-          p_nickname: player.nickname,
-          p_nickname_changed: !!changedProfile && player.nickname !== null,
-          p_exercises: projected.exercises,
-          p_focus_days: projected.focus_days,
-          p_legacy_focus: projected.legacy_focus,
-          p_first_great_session: projected.first_great_session,
-        });
+        const { error } = await client.rpc(
+          "sync_android_backup", learnBackupWriteArgs(player, changes, Boolean(changedProfile)),
+        );
         if (error) throw error;
       });
       if (requested) schedule(COLLECT_DELAY_MS, 0);

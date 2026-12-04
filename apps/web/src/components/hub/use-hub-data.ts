@@ -1,6 +1,6 @@
 "use client";
 
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { androidBadgeRequiredCount } from "@/android/curriculum-access";
 import { getProgressItem } from "@/lib/progress-storage";
 import { useEffect, useMemo, useState } from "react";
@@ -347,7 +347,7 @@ export function useHubData(): HubData {
   const badgesClaimed = useMemo<Partial<Record<PieceId, boolean>>>(() => {
     const map: Partial<Record<PieceId, boolean>> = {};
     BADGE_PIECE_BY_INDEX.forEach((piece, idx) => {
-      if (IS_ANDROID) {
+      if (IS_LOCAL_LEARN) {
         const required = androidBadgeRequiredCount(EXERCISES[piece]);
         map[piece] = required > 0 && (completedPerPiece[piece] ?? 0) >= required;
         return;
@@ -476,7 +476,7 @@ export function useHubData(): HubData {
           stars: readPieceStars(candidate),
         },
         labyrinthBests: getLabyrinthBestsMap(candidate),
-        badgeClaimed: IS_ANDROID && Boolean(badgesClaimed[candidate]),
+        badgeClaimed: IS_LOCAL_LEARN && Boolean(badgesClaimed[candidate]),
         catalog: { exercises: EXERCISES, labyrinths: specialTrainingLane },
         coverageIds: coverageLaneIds(SIGNATURE_POOLS, candidate),
         starlessIds: starlessLaneIds(SIGNATURE_POOLS, candidate),
@@ -490,7 +490,7 @@ export function useHubData(): HubData {
       daily: dailyProgress,
       today: todayUtc(),
       welcomePackage: {
-        unlocked: !IS_ANDROID && welcomePackage.isUnlocked,
+        unlocked: !IS_LOCAL_LEARN && welcomePackage.isUnlocked,
         claimed: welcomePackage.isClaimed,
       },
       primaryPiece: piece,

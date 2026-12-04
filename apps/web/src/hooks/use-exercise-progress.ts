@@ -27,7 +27,7 @@ import {
   submitExerciseMilestoneEarn,
 } from "@/lib/peones/training-earn";
 import { emitPeonesEarned } from "@/lib/peones/telemetry";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { isAndroidBonusUnlocked } from "@/android/bonus-unlocks";
 import {
   androidBadgeRequiredCount,
@@ -303,14 +303,14 @@ export function useExerciseProgress(
   const currentIdIndex = progress.currentId
     ? pool.findIndex((ex) => ex.id === progress.currentId)
     : -1;
-  const safeIndex = IS_ANDROID
+  const safeIndex = IS_LOCAL_LEARN
     ? Math.max(0, resolveAndroidExerciseIndex(pool, progress, isAndroidBonusUnlocked))
     : Math.max(0, currentIdIndex);
   const currentExercise: Exercise = pool[safeIndex];
-  const isLastExercise = IS_ANDROID
+  const isLastExercise = IS_LOCAL_LEARN
     ? nextAndroidFreeIndex(pool, progress.stars, safeIndex) < 0
     : safeIndex === count - 1;
-  const required = IS_ANDROID ? androidBadgeRequiredCount(pool) : badgeRequiredCount(count);
+  const required = IS_LOCAL_LEARN ? androidBadgeRequiredCount(pool) : badgeRequiredCount(count);
   // Badge mastery is the across-pool sum of best stars (each exercise
   // counts ≤3★ once; replays never double-count). The id-map mastery
   // helper makes the across-pool semantics explicit; sparse map → unset
@@ -319,7 +319,7 @@ export function useExerciseProgress(
   // Badge gate is COMPLETION, not stars: 80% of the pool with ≥1★ each.
   // `total` stays for reward/tiebreak display only.
   const completedCount = completedExerciseCount(piece, progress.stars, catalog);
-  const badgeEarned = IS_ANDROID ? required > 0 && completedCount >= required : isBadgeEarned(completedCount, pool.length);
+  const badgeEarned = IS_LOCAL_LEARN ? required > 0 && completedCount >= required : isBadgeEarned(completedCount, pool.length);
   /** The visible counter, same numbers the hub tile shows. `required` is the
    *  GATE, not the pool size — "8/10" with the badge already earned is a
    *  number the player cannot reconcile with anything on screen.
@@ -485,7 +485,7 @@ export function useExerciseProgress(
         const pieceCount = pool.length;
         // Resolve the active exercise from currentId (fallback: first pool
         // exercise). `idx` is kept for telemetry slotIndex parity.
-        const idx = IS_ANDROID
+        const idx = IS_LOCAL_LEARN
           ? Math.max(0, resolveAndroidExerciseIndex(pool, prev, isAndroidBonusUnlocked))
           : prev.currentId
             ? Math.max(0, pool.findIndex((ex) => ex.id === prev.currentId))
@@ -578,7 +578,7 @@ export function useExerciseProgress(
           });
         }
 
-        const required = IS_ANDROID ? androidBadgeRequiredCount(pool) : badgeRequiredCount(pool.length);
+        const required = IS_LOCAL_LEARN ? androidBadgeRequiredCount(pool) : badgeRequiredCount(pool.length);
         const prevCompleted = pool.filter(
           (ex) => (prev.stars[ex.id] ?? 0) > 0,
         ).length;
@@ -626,7 +626,7 @@ export function useExerciseProgress(
 
         const next: PieceProgress = {
           ...prev,
-          ...(IS_ANDROID ? { currentId: exercise.id } : {}),
+          ...(IS_LOCAL_LEARN ? { currentId: exercise.id } : {}),
           stars: newStars,
           bestMoves: newBestMoves,
         };
@@ -691,7 +691,7 @@ export function useExerciseProgress(
 
   const advanceExercise = useCallback(() => {
     setProgress((prev) => {
-      if (IS_ANDROID) {
+      if (IS_LOCAL_LEARN) {
         const current = resolveAndroidExerciseIndex(pool, prev, isAndroidBonusUnlocked);
         const index = nextAndroidFreeIndex(pool, prev.stars, current);
         if (index < 0) return prev;
@@ -716,7 +716,7 @@ export function useExerciseProgress(
       const targetId = pool[clamped]?.id;
       if (!targetId) return prev;
       const visibleIds = visibleIdsRef.current;
-      if (IS_ANDROID) {
+      if (IS_LOCAL_LEARN) {
         if (!canNavigateAndroidExercise(pool, prev.stars, clamped, isAndroidBonusUnlocked)) return prev;
       } else if (visibleIds) {
         /* Rotation mode: gate by today's visible (tier-unlocked) set, not

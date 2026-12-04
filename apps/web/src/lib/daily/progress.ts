@@ -14,7 +14,7 @@
 import { getProgressItem, setProgressItem } from "@/lib/progress-storage";
 import { dispatchDailyCompleted, dispatchDailyProgressChanged } from "./events";
 import { dailyProgressStorageKey } from "@/lib/lite-progress-storage";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { isUtcFocusDate, readFocusHistory, type FocusHistory } from "./focus-history";
 
 
@@ -59,7 +59,7 @@ function parseProgress(raw: unknown): DailyProgress {
     streak,
     lastCompletedDate,
     totalCompleted,
-    ...(IS_ANDROID ? readFocusHistory(obj) : {}),
+    ...(IS_LOCAL_LEARN ? readFocusHistory(obj) : {}),
   };
 }
 
@@ -90,14 +90,14 @@ export function computeNextProgress(prev: DailyProgress, today: string): DailyPr
  *  returns the updated state. No-op if already completed today. */
 export function recordDailyCompletion(today: string = todayUtc()): DailyProgress {
   const prev = getDailyProgress();
-  if (IS_ANDROID && (!isUtcFocusDate(today) || (prev.lastCompletedDate && today < prev.lastCompletedDate))) {
+  if (IS_LOCAL_LEARN && (!isUtcFocusDate(today) || (prev.lastCompletedDate && today < prev.lastCompletedDate))) {
     return prev;
   }
   const next = computeNextProgress(prev, today);
   if (next === prev) return prev;
   if (typeof window !== "undefined") {
     try {
-      if (IS_ANDROID) {
+      if (IS_LOCAL_LEARN) {
         const history = readFocusHistory(prev);
         setProgressItem(dailyProgressStorageKey(), JSON.stringify({
           ...next,

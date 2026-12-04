@@ -1,6 +1,6 @@
 "use client";
 
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import {
   useCallback,
   useEffect,
@@ -522,7 +522,7 @@ export function ExercisesScreen({
   const signOut = useWalletSignOut();
   const { switchChain } = useSwitchChain();
   const { isMiniPay } = useMiniPay();
-  const progressiveHints = (IS_ANDROID || isMiniPay) && CHESSCITO_LITE_MODE;
+  const progressiveHints = (IS_LOCAL_LEARN || isMiniPay) && CHESSCITO_LITE_MODE;
   const tHintBoard = useTranslations("BOARD_HINT_COPY");
   // `isPending` is no longer read: `useOnChainWrite` owns the busy state for
   // both writes, and it stays busy through confirmation, not just signing.
@@ -932,7 +932,7 @@ export function ExercisesScreen({
     [],
   );
   const rotationOptions = useMemo(
-    () => ({ enabled: !IS_ANDROID && ENABLE_EXERCISE_ROTATION, dateUtc: rotationDateUtc }),
+    () => ({ enabled: !IS_LOCAL_LEARN && ENABLE_EXERCISE_ROTATION, dateUtc: rotationDateUtc }),
     [rotationDateUtc],
   );
   const {
@@ -969,7 +969,7 @@ export function ExercisesScreen({
   // this screen's pool reads agree with the hook's. Phase 2c mounts the
   // provider with merged pools at the /exercises server boundary.
   const catalog = useExerciseCatalog();
-  const bonusIndex = IS_ANDROID && exerciseDrawerOpen && !activeDockTab && !hasNonDockOverlay
+  const bonusIndex = IS_LOCAL_LEARN && exerciseDrawerOpen && !activeDockTab && !hasNonDockOverlay
     && requestedBonus?.piece === selectedPiece
     ? catalog[selectedPiece].findIndex((exercise) => exercise.id === requestedBonus.id && isAndroidBonus(exercise))
     : -1;
@@ -1002,7 +1002,7 @@ export function ExercisesScreen({
   const specialTrainingCatalog: typeof labyrinthCatalog = useMemo(
     () => {
       const lane = projectSpecialTrainingLane(labyrinthCatalog, signaturePools);
-      if (!IS_ANDROID) return lane;
+      if (!IS_LOCAL_LEARN) return lane;
       return Object.fromEntries(
         Object.entries(lane).map(([piece, nodes]) => [
           piece,
@@ -1441,7 +1441,7 @@ export function ExercisesScreen({
     },
   });
 
-  const badgesClaimed: Record<PieceKey, boolean | undefined> = IS_ANDROID
+  const badgesClaimed: Record<PieceKey, boolean | undefined> = IS_LOCAL_LEARN
     ? localBadgesForProgress()
     : {
     rook: allBadgesData?.[0]?.result as boolean | undefined,
@@ -1505,7 +1505,7 @@ export function ExercisesScreen({
     }),
     badgeClaimedByPiece: badgesClaimed,
     labyrinthIdsByPiece,
-    giftAvailable: CHESSCITO_LITE_MODE && !IS_ANDROID,
+    giftAvailable: CHESSCITO_LITE_MODE && !IS_LOCAL_LEARN,
   });
 
   const { isLoading: isShopConfirming } = useWaitForTransactionReceipt({
@@ -1637,7 +1637,7 @@ export function ExercisesScreen({
   // one slot (hiding the SaveScore Peones sink behind the badge claim lost a
   // monetization touchpoint). When both apply, render both side by side.
   // In Lite, submitScore is suppressed via liteMode flag.
-  const rewardActions = IS_ANDROID ? [] : getRewardActions(contextActionState, { liteMode: CHESSCITO_LITE_MODE });
+  const rewardActions = IS_LOCAL_LEARN ? [] : getRewardActions(contextActionState, { liteMode: CHESSCITO_LITE_MODE });
 
   // Suppress unused-var lint for the legacy heuristic — preserved so
   // any downstream consumer that still references it doesn't break.
@@ -1879,7 +1879,7 @@ export function ExercisesScreen({
         starsForPiece ??
           (piece === selectedPiece ? progress.stars : readPieceStars(piece)),
       ),
-      pieceRequiredExercises: IS_ANDROID ? androidBadgeRequiredCount(catalog[piece]) : badgeRequiredCount(catalog[piece].length),
+      pieceRequiredExercises: IS_LOCAL_LEARN ? androidBadgeRequiredCount(catalog[piece]) : badgeRequiredCount(catalog[piece].length),
       dailyStars: getDailyStars(),
       sessionQuotaExhausted: isSessionOver(getDailySession()),
       badgeClaimed: overrides?.badgeClaimed ?? badgesClaimed[piece] === true,
@@ -1893,12 +1893,12 @@ export function ExercisesScreen({
       // `first-reward` there would celebrate a gift that cannot exist and
       // hand the player a CTA that opens an empty modal. Gate the MILESTONE,
       // not just its side effect.
-      giftAvailable: CHESSCITO_LITE_MODE && !IS_ANDROID,
+      giftAvailable: CHESSCITO_LITE_MODE && !IS_LOCAL_LEARN,
     });
 
     // The gift has no other writer. `resolve` already persisted the event, so
     // reading it back here is a read of committed state, not a guess.
-    if (!IS_ANDROID && hasEarnedMilestone("first-reward")) unlockWelcomePackageGift();
+    if (!IS_LOCAL_LEARN && hasEarnedMilestone("first-reward")) unlockWelcomePackageGift();
 
     return steps;
   }
@@ -2066,7 +2066,7 @@ export function ExercisesScreen({
       if (isLastExercise && !isReplay) {
         const newCompleted =
           completedExerciseCount(selectedPiece, progress.stars, catalog) + 1;
-        const badgeEarnedNow = IS_ANDROID
+        const badgeEarnedNow = IS_LOCAL_LEARN
           ? newCompleted >= androidBadgeRequiredCount(catalog[selectedPiece])
           : isBadgeEarned(newCompleted, catalog[selectedPiece].length);
 
@@ -2306,7 +2306,7 @@ export function ExercisesScreen({
    *  queue reads this: a cancelled or failed claim must NOT consume the
    *  recognition it was opened from. */
   async function handleClaimBadge(piece?: PieceKey): Promise<boolean> {
-    if (IS_ANDROID) return false;
+    if (IS_LOCAL_LEARN) return false;
     const claimLevelId = piece ? getLevelId(piece) : levelId;
     const targetPiece = piece ?? selectedPiece;
 
@@ -2444,7 +2444,7 @@ export function ExercisesScreen({
     if (!step) return;
 
     if (step.id === "piece-badge-eligible") {
-      if (IS_ANDROID) {
+      if (IS_LOCAL_LEARN) {
         celebration.dismissCurrent();
         setBadgeSheetOpen(true);
         return;
@@ -3607,7 +3607,7 @@ export function ExercisesScreen({
         setSelectedLabyrinthId(null);
         setTrainingAttemptGrantId(null);
         setLabyrinthCompleted(null);
-        if (!IS_ANDROID && result.action === "locked" && result.openCheckout) {
+        if (!IS_LOCAL_LEARN && result.action === "locked" && result.openCheckout) {
           setExerciseDrawerOpen(false);
           setActiveDockTab("shop");
         } else {
@@ -3838,7 +3838,7 @@ export function ExercisesScreen({
     const pool = catalog[selectedPiece];
     // First pool slot with 0★ (id-map; absent id = not played) that is
     // also in today's visible set when rotation is on.
-    const nextIdx = IS_ANDROID ? nextAndroidFreeIndex(pool, progress.stars, -1) : pool.findIndex(
+    const nextIdx = IS_LOCAL_LEARN ? nextAndroidFreeIndex(pool, progress.stars, -1) : pool.findIndex(
       (exercise) =>
         (progress.stars[exercise.id] ?? 0) === 0 &&
         (!visibleExerciseIds || visibleExerciseIds.has(exercise.id)),
@@ -4174,7 +4174,7 @@ export function ExercisesScreen({
           <p className="text-xs text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{tSplash("subtitle")}</p>
         </div>
       )}
-      <div className={`mission-shell relative mx-auto flex h-[100dvh] w-full max-w-[var(--app-max-width)] flex-col px-0 py-0 sm:px-0${IS_ANDROID ? " android-exercises-screen" : ""}`}>
+      <div className={`mission-shell relative mx-auto flex h-[100dvh] w-full max-w-[var(--app-max-width)] flex-col px-0 py-0 sm:px-0${IS_LOCAL_LEARN ? " android-exercises-screen" : ""}`}>
         {/* Header — canonical <ContextualHeader back-control> envelope
          *  (52–64 px). Title = "Exercises"; PRO chip in the trailing
          *  slot.
@@ -4184,7 +4184,7 @@ export function ExercisesScreen({
          *  signals "you're playing". The quest tray + board below speak
          *  for themselves; the divider would over-articulate chrome
          *  during gameplay. */}
-        <div className={IS_ANDROID ? "android-screen-header" : undefined}>
+        <div className={IS_LOCAL_LEARN ? "android-screen-header" : undefined}>
           <ContextualHeader
             variant="back-control"
             title={tDrawer("title")}
@@ -4198,7 +4198,7 @@ export function ExercisesScreen({
               // Header = Account only. Peones lives inside the Account sheet
               // now (Chesscito Card hero) — one wallet home, uncluttered header
               // (UX spec §6, 2026-07-06).
-              IS_ANDROID ? undefined : !address ? (
+              IS_LOCAL_LEARN ? undefined : !address ? (
                 <button
                   type="button"
                   onClick={() => connectWallet()}
@@ -4398,7 +4398,7 @@ export function ExercisesScreen({
             // already earns Peones (Daily + milestones) and already spends
             // them (shield rescue), so withholding the cheapest sink from the
             // mode that accumulates the currency only starved the loop.
-            IS_ANDROID ? (showProgressiveHint ? (
+            IS_LOCAL_LEARN ? (showProgressiveHint ? (
               <ProgressiveHint
                 key={hintScope}
                 piece={selectedPiece}
@@ -4460,7 +4460,7 @@ export function ExercisesScreen({
                 ariaLabel={tLab("exitLabyrinth")}
                 onPress={handleExitLabyrinth}
               />
-            ) : !IS_ANDROID && shouldShowWPCtaInSlot({
+            ) : !IS_LOCAL_LEARN && shouldShowWPCtaInSlot({
               liteMode: CHESSCITO_LITE_MODE,
               contextAction,
               wpMounted,
@@ -4490,7 +4490,7 @@ export function ExercisesScreen({
               // SavedChip status seal read as a sixth dock icon and
               // fed the "two docks" noise the founder flagged.
               null
-            ) : !IS_ANDROID && starsConnectPrompt.isVisible ? (
+            ) : !IS_LOCAL_LEARN && starsConnectPrompt.isVisible ? (
               <ConnectPromptToast
                 milestone="stars"
                 onConnect={() => {
@@ -4683,7 +4683,7 @@ export function ExercisesScreen({
               activeIndex={currentExerciseIndex}
               totalStars={totalStars}
               onNavigate={handleExerciseNavigate}
-              androidBonuses={IS_ANDROID ? {
+              androidBonuses={IS_LOCAL_LEARN ? {
                 isUnlocked: isAndroidBonusUnlocked,
                 onLockedSelect: (exercise) => setRequestedBonus({ piece: selectedPiece, id: exercise.id }),
               } : undefined}
@@ -4702,7 +4702,7 @@ export function ExercisesScreen({
               labyrinthLabels={specialTrainingLabels}
               onLabyrinthSelect={handleLabyrinthSelect}
               labyrinthAccess={labyrinthAccess}
-              onTrainingPassUnlock={IS_ANDROID ? undefined : () => setActiveDockTab("shop")}
+              onTrainingPassUnlock={IS_LOCAL_LEARN ? undefined : () => setActiveDockTab("shop")}
               quotaState={
                 quotaDisplayState?.isAtLimit
                   ? {
@@ -4712,7 +4712,7 @@ export function ExercisesScreen({
                     }
                   : null
               }
-              badgeClaimable={!IS_ANDROID && badgeEarned && !hasClaimedBadge && !justClaimed[selectedPiece]}
+              badgeClaimable={!IS_LOCAL_LEARN && badgeEarned && !hasClaimedBadge && !justClaimed[selectedPiece]}
               onClaimBadge={() => void handleClaimBadge()}
             />
           }
@@ -4732,7 +4732,7 @@ export function ExercisesScreen({
             // (Daily + exercise milestones). The gate therefore hid the
             // balance from the exact players who accumulate one — a
             // currency you cannot see may as well not exist.
-            IS_ANDROID ? undefined : <PeonesBalanceChip surface="exercises" />
+            IS_LOCAL_LEARN ? undefined : <PeonesBalanceChip surface="exercises" />
           }
           isReplay={isReplay}
         />
@@ -5137,7 +5137,7 @@ export function ExercisesScreen({
             resetBoard();
           }}
         />
-        {!IS_ANDROID && (CHESSCITO_LITE_MODE ? (
+        {!IS_LOCAL_LEARN && (CHESSCITO_LITE_MODE ? (
           <LearnShopSheet
             open={storeOpen}
             onOpenChange={setStoreOpen}
@@ -5173,7 +5173,7 @@ export function ExercisesScreen({
           onOpenChange={setTrophiesSheetOpen}
           showTrigger={false}
         />
-        {!IS_ANDROID && (<LeaderboardSheet
+        {!IS_LOCAL_LEARN && (<LeaderboardSheet
           open={leaderboardOpen}
           onOpenChange={setLeaderboardOpen}
           showTrigger={false}

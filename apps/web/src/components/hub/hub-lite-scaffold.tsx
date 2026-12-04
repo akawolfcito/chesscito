@@ -1,6 +1,6 @@
 "use client";
 
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
@@ -246,7 +246,7 @@ export function HubLiteScaffold({
           sizes="(max-width: 337px) 101px, (max-width: 377px) 30vw, 113px"
           draggable={false}
         />
-        {!IS_ANDROID && <AppModeSwitch activeMode="learn" />}
+        {!IS_LOCAL_LEARN && <AppModeSwitch activeMode="learn" />}
       </div>
 
       {/* No `data-tour-target` here on purpose: the challenge step now lights

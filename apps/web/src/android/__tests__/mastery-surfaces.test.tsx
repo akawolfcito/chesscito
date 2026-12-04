@@ -5,7 +5,7 @@ import { badgeRequiredCount, EXERCISES } from "@/lib/game/exercises";
 import { pieceProgressStorageKey } from "@/lib/lite-progress-storage";
 import { renderWithIntl, screen, within } from "@/test-utils/render-with-intl";
 
-vi.mock("@/lib/runtime-platform", () => ({ IS_ANDROID: true }));
+vi.mock("@/lib/runtime-platform", () => ({ IS_LOCAL_LEARN: true }));
 vi.mock("@/lib/feature-flags", async (load) => ({
   ...await load<typeof import("@/lib/feature-flags")>(),
   CHESSCITO_LITE_MODE: true,

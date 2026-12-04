@@ -3224,14 +3224,19 @@ export const ANDROID_PROFILE_COPY = {
   googleLink: "Link Google account",
   googleLinking: "Connecting…",
   googleLinked: "Google account linked",
+  googleSignOut: "Sign out",
+  googleAttachProgress: "Save guest progress with Google",
   googleRestore: "Restore with Google",
   backupDelete: "Delete remote account and backup",
-  backupDeleteConfirm: "Permanently delete the backup and the account used for it? Your progress will remain on this device, with backup turned off.",
+  webBackupDeleteConfirm: "Permanently delete your shared Learn account and cloud backup for Android and Web? Guest progress on this browser will be kept.",
+  webBackupDeleteError: "The account could not be deleted. Check your connection and try again.",
+  backupDeleteConfirm: "Permanently delete your shared Learn account and cloud backup for Android and Web? Your progress will remain on this device, with backup turned off.",
   backupDeleting: "Deleting…",
   backupDeleted: "Remote account deleted. Progress stays on this device.",
   backupDeleteError: "Backup paused. Connect to the internet and try again with your original backup session.",
   backupDeleteRetry: "Retry account deletion",
   googleIssues: {
+    "backup-unavailable": "Cloud sync is temporarily unavailable. Your progress is saved on this device.",
     cancelled: "Google sign-in cancelled.",
     conflict: "This Google account already has a profile.",
     failed: "Could not connect to Google. You can keep learning.",
@@ -3817,6 +3822,7 @@ export const PRO_DROP_COPY = {
 } as const;
 
 export const SETTINGS_STUB_COPY = {
+  browserTraining: "Train without a wallet",
   title: "Settings",
   comingSoonTooltip: "Coming soon",
   versionChipLabel: "Build {sha}",

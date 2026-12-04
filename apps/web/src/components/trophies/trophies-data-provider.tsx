@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 import { useAccount } from "wagmi";
 import { getVictoryAddress } from "@/lib/game/victory-events";
 import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import type { VictoryEntry } from "@/lib/game/victory-events";
 
 export type ApiVictoryRow = {
@@ -100,7 +100,7 @@ const LOCAL_TROPHIES = {
 };
 
 export function TrophiesDataProvider({ children }: { children: ReactNode }) {
-  if (IS_ANDROID) {
+  if (IS_LOCAL_LEARN) {
     return <TrophiesDataContext.Provider value={LOCAL_TROPHIES}>{children}</TrophiesDataContext.Provider>;
   }
   return <WalletTrophiesDataProvider>{children}</WalletTrophiesDataProvider>;

@@ -80,6 +80,6 @@ export const config = {
     // locale y manda a la raíz. No hay error, ni log, ni test que falle — la
     // superficie simplemente no existe desde afuera con la app entera en verde.
     // `src/__tests__/middleware.test.ts` fija esta lista contra el matcher real.
-    "/((?!api|_next|_vercel|dev|lite-debug|control-tower|.*\\..*).*)",
+    "/((?!api|training(?:/|$)|_next|_vercel|dev|lite-debug|control-tower|.*\\..*).*)",
   ],
 };

@@ -1,3 +1,4 @@
+import { IS_WEB_LEARN, WEB_LEARN_PATH } from "@/lib/runtime-platform";
 import { forwardRef, useMemo, useSyncExternalStore, type ComponentPropsWithoutRef, type MouseEvent } from "react";
 import { routing, type Locale } from "@/i18n/routing";
 import { getInitialAndroidLocale, rememberAndroidLocale } from "./locale";
@@ -25,6 +26,9 @@ export function useAndroidLocation() {
 }
 
 export function splitLocalizedPath(pathname: string) {
+  if (IS_WEB_LEARN && (pathname === WEB_LEARN_PATH || pathname.startsWith(WEB_LEARN_PATH + "/"))) {
+    pathname = pathname.slice(WEB_LEARN_PATH.length) || "/";
+  }
   const [, prefix] = pathname.split("/");
   const locale = routing.locales.find((code) => code === prefix);
   return {
@@ -34,16 +38,27 @@ export function splitLocalizedPath(pathname: string) {
   };
 }
 
+function isTrainingPath(pathname: string) {
+  return ["/", "/hub", "/exercises", "/challenge/daily", "/minigames", "/trophies"].includes(pathname.replace(/\/$/, "") || "/");
+}
+
+function scopeHref(href: string) {
+  if (!IS_WEB_LEARN || !href.startsWith("/") || href.startsWith("//")) return href;
+  const { pathname, search, hash } = new URL(href, window.location.origin);
+  if (pathname === WEB_LEARN_PATH || pathname.startsWith(WEB_LEARN_PATH + "/")) return href;
+  return isTrainingPath(splitLocalizedPath(pathname).pathname)
+    ? WEB_LEARN_PATH + (pathname === "/" ? "" : pathname) + search + hash : href;
+}
+
 function localizeHref(href: string, locale: Locale, explicit?: Locale) {
   if (!href.startsWith("/") || href.startsWith("//")) return href;
   const url = new URL(href, window.location.origin);
-  const explicitPrefix = routing.locales.find(
-    (code) => url.pathname === `/${code}` || url.pathname.startsWith(`/${code}/`),
-  );
-  const suffix = splitLocalizedPath(url.pathname).pathname;
+  const { explicitLocale: explicitPrefix, pathname: suffix } = splitLocalizedPath(url.pathname);
   const resolved = explicit ?? explicitPrefix ?? locale;
   const prefix = resolved === defaultLocale ? "" : `/${resolved}`;
-  return (suffix === "/" ? prefix || "/" : prefix + suffix) + url.search + url.hash;
+  const localized = suffix === "/" ? prefix : prefix + suffix;
+  if (IS_WEB_LEARN && isTrainingPath(suffix)) return WEB_LEARN_PATH + localized + url.search + url.hash;
+  return (localized || "/") + url.search + url.hash;
 }
 
 export function initializeAndroidLocale() {
@@ -61,7 +76,7 @@ function destinationFor(
   currentLocale: Locale,
   nextLocale?: Locale,
 ) {
-  if (!localize) return href;
+  if (!localize) return scopeHref(href);
   if (nextLocale) {
     rememberAndroidLocale(nextLocale);
     if (href === splitLocalizedPath(window.location.pathname).pathname) {
@@ -73,6 +88,11 @@ function destinationFor(
 
 function navigate(href: string, replace: boolean) {
   const url = new URL(href, window.location.href);
+  if (IS_WEB_LEARN && url.origin === window.location.origin &&
+    url.pathname !== WEB_LEARN_PATH && !url.pathname.startsWith(WEB_LEARN_PATH + "/")) {
+    window.location.assign(url);
+    return;
+  }
   if (url.origin !== window.location.origin) {
     if (url.protocol === "https:" || url.protocol === "mailto:") window.location.assign(url);
     return;
@@ -137,7 +157,7 @@ function plainClick(event: MouseEvent<HTMLAnchorElement>) {
 export const AndroidLink = forwardRef<HTMLAnchorElement, AndroidLinkProps & { localize?: boolean }>(
   function AndroidLink({ href, locale, localize = true, prefetch: _prefetch, replace, scroll: _scroll, onClick, ...props }, ref) {
     const location = useAndroidLocation();
-    const destination = localize ? localizeHref(href, splitLocalizedPath(location.pathname).locale, locale) : href;
+    const destination = localize ? localizeHref(href, splitLocalizedPath(location.pathname).locale, locale) : scopeHref(href);
     return (
       <a {...props} ref={ref} href={destination} onClick={(event) => {
         onClick?.(event);

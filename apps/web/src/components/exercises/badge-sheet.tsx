@@ -21,7 +21,7 @@ import { EXERCISES, isBadgeEarned } from "@/lib/game/exercises";
 import { parsePieceStars } from "@/lib/exercises/badge-progress";
 import { pieceThemeSlot } from "@/lib/themes/piece-theme-assets";
 import type { PieceId } from "@/lib/game/types";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { getProgressItem } from "@/lib/progress-storage";
 import { pieceProgressStorageKey } from "@/lib/lite-progress-storage";
 
@@ -234,9 +234,9 @@ export function BadgeSheet({
     // Badge gate is COMPLETION, not stars: 80% of the pool with ≥1★ each.
     // totalStars/maxStars stay for the reward-metric display below.
     const completed = stars.filter((s) => s > 0).length;
-    const required = IS_ANDROID ? androidBadgeRequiredCount(EXERCISES[piece]) : 0;
-    const earned = IS_ANDROID ? required > 0 && completed >= required : isBadgeEarned(completed, stars.length);
-    const claimed = IS_ANDROID ? earned : Boolean(badgesClaimed[piece]);
+    const required = IS_LOCAL_LEARN ? androidBadgeRequiredCount(EXERCISES[piece]) : 0;
+    const earned = IS_LOCAL_LEARN ? required > 0 && completed >= required : isBadgeEarned(completed, stars.length);
+    const claimed = IS_LOCAL_LEARN ? earned : Boolean(badgesClaimed[piece]);
 
     return {
       piece,
@@ -253,7 +253,7 @@ export function BadgeSheet({
 
   // QA F4: cards become tappable switches only behind the claimed-badge
   // pedagogy gate; hub mode (no handler) keeps them inert.
-  const hasClaimedAnyBadge = IS_ANDROID ? piecesClaimed > 0 : Object.values(badgesClaimed).some(Boolean);
+  const hasClaimedAnyBadge = IS_LOCAL_LEARN ? piecesClaimed > 0 : Object.values(badgesClaimed).some(Boolean);
   const cardsSelectable = Boolean(onSelectPiece && hasClaimedAnyBadge);
 
   /** QA G2 (2026-06-11): linear unlock frontier. A piece is reachable
@@ -275,7 +275,7 @@ export function BadgeSheet({
   const { isConnected } = useAccount();
   const { connectWallet } = useConnectWallet();
   const badgesConnectPrompt = useConnectPrompt("badges");
-  const hasClaimable = !IS_ANDROID && badges.some((b) => b.state === "claimable");
+  const hasClaimable = !IS_LOCAL_LEARN && badges.some((b) => b.state === "claimable");
   const showBadgesPrompt = badgesConnectPrompt.show;
   useEffect(() => {
     if (open && !isConnected && hasClaimable) {
@@ -308,12 +308,12 @@ export function BadgeSheet({
         hideClose
         title={t("title")}
         description={t("subtitle")}
-        className={`mission-shell sheet-bg-badges flex h-[100dvh] flex-col rounded-none border-0 ${IS_ANDROID ? "android-navigation-sheet" : "pb-[5rem]"}`}
+        className={`mission-shell sheet-bg-badges flex h-[100dvh] flex-col rounded-none border-0 ${IS_LOCAL_LEARN ? "android-navigation-sheet" : "pb-[5rem]"}`}
       >
         {/* Sheet header — canonical Z2 envelope. The star-count chip +
          *  progress bar that used to live inside the header now sit
          *  below it as a "stats banner" so the header stays 56–64 px. */}
-        <div className={`shrink-0 border-b border-[rgba(110,65,15,0.30)] ${IS_ANDROID
+        <div className={`shrink-0 border-b border-[rgba(110,65,15,0.30)] ${IS_LOCAL_LEARN
           ? "android-screen-header"
           : "-mx-6 -mt-6 pt-[calc(env(safe-area-inset-top)+0.25rem)]"}`}>
           <ContextualHeader
@@ -325,7 +325,7 @@ export function BadgeSheet({
           />
         </div>
 
-        {!IS_ANDROID && badgesConnectPrompt.isVisible && (
+        {!IS_LOCAL_LEARN && badgesConnectPrompt.isVisible && (
           <div className="shrink-0 mt-3">
             <ConnectPromptToast
               milestone="badges"
@@ -405,13 +405,13 @@ export function BadgeSheet({
             className="shrink-0 mt-3 text-center text-sm font-bold leading-snug"
             style={{ color: "rgba(63, 34, 8, 0.85)" }}
           >
-            {t(IS_ANDROID ? "androidFirstStepHint" : "firstStepHint")}
+            {t(IS_LOCAL_LEARN ? "androidFirstStepHint" : "firstStepHint")}
           </p>
         ) : null}
 
         {/* Badge grid — in unified Piece Sheet mode (QA F4) each card
             doubles as the piece switch once the pedagogy gate opens. */}
-        <div className={`flex-1 overflow-y-auto mt-4 space-y-3${IS_ANDROID ? " android-sheet-scroll" : " pb-6"}`}>
+        <div className={`flex-1 overflow-y-auto mt-4 space-y-3${IS_LOCAL_LEARN ? " android-sheet-scroll" : " pb-6"}`}>
           {badges.map((badge, index) => (
             <BadgeCard
               key={badge.piece}

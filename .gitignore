@@ -209,3 +209,10 @@ apps/web/android/app/capacitor.build.gradle
 apps/web/android/app/src/main/assets/
 *.apk
 *.aab
+
+# Local QA evidence and conventional Learn static output.
+/output/playwright/phase-2.1.*/
+/output/playwright/phase-2.2/
+/apps/web/learn-web-dist/
+
+/apps/web/public/training/

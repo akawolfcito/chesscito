@@ -77,11 +77,11 @@ export function readGoogleCallback(value: string) {
   return { nonce, code: codes[0], issue: null };
 }
 
-function isGoogleUser(user: User | null | undefined): boolean {
+export function isGoogleUser(user: User | null | undefined): boolean {
   return !!user && user.is_anonymous === false && !!user.identities?.some(({ provider }) => provider === "google");
 }
 
-function isGoogleAuthorization(value: string, expectedCallback: string): boolean {
+export function isGoogleAuthorization(value: string, expectedCallback: string): boolean {
   const url = new URL(value);
   return url.origin === "https://accounts.google.com" &&
     ["/o/oauth2/auth", "/o/oauth2/v2/auth"].includes(url.pathname) &&

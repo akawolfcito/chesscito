@@ -36,7 +36,7 @@
  * one.)
  */
 
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { getAnonymousId } from "@/lib/analytics/identity";
 import { getTelemetryAccount } from "@/lib/analytics/account";
 import { clientDimensions } from "@/lib/analytics/client-dimensions";
@@ -164,7 +164,7 @@ function post(body: string, preferBeacon: boolean): void {
  * issued, so a failure discards the batch instead of retrying it.
  */
 export function flushTelemetry(preferBeacon = false): void {
-  if (IS_ANDROID) return;
+  if (IS_LOCAL_LEARN) return;
   clearIdleTimer();
   if (queue.length === 0) return;
 
@@ -193,7 +193,7 @@ function scheduleIdleFlush(): void {
 }
 
 export function track(event: string, props?: Record<string, unknown>): void {
-  if (IS_ANDROID) return;
+  if (IS_LOCAL_LEARN) return;
   if (typeof window === "undefined") return;
   if (!telemetryEnabled()) return;
   // Local development renders can double-run effects under React StrictMode

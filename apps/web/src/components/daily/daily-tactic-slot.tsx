@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { localizedDailyCopy } from "@/lib/content/daily-copy-es";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DailyTacticCard } from "./daily-tactic-card";
@@ -131,7 +131,7 @@ export function DailyTacticSlot() {
     }
 
     let peonesEarned = 0;
-    if (!IS_ANDROID && isConnected && address && !earnFiredRef.current) {
+    if (!IS_LOCAL_LEARN && isConnected && address && !earnFiredRef.current) {
       earnFiredRef.current = true;
       setReward({ kind: "pending" });
       const result = await submitDailyTacticEarn({
@@ -256,10 +256,10 @@ export function DailyTacticSlot() {
         onSolve={handleSolve}
         streakAfterSolve={solveResult?.streak}
         streakType={solveResult?.streakType}
-        shareUrl={IS_ANDROID ? undefined : shareUrl}
-        shareSolvedUrl={IS_ANDROID ? undefined : shareSolvedUrl}
-        shareLinkUrl={IS_ANDROID ? undefined : shareLinkUrl}
-        shareSolvedLinkUrl={IS_ANDROID ? undefined : shareSolvedLinkUrl}
+        shareUrl={IS_LOCAL_LEARN ? undefined : shareUrl}
+        shareSolvedUrl={IS_LOCAL_LEARN ? undefined : shareSolvedUrl}
+        shareLinkUrl={IS_LOCAL_LEARN ? undefined : shareLinkUrl}
+        shareSolvedLinkUrl={IS_LOCAL_LEARN ? undefined : shareSolvedLinkUrl}
         isConnected={isConnected}
         reward={reward ?? undefined}
       />
@@ -267,7 +267,7 @@ export function DailyTacticSlot() {
         <FirstFocusDayOverlay
           onContinue={() => {
             setShowAchievement(false);
-            if (!IS_ANDROID && welcomePackage.shouldAutoShow) {
+            if (!IS_LOCAL_LEARN && welcomePackage.shouldAutoShow) {
               welcomePackage.markShown();
               setShowWelcomePackage(true);
             }
@@ -275,7 +275,7 @@ export function DailyTacticSlot() {
         />,
         document.body
       )}
-      {!IS_ANDROID && hydrated && showWelcomePackage && createPortal(
+      {!IS_LOCAL_LEARN && hydrated && showWelcomePackage && createPortal(
         <WelcomePackageModal
           phase={claimPhase}
           onClaim={() => handleClaim(() => { welcomePackage.claim(); })}

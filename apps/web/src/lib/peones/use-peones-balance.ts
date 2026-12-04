@@ -33,7 +33,7 @@
  * that locally — this hook stays straight read-only.
  */
 
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAccount } from "wagmi";
 
@@ -77,7 +77,7 @@ export function usePeonesBalance(
   );
 
   const refetch = useCallback(async () => {
-    if (IS_ANDROID || !isConnected || !address) {
+    if (IS_LOCAL_LEARN || !isConnected || !address) {
       setState({ kind: "guest" });
       return;
     }
@@ -137,7 +137,7 @@ export function usePeonesBalance(
   // same Supabase row and the server-side rate-limit is read-style
   // (lenient IP bucket).
   useEffect(() => {
-    if (!IS_ANDROID) void refetch();
+    if (!IS_LOCAL_LEARN) void refetch();
   }, [refetch]);
 
   // Balance-change bus (Peones V1 UX, 2026-07-21). Still no interval —
@@ -149,7 +149,7 @@ export function usePeonesBalance(
   // Guests short-circuit inside `refetch` (no wallet → no request), so a
   // stray dispatch cannot make a disconnected chip hit the endpoint.
   useEffect(() => {
-    if (IS_ANDROID) return;
+    if (IS_LOCAL_LEARN) return;
     return subscribeToPeonesChanges(() => {
       void refetch();
     });

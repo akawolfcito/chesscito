@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { CandyIcon } from "@/components/redesign/candy-icon";
-import { IS_ANDROID } from "@/lib/runtime-platform";
+import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
 import {
   Sheet,
@@ -55,9 +55,9 @@ export function TrophiesSheet({ open, onOpenChange, showTrigger = true }: Trophi
         hideClose
         title={t("pageTitle")}
         description={t(CHESSCITO_LITE_MODE ? "pageDescriptionLite" : "pageDescription")}
-        className={`mission-shell sheet-bg-hub flex h-[100dvh] flex-col rounded-none border-0 ${IS_ANDROID ? "android-navigation-sheet" : "pb-[5rem]"}`}
+        className={`mission-shell sheet-bg-hub flex h-[100dvh] flex-col rounded-none border-0 ${IS_LOCAL_LEARN ? "android-navigation-sheet" : "pb-[5rem]"}`}
       >
-        <div className={`shrink-0 border-b border-[rgba(110,65,15,0.30)] ${IS_ANDROID
+        <div className={`shrink-0 border-b border-[rgba(110,65,15,0.30)] ${IS_LOCAL_LEARN
           ? "android-screen-header"
           : "-mx-6 -mt-6 pt-[calc(env(safe-area-inset-top)+0.25rem)]"}`}>
           <ContextualHeader
@@ -79,10 +79,10 @@ export function TrophiesSheet({ open, onOpenChange, showTrigger = true }: Trophi
          *  share a single `/api/my-victories` fetch. */}
         <TrophiesDataProvider>
           <div className="shrink-0 mt-4">
-            <TrophiesHeroBand showAchievements={IS_ANDROID} />
+            <TrophiesHeroBand showAchievements={IS_LOCAL_LEARN} />
           </div>
-          <div className={`flex-1 overflow-y-auto overscroll-contain mt-6 space-y-6${IS_ANDROID ? " android-sheet-scroll" : ""}`}>
-            <TrophiesBody hideHero showAchievements={IS_ANDROID} showHallOfFame={false} />
+          <div className={`flex-1 overflow-y-auto overscroll-contain mt-6 space-y-6${IS_LOCAL_LEARN ? " android-sheet-scroll" : ""}`}>
+            <TrophiesBody hideHero showAchievements={IS_LOCAL_LEARN} showHallOfFame={false} />
           </div>
         </TrophiesDataProvider>
       </SheetContent>

@@ -6,6 +6,8 @@ const createNextIntlPlugin = require('next-intl/plugin');
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 /** @type {import('next').NextConfig} */
+const learnTraining = process.env.NEXT_PUBLIC_CHESSCITO_MODE === "learn" && process.env.CHESSCITO_LEARN_WEB_ENABLED === "1";
+
 const nextConfig = {
   reactStrictMode: true,
   // Surface the deploy identity to the client bundle so a small chip
@@ -13,6 +15,7 @@ const nextConfig = {
   // VERCEL_GIT_COMMIT_SHA at build time; locally it falls back to
   // "dev" so the chip is still informative during development.
   env: {
+    NEXT_PUBLIC_CHESSCITO_LEARN_WEB_ENABLED: learnTraining ? '1' : '0',
     NEXT_PUBLIC_BUILD_SHA: (process.env.VERCEL_GIT_COMMIT_SHA || 'dev').slice(0, 7),
   },
   async redirects() {
@@ -27,6 +30,13 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      ...(learnTraining ? [
+        '/training', '/training/:locale(en|es)',
+        '/training/:screen(hub|exercises|minigames|trophies)',
+        '/training/:locale(en|es)/:screen(hub|exercises|minigames|trophies)',
+        '/training/challenge/daily', '/training/:locale(en|es)/challenge/daily',
+        '/training/auth/callback/:flow',
+      ].map((source) => ({ source, destination: '/training/index.html' })) : []),
       // Legacy alias: /play-hub still points at /exercises. With the
       // [locale] segment, the rewrite has to be locale-aware OR else
       // /en/play-hub returns 404. Two sources cover naked + prefixed.

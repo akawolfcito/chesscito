@@ -6,7 +6,9 @@ const path = require("node:path");
 const { chromium } = require("@playwright/test");
 
 const bundle = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, "../android-dist");
+const webLearn = process.env.CHESSCITO_WEB_SMOKE === "1";
 const origin = "http://localhost:4173";
+const surface = origin + (webLearn ? "/training" : "");
 const mimeByExtension = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -75,7 +77,7 @@ async function run() {
         return;
       }
       const extension = path.extname(url.pathname);
-      const localPath = extension ? url.pathname.slice(1) : "index.html";
+      const localPath = extension ? url.pathname.replace(/^\/training(?=\/)/, "").slice(1) : "index.html";
       try {
         const body = await readFile(path.join(bundle, localPath));
         await route.fulfill({
@@ -97,12 +99,12 @@ async function run() {
       ["/es/exercises?piece=rook", /Mover a h4/],
     ];
     for (const [route, expected] of routes) {
-      await page.goto(origin + route);
+      await page.goto(surface + route);
       await page.locator("main").first().getByText(expected).first().waitFor();
       console.log("Loaded", route);
     }
 
-    await page.goto(origin);
+    await page.goto(surface);
     await context.setOffline(true);
     assert.equal(await page.evaluate(() => navigator.onLine), false);
     await page.getByTestId("learn-exercises-cta").click();
@@ -154,13 +156,13 @@ async function run() {
 
     // Simulate a new query on the current exercise route without a DOM reload.
     await page.evaluate(() => {
-      window.history.pushState(null, "", "/exercises?piece=bishop");
+      window.history.pushState(null, "", (location.pathname.startsWith("/training") ? "/training" : "") + "/exercises?piece=bishop");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     await page.getByText("Bishop", { exact: true }).first().waitFor();
     console.log("Same-route query changed the active piece to Bishop.");
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto(origin);
+    await page.goto(surface);
     const profile = page.getByTestId("android-profile-trigger");
     await profile.waitFor();
     const headerWidth = await page.locator(".hub-lite-hud").evaluate((header) => ({
@@ -177,7 +179,17 @@ async function run() {
       return { top: parseFloat(scaffold.paddingTop), left: parseFloat(header.paddingLeft) };
     });
     assert.ok(appliedInsets.top >= 27 && appliedInsets.left >= 10);
-    const savedId = await page.evaluate(() => JSON.parse(localStorage.getItem("chesscito:android:identity:v1")).id);
+    const readId = () => page.evaluate((dbName) => new Promise((resolve, reject) => {
+      const request = indexedDB.open(dbName);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const row = db.transaction("progress").objectStore("progress").get("chesscito:android:profile-backup");
+        row.onerror = () => { db.close(); reject(row.error); };
+        row.onsuccess = () => { db.close(); resolve(JSON.parse(row.result.value).id); };
+      };
+    }), webLearn ? "chesscito-learn-web" : "chesscito-learn");
+    const savedId = await readId();
     await profile.click();
     const profileSheet = page.getByRole("dialog", { name: "Profile" });
     assert.equal(await profileSheet.getAttribute("data-testid"), "android-profile-panel");
@@ -193,14 +205,14 @@ async function run() {
     await page.reload();
     await profile.getByText("Practice Rook", { exact: true }).waitFor();
     await capture(page, "chromium-identity-hub");
-    const reloadedId = await page.evaluate(() => JSON.parse(localStorage.getItem("chesscito:android:identity:v1")).id);
+    const reloadedId = await readId();
     assert.equal(savedId === reloadedId, true);
     console.log("Local profile retains the same UUID and validated nickname at 360px.");
 
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "languages", { configurable: true, get: () => ["es-CO", "en-US"] });
     });
-    await page.goto(origin);
+    await page.goto(surface);
     await page.waitForURL("**/es");
     const languageChip = page.getByTestId("language-chip");
     await languageChip.getByText("ES", { exact: true }).waitFor();
@@ -213,6 +225,23 @@ async function run() {
     await profile.getByText("Practice Rook", { exact: true }).waitFor();
     console.log("First launch detects Spanish (Colombia); explicit English wins across subsequent launches.");
 
+    if (webLearn) {
+      await context.setOffline(false);
+      for (const width of [320, 360, 390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const prefix of ["", "/es"]) {
+          await page.goto(surface + (prefix || "/"));
+          await page.getByTestId("learn-exercises-cta").waitFor();
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+          await page.goto(surface + prefix + "/exercises?piece=rook");
+          const board = page.locator(".playhub-board-canvas");
+          await board.waitFor();
+          const box = await board.boundingBox();
+          assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1);
+        }
+      }
+      console.log("Learn Web HUB and Stage fit at 320, 360, 390 and 1280px in EN and ES.");
+    }
     assert.deepEqual([...unexpectedRequests], []);
     assert.deepEqual([...pageErrors], []);
     console.log("No external or API requests, missing assets, or JavaScript errors.");
