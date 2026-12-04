@@ -247,7 +247,7 @@ async function run() {
       .getByRole("button", { name: "Continue", exact: true }).click();
     for (const square of ["d6", "d8", "b8", "b7", "a7", "a5", "b5", "b2", "e2", "e1"]) await move(square);
     await journey.getByText(/first completion/i).first().waitFor();
-    await journey.getByRole("button", { name: "Continue", exact: true }).click();
+    await journey.getByRole("button", { name: "Continue", exact: true }).filter({ hasText: "Continue" }).click();
     console.log("The Web Rook pilot progressed from the first exercise to the completed first labyrinth.");
 
     const miniPay = await pageForBrowser({ miniPay: true });

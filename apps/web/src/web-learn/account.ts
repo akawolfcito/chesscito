@@ -3,7 +3,7 @@ import { decodeAndroidBackup, learnBackupWriteArgs } from "@/android/backup-data
 import { createOAuthSessionStorage, isGoogleAuthorization, isGoogleUser } from "@/android/google-identity";
 import { createLocalPlayerId, getAndroidIdentity } from "@/android/identity";
 import type { AndroidBackupAccount, AndroidProfileGoogle } from "@/android/player-profile";
-import { ANDROID_IDENTITY_KEY, isSyncedAndroidProgressKey, openAndroidProgress } from "@/android/progress-store";
+import { ANDROID_IDENTITY_KEY, openAndroidProgress } from "@/android/progress-store";
 import { requestWithTimeout } from "@/android/progress-sync";
 import { WEB_LEARN_PATH } from "@/lib/runtime-platform";
 import { mergeLearningRecord } from "./local-merge";
@@ -149,9 +149,11 @@ export async function openWebLearnAccount() {
       const guestIdentity = attached ? JSON.parse(guest.getItem(ANDROID_IDENTITY_KEY)!) : undefined;
       await setInitialPlayer(store, guestIdentity);
     }
+    // Keep device-only records in this browser when linking its guest profile.
+    // The shared projection still excludes them from the RPC payload.
     if (attached && !backup) {
       for (const row of await guest.readAll()) {
-        if (isSyncedAndroidProgressKey(row.key) && row.key !== ANDROID_IDENTITY_KEY) {
+        if (row.key !== ANDROID_IDENTITY_KEY) {
           await store.setItem(row.key, row.value);
         }
       }
