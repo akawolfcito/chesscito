@@ -37,10 +37,10 @@ vi.mock("@/lib/peones/telemetry", () => ({
 
 const messages = {
   PEONES_HINT_COPY: {
-    button: "Hint \u00b7 2 Peones",
+    button: "Hint \u00b7 1 Peón",
     pinLabel: "Hint",
     guest: "Connect to use Peones hints",
-    insufficient: "Need 2 Peones",
+    insufficient: "Not enough Peones",
     error: "Hint unavailable",
     rateLimited: "One sec, try again",
     unavailable: "Hint unavailable",
@@ -156,7 +156,7 @@ describe("PeonesHintButton — connected happy path", () => {
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:1",
-      requested: 2,
+      requested: 1,
       debited: 1,
       newBalance: 9,
       attestationHash: "sha256:abc",
@@ -182,10 +182,10 @@ describe("PeonesHintButton — connected happy path", () => {
     await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
     expect(submitImpl).toHaveBeenCalledWith({
       wallet: W,
-      amount: 2,
+      amount: 1,
       target: "hint",
-      targetId: "rook:r-1:1",
-      idempotencyKey: `spend:hint:${W}:rook:r-1:1`,
+      targetId: expect.stringMatching(/^rook:r-1:[a-f0-9]{32}$/),
+      idempotencyKey: expect.stringMatching(/^spend:hint:0x[a-f0-9]{40}:rook:r-1:[a-f0-9]{32}$/),
       signMessage: expect.any(Function),
       metadata: {
         piece: "rook",
@@ -196,14 +196,14 @@ describe("PeonesHintButton — connected happy path", () => {
     });
   });
 
-  it("Sprint 5 commit E — attemptSeq prop threads into targetId, idempotencyKey, and metadata", async () => {
+  it("builds an opaque attempt key and preserves the sequence in metadata", async () => {
     connectWallet();
     const submitImpl = vi.fn().mockResolvedValue({
       kind: "success",
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:3",
-      requested: 2,
+      requested: 1,
       debited: 1,
       newBalance: 9,
       attestationHash: "sha256:abc",
@@ -229,14 +229,10 @@ describe("PeonesHintButton — connected happy path", () => {
     await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
     expect(submitImpl).toHaveBeenCalledWith({
       wallet: W,
-      amount: 2,
+      amount: 1,
       target: "hint",
-      // attemptSeq=3 must appear in BOTH the targetId tail and the
-      // idempotency-key tail, otherwise two attempts on the same
-      // exercise collapse onto a single ledger row (the bug Sprint 4
-      // shipped with).
-      targetId: "rook:r-1:3",
-      idempotencyKey: `spend:hint:${W}:rook:r-1:3`,
+      targetId: expect.stringMatching(/^rook:r-1:[a-f0-9]{32}$/),
+      idempotencyKey: expect.stringMatching(/^spend:hint:0x[a-f0-9]{40}:rook:r-1:[a-f0-9]{32}$/),
       signMessage: expect.any(Function),
       metadata: {
         piece: "rook",
@@ -254,7 +250,7 @@ describe("PeonesHintButton — connected happy path", () => {
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:1",
-      requested: 2,
+      requested: 1,
       debited: 1,
       newBalance: 9,
       attestationHash: "sha256:abc",
@@ -281,7 +277,7 @@ describe("PeonesHintButton — connected happy path", () => {
       idempotencyKey: string;
       metadata: { attemptSeq: number };
     };
-    expect(payload.idempotencyKey).toBe(`spend:hint:${W}:rook:r-1:1`);
+    expect(payload.idempotencyKey).toMatch(/^spend:hint:0x[a-f0-9]{40}:rook:r-1:[a-f0-9]{32}$/);
     expect(payload.metadata.attemptSeq).toBe(1);
   });
 
@@ -292,7 +288,7 @@ describe("PeonesHintButton — connected happy path", () => {
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:1",
-      requested: 2,
+      requested: 1,
       debited: 1,
       newBalance: 9,
       attestationHash: "sha256:abc",
@@ -330,51 +326,6 @@ describe("PeonesHintButton — connected happy path", () => {
     expect(mockedSpent).toHaveBeenCalledTimes(1);
   });
 
-  it("duplicate success (debited=0): still calls onReveal but skips peones_spent emit", async () => {
-    connectWallet();
-    const submitImpl = vi.fn().mockResolvedValue({
-      kind: "success",
-      wallet: W,
-      target: "hint",
-      targetId: "rook:r-1:1",
-      requested: 2,
-      debited: 0,
-      newBalance: 9,
-      attestationHash: "sha256:abc",
-      ledgerId: 42,
-      duplicate: true,
-      proBypassApplied: false,
-      quotaUsed: null,
-      quotaLimit: null,
-    } satisfies PeonesSpendResult);
-
-    const firstStep = { file: 0, rank: 7 };
-    const onReveal = vi.fn();
-
-    render(
-      <PeonesHintButton
-        piece="rook"
-        exerciseId="r-1"
-        firstStep={firstStep}
-        onReveal={onReveal}
-        submitImpl={submitImpl}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button"));
-
-    await waitFor(() =>
-      expect(screen.getByTestId("peones-hint-button")).toHaveAttribute(
-        "data-state",
-        "revealed",
-      ),
-    );
-    expect(onReveal).toHaveBeenCalledWith(firstStep);
-    expect(mockedSpent).not.toHaveBeenCalled();
-    expect(mockedBlocked).not.toHaveBeenCalled();
-    expect(mockedFailed).not.toHaveBeenCalled();
-  });
-
   it("duplicate idempotent (debited > 0 + duplicate=true): reveals WITHOUT emitting peones_spent", async () => {
     connectWallet();
     // Sprint 4 commit M.1 — RPC returns the ORIGINAL row's debited
@@ -385,7 +336,7 @@ describe("PeonesHintButton — connected happy path", () => {
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:1",
-      requested: 2,
+      requested: 1,
       debited: 1,
       newBalance: 0,
       attestationHash: "sha256:abc",
@@ -481,14 +432,14 @@ describe("PeonesHintButton — connected failure paths", () => {
     fireEvent.click(screen.getByRole("button"));
 
     await waitFor(() =>
-      expect(screen.getByText("Need 2 Peones")).toBeInTheDocument(),
+      expect(screen.getByText("Not enough Peones")).toBeInTheDocument(),
     );
     expect(screen.queryByText("Hint unlocked")).not.toBeInTheDocument();
     expect(mockedBlocked).toHaveBeenCalledTimes(1);
     expect(mockedBlocked).toHaveBeenCalledWith({
       target: "hint",
-      targetId: "rook:r-1:1",
-      requested: 2,
+      targetId: submitImpl.mock.calls[0][0].targetId,
+      requested: 1,
       reason: "insufficient_balance",
     });
     expect(mockedSpent).not.toHaveBeenCalled();
@@ -520,8 +471,8 @@ describe("PeonesHintButton — connected failure paths", () => {
     expect(mockedFailed).toHaveBeenCalledTimes(1);
     expect(mockedFailed).toHaveBeenCalledWith({
       target: "hint",
-      targetId: "rook:r-1:1",
-      requested: 2,
+      targetId: submitImpl.mock.calls[0][0].targetId,
+      requested: 1,
       reason: "network",
     });
     expect(mockedSpent).not.toHaveBeenCalled();
@@ -558,7 +509,7 @@ describe("PeonesHintButton — side-effect tripwires", () => {
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:1",
-      requested: 2,
+      requested: 1,
       debited: 1,
       newBalance: 9,
       attestationHash: "sha256:abc",
@@ -591,14 +542,14 @@ describe("PeonesHintButton — PRO bypass (Sprint 4 commit G)", () => {
     } as never);
   }
 
-  it("proBypassApplied + quota: reveals hint, emits peones_spend_bypassed, NOT peones_spent", async () => {
+  it("rejects a zero-debit bypass receipt", async () => {
     connectWallet();
     const submitImpl = vi.fn().mockResolvedValue({
       kind: "success",
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:1",
-      requested: 2,
+      requested: 1,
       debited: 0,
       newBalance: 7,
       attestationHash: "sha256:bypass-x",
@@ -623,20 +574,10 @@ describe("PeonesHintButton — PRO bypass (Sprint 4 commit G)", () => {
     await waitFor(() =>
       expect(screen.getByTestId("peones-hint-button")).toHaveAttribute(
         "data-state",
-        "revealed",
+        "error",
       ),
     );
-    expect(mockedBypassed).toHaveBeenCalledTimes(1);
-    expect(mockedBypassed).toHaveBeenCalledWith({
-      target: "hint",
-      targetId: "rook:r-1:1",
-      requested: 2,
-      debited: 0,
-      newBalance: 7,
-      attestationHash: "sha256:bypass-x",
-      quotaUsed: 6,
-      quotaLimit: 20,
-    });
+    expect(mockedBypassed).not.toHaveBeenCalled();
     expect(mockedSpent).not.toHaveBeenCalled();
   });
 });
@@ -667,7 +608,7 @@ describe("PeonesHintButton — icon+label (founder D3 follow-up)", () => {
     expect(srcsets).toContain("/art/new-icons-chesscito/hint-icon-v1.webp");
     // Pin form: cost detail is the aria-label; the nano label below
     // shows the pin name.
-    expect(button).toHaveAttribute("aria-label", "Hint \u00b7 2 Peones");
+    expect(button).toHaveAttribute("aria-label", "Hint \u00b7 1 Peón");
     expect(screen.getByText("Hint")).toBeInTheDocument();
   });
 
@@ -758,7 +699,7 @@ describe("PeonesHintButton — rate-limited gets its own transient copy (hint ra
     expect(screen.getByText("Hint unavailable")).toBeInTheDocument();
   });
 
-  it("insufficient copy states the cost (D1 alignment): Need 2 Peones", async () => {
+  it("insufficient copy states the cost (D1 alignment): Not enough Peones", async () => {
     const submitImpl = vi.fn().mockResolvedValue({
       kind: "insufficient_balance",
     } satisfies PeonesSpendResult);
@@ -772,7 +713,7 @@ describe("PeonesHintButton — rate-limited gets its own transient copy (hint ra
         "insufficient",
       ),
     );
-    expect(screen.getByText("Need 2 Peones")).toBeInTheDocument();
+    expect(screen.getByText("Not enough Peones")).toBeInTheDocument();
   });
 });
 
@@ -839,7 +780,7 @@ describe("Learn progressive hint authorization", () => {
   const origin = { file: 0, rank: 0 };
   const result: PeonesSpendResult = {
     kind: "success",
-    debited: 2,
+    debited: 1,
     newBalance: 10,
     duplicate: false,
     proBypassApplied: false,
@@ -884,6 +825,21 @@ describe("Learn progressive hint authorization", () => {
     tap();
     expect(onCue).toHaveBeenLastCalledWith({ stage: "path", origin: nextOrigin });
     expect(submitImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives a remounted attempt its own key even with the same sequence", async () => {
+    const submit = vi.fn().mockResolvedValue(result);
+    const hint = <PeonesHintButton piece="rook" exerciseId="r-1" firstStep={STEP}
+      progressivePosition={{ scope: "board", origin, destination: STEP }} submitImpl={submit} />;
+    const first = render(hint);
+    fireEvent.click(screen.getByRole("button"));
+    await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
+    first.unmount();
+    render(hint);
+    fireEvent.click(screen.getByRole("button"));
+    await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
+    expect(submit).toHaveBeenCalledTimes(2);
+    expect(submit.mock.calls[0][0].idempotencyKey).not.toBe(submit.mock.calls[1][0].idempotencyKey);
   });
 
   it("keeps a late confirmation for the attempt without revealing the old board", async () => {

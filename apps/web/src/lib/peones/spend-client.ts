@@ -273,7 +273,10 @@ export async function submitPeonesSpend(
 
   if (
     typeof json.attestationHash !== "string" ||
-    typeof json.ledgerId !== "number"
+    typeof json.ledgerId !== "number" ||
+    (target === "hint" && (json.wallet !== wallet || json.target !== target ||
+      json.targetId !== targetId || json.debited !== amount ||
+      json.proBypassApplied !== false || !Number.isFinite(json.newBalance)))
   ) {
     return { kind: "error", error: "bad_response" };
   }

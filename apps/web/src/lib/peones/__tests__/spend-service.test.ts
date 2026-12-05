@@ -46,7 +46,7 @@ describe("SPEND_COST_BY_TARGET", () => {
   it("matches the Economy V1 price list", () => {
     expect(SPEND_COST_BY_TARGET).toEqual({
       coach: 10,
-      hint: 2,
+      hint: 1,
       shield: 5,
     });
   });

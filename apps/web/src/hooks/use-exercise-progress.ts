@@ -31,6 +31,7 @@ import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
 import { isAndroidBonusUnlocked } from "@/android/bonus-unlocks";
 import {
   androidBadgeRequiredCount,
+  isAndroidBonus,
   canNavigateAndroidExercise,
   nextAndroidFreeIndex,
   resolveAndroidExerciseIndex,
@@ -223,6 +224,7 @@ function saveProgress(progress: PieceProgress) {
 export function useExerciseProgress(
   piece: PieceId,
   rotation?: ExerciseRotationOptions,
+  resumeCurriculum = false,
 ) {
   /** Sprint 3 commit F — connected wallet drives the Peones earn POST
    *  inside `completeExercise`. Guests skip the call entirely; their
@@ -291,9 +293,17 @@ export function useExerciseProgress(
   const lastResetExerciseIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    setProgress(loadProgress(piece, pool));
+    const saved = loadProgress(piece, pool);
+    if (resumeCurriculum) {
+      const next = pool.find((exercise) =>
+        (saved.stars[exercise.id] ?? 0) === 0 &&
+        (!IS_LOCAL_LEARN || !isAndroidBonus(exercise)),
+      );
+      if (next) saved.currentId = next.id;
+    }
+    setProgress(saved);
     setHydrated(true);
-  }, [piece, pool]);
+  }, [piece, pool, resumeCurriculum]);
 
   const count = pool.length;
   // `currentId` (an exerciseId) drives navigation; derive the pool index

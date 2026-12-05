@@ -52,8 +52,8 @@ export const SPEND_COST_BY_TARGET: Readonly<Record<PeonesSpendTarget, number>> =
   /** Coach analysis — 10 Peones (~USD 0.10). The most expensive sink:
    *  it is the only one backed by real per-call LLM cost. */
   coach: 10,
-  /** Hint — 2 Peones. The cheapest sink; taken many times per session. */
-  hint: 2,
+  /** Three progressive hints for one exercise attempt. */
+  hint: 1,
   /** Shield rescue — 5 Peones. Saves one exercise, not a whole day. */
   shield: 5,
 };

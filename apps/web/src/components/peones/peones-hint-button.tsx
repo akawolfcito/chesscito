@@ -1,48 +1,17 @@
 "use client";
 
-/**
- * PeonesHintButton — paid Hint affordance for piece exercises.
- *
- * Sprint 4 commit E originally landed with a textual reveal banner.
- * Sprint 4 commit I (founder visual-first directive 2026-06-08)
- * REPLACES the banner with a board-cell glow: the consumer passes
- * `firstStep` (optimal first move computed via BFS) and an
- * `onReveal(square | null)` callback. This component owns the spend
- * orchestration + auto-fade timer; rendering of the hint lives on
- * the board itself, not in the button's footprint. Resolves the
- * layout regression where the banner overflowed the action row.
- *
- * Visibility states:
- *  - guest        : muted chip "Connect to use Peones hints".
- *  - disabled     : returns null (labyrinth / non-playing phase).
- *  - unavailable  : no computable `firstStep` → dead pin, NO spend.
- *                   There is nothing to reveal, so there is nothing to
- *                   charge for (2026-07-21).
- *  - idle         : pill "Hint · 2 Peones".
- *  - loading      : same pill, aria-busy + disabled.
- *  - revealed     : same pill at slightly muted opacity for ~4s
- *                   while the board glow is up. Hint is on the
- *                   board, NOT in this component.
- *  - insufficient : pill + small "Not enough Peones" sublabel.
- *  - error        : pill + small "Hint unavailable right now"
- *                   sublabel.
- *
- * NEVER throws. NEVER touches localStorage. NEVER mutates global
- * balance cache. NEVER calls /api/peones/earn.
- */
-
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAccount, useSignMessage } from "wagmi";
 
 import { HintRing, useProgressiveHint, type ProgressiveHintPosition } from "@/components/exercises/use-progressive-hint";
 import type { HintCue } from "@/components/exercises/hint-motion";
+import { mintAttemptId } from "@/lib/scores/attempt-lifecycle";
 import { posToString } from "@/lib/game/notation";
 import { submitPeonesSpend } from "@/lib/peones/spend-client";
 import { SPEND_COST_BY_TARGET } from "@/lib/peones/spend-service";
 import {
   emitPeonesSpendBlocked,
-  emitPeonesSpendBypassed,
   emitPeonesSpendFailed,
   emitPeonesSpent,
 } from "@/lib/peones/telemetry";
@@ -142,6 +111,7 @@ export function PeonesHintButton({
    *  on a new exercise. */
   const progressive = progressivePosition !== undefined;
   const pack = useProgressiveHint(progressivePosition ?? null, piece, onCue);
+  const attempt = useRef<{ scope: string; id: string } | null>(null);
   const confirmedAttempt = useRef<string | null>(null);
   const pendingAttempt = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -188,7 +158,7 @@ export function PeonesHintButton({
   // simply not commit would be backwards: the fix is to never reach the
   // endpoint. Rendered as a visibly dead pin so the affordance does not
   // silently vanish either.
-  if (firstStep == null) {
+  if (firstStep == null || (progressive && progressivePosition == null)) {
     return (
       <div
         className="action-pin action-pin--pin flex flex-col items-center gap-1 opacity-50"
@@ -208,8 +178,7 @@ export function PeonesHintButton({
   }
 
   const wallet = address.toLowerCase();
-  const idempotencyKey = `spend:hint:${wallet}:${piece}:${exerciseId}:${attemptSeq}`;
-  const targetId = `${piece}:${exerciseId}:${attemptSeq}`;
+  const purchaseScope = `${wallet}:${piece}:${exerciseId}:${attemptSeq}`;
   const submit = submitImpl ?? submitPeonesSpend;
 
   function scheduleClear() {
@@ -230,8 +199,14 @@ export function PeonesHintButton({
   }
 
   async function handleClick() {
+    if (attempt.current?.scope !== purchaseScope) {
+      attempt.current = { scope: purchaseScope, id: mintAttemptId() };
+    }
+    const purchase = attempt.current;
+    const targetId = `${piece}:${exerciseId}:${purchase.id}`;
+    const idempotencyKey = `spend:hint:${wallet}:${targetId}`;
     if (pendingAttempt.current === idempotencyKey || state.kind === "revealed") return;
-    if (progressive && (pack.stage !== null || confirmedAttempt.current === idempotencyKey)) {
+    if (progressive && confirmedAttempt.current === purchaseScope) {
       pack.advance();
       return;
     }
@@ -239,7 +214,7 @@ export function PeonesHintButton({
     const isCurrent = pack.captureScope();
     setState({ kind: "loading" });
 
-    const result = await submit({
+    const response = await submit({
       wallet,
       amount: HINT_PEONES_COST,
       signMessage: ({ message }) => signMessageAsync({ message }),
@@ -253,41 +228,18 @@ export function PeonesHintButton({
         surface: "exercises",
       },
     }).catch(() => ({ kind: "error", error: "network" } as const));
-    pendingAttempt.current = null;
+    if (pendingAttempt.current === idempotencyKey) pendingAttempt.current = null;
 
     // The exercise/attempt may have changed while the spend was in flight.
     // Its response must not reveal a square or open recovery on the next one.
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || attempt.current !== purchase) return;
 
+    const result = response.kind === "success" &&
+      (response.debited !== HINT_PEONES_COST || response.proBypassApplied)
+      ? { kind: "error", error: "bad_response" } as const
+      : response;
     if (result.kind === "success") {
-      // Sprint 4 commit G — emit precedence:
-      //   1. PRO bypass applied  → peones_spend_bypassed
-      //   2. real debit (debited>0) → peones_spent
-      //   3. duplicate fresh row (debited=0, no bypass) → no emit
-      if (
-        result.proBypassApplied &&
-        result.quotaLimit != null &&
-        result.quotaUsed != null
-      ) {
-        emitPeonesSpendBypassed({
-          target: "hint",
-          targetId,
-          requested: HINT_PEONES_COST,
-          debited: 0,
-          newBalance: result.newBalance,
-          attestationHash: result.attestationHash,
-          quotaUsed: result.quotaUsed,
-          quotaLimit: result.quotaLimit,
-        });
-      } else if (result.debited > 0 && !result.duplicate) {
-        // Sprint 4 commit M.1 — emit gate tightened. Duplicate
-        // idempotent retries return debited>0 in the response (the
-        // ORIGINAL row's amount, not a new debit) but no fresh
-        // Peones leave the wallet, so emitting `peones_spent` on
-        // duplicate would double-count. Dashboard rule "spent ===
-        // real Peones left the wallet" stays intact. Server-side
-        // log.info("peones_spend_duplicate_hit") tracks duplicate
-        // frequency for ops without polluting client telemetry.
+      if (!result.duplicate) {
         emitPeonesSpent({
           target: "hint",
           targetId,
@@ -303,7 +255,7 @@ export function PeonesHintButton({
       // guaranteed non-null here: the unavailable branch above returns
       // before any spend can be issued.
       if (progressive) {
-        confirmedAttempt.current = idempotencyKey;
+        confirmedAttempt.current = purchaseScope;
         setState({ kind: "idle" });
         if (isCurrent()) pack.advance();
         return;
@@ -352,7 +304,7 @@ export function PeonesHintButton({
       })
     : null;
   const isLoading = state.kind === "loading";
-  const hasAuthorization = progressive && confirmedAttempt.current === idempotencyKey;
+  const hasAuthorization = progressive && confirmedAttempt.current === purchaseScope;
   const isRevealed = state.kind === "revealed";
   const canTopUp = state.kind === "insufficient" && Boolean(onTopUp);
   const isFeedback =
@@ -383,7 +335,7 @@ export function PeonesHintButton({
       <button
         type="button"
         className="action-pin-submit-pedestal relative flex shrink-0 items-center justify-center disabled:opacity-70"
-        aria-label={canTopUp ? t("getPeonesForHint") : hasAuthorization ? t("pinLabel") : t("button")}
+        aria-label={canTopUp ? t("getPeonesForHint") : hasAuthorization ? t("pinLabel") : t("button", { cost: HINT_PEONES_COST })}
         aria-description={stageDescription ?? (progressive ? t("progressivePurchase") : undefined)}
         aria-busy={isLoading}
         aria-disabled={isLoading || isRevealed || (isFeedback && !canTopUp)}

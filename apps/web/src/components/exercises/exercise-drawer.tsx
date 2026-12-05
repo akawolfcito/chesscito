@@ -57,6 +57,7 @@ type ExerciseDrawerProps = {
   stars: PieceProgress['stars']
   activeIndex: number
   totalStars: number
+  maxPossibleStars?: number
   onNavigate: (index: number) => void
   androidBonuses?: {
     isUnlocked: (exerciseId: string) => boolean
@@ -101,6 +102,7 @@ export function ExerciseDrawer({
   stars,
   activeIndex,
   totalStars,
+  maxPossibleStars = exercises.length * 3,
   onNavigate,
   androidBonuses,
   shieldCount,
@@ -122,7 +124,6 @@ export function ExerciseDrawer({
   const tPath = useTranslations('TRAINING_PATH_COPY')
   const descriptions = useTranslations('EXERCISE_DESCRIPTIONS')
   const overlayDescriptions = useExerciseDescriptions()
-  const maxStars = exercises.length * 3
   // Badge progress bar tracks COMPLETION, not stars: fill = completed / pool,
   // marker = 80% required. Stars stay visible on each node as a reward metric.
   const completedCount = exercises.filter(
@@ -233,7 +234,7 @@ export function ExerciseDrawer({
             className="tabular-nums text-sm font-extrabold"
             aria-label={t('starsEarnedAriaFormat', {
               total: totalStars,
-              max: maxStars,
+              max: maxPossibleStars,
             })}
           >
             {totalStars}
@@ -597,7 +598,7 @@ export function ExerciseDrawer({
                           return
                         }
                         if (effectiveLocked) {
-                          showLockedTooltip(description)
+                          showLockedTooltip(isQuotaLocked ? description : t("progressionLocked"))
                           return
                         }
                         handleSelect(exercise, index)

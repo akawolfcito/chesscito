@@ -34,7 +34,7 @@
  */
 
 import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "wagmi";
 
 import { normalizeWallet } from "./ledger-service";
@@ -76,7 +76,10 @@ export function usePeonesBalance(
     isConnected && address ? { kind: "loading" } : { kind: "guest" },
   );
 
+  const readVersion = useRef(0);
   const refetch = useCallback(async () => {
+    const version = ++readVersion.current;
+    const isCurrent = () => version === readVersion.current;
     if (IS_LOCAL_LEARN || !isConnected || !address) {
       setState({ kind: "guest" });
       return;
@@ -88,7 +91,7 @@ export function usePeonesBalance(
     } catch {
       // Defensive: an invalid address from wagmi would be a bug, but
       // we surface as error instead of throwing into the render.
-      setState({ kind: "error" });
+      if (isCurrent()) setState({ kind: "error" });
       return;
     }
 
@@ -98,14 +101,15 @@ export function usePeonesBalance(
     try {
       res = await doFetch(
         `/api/peones/balance?wallet=${encodeURIComponent(wallet)}`,
+        { cache: "no-store" },
       );
     } catch {
-      setState({ kind: "error" });
+      if (isCurrent()) setState({ kind: "error" });
       return;
     }
 
     if (!res.ok) {
-      setState({ kind: "error" });
+      if (isCurrent()) setState({ kind: "error" });
       return;
     }
 
@@ -118,10 +122,11 @@ export function usePeonesBalance(
     try {
       json = await res.json();
     } catch {
-      setState({ kind: "error" });
+      if (isCurrent()) setState({ kind: "error" });
       return;
     }
 
+    if (!isCurrent()) return;
     setState({
       kind: "success",
       balance: Number(json.balance ?? 0),
@@ -138,6 +143,7 @@ export function usePeonesBalance(
   // (lenient IP bucket).
   useEffect(() => {
     if (!IS_LOCAL_LEARN) void refetch();
+    return () => { readVersion.current += 1; };
   }, [refetch]);
 
   // Balance-change bus (Peones V1 UX, 2026-07-21). Still no interval —

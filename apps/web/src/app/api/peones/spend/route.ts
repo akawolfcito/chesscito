@@ -131,7 +131,8 @@ function parseAndValidate(body: unknown): ParseResult {
   ) {
     return { ok: false, error: "invalid_idempotency_key" };
   }
-  if (!hasSpendIdempotencyPrefix(target, idempotencyKey)) {
+  if (!hasSpendIdempotencyPrefix(target, idempotencyKey) ||
+      (target === "hint" && idempotencyKey !== `spend:hint:${wallet}:${targetId}`)) {
     return { ok: false, error: "invalid_idempotency_key" };
   }
 
@@ -191,9 +192,10 @@ export async function POST(req: Request) {
   //
   //     Only a boolean and the target are recorded — never the token, never the
   //     wallet.
+  const requireSession = target === "hint" || isSpendSessionRequired();
   log.info("spend_session_token", {
     present: readSpendBearerToken(req) !== null,
-    enforced: isSpendSessionRequired(),
+    enforced: requireSession,
     target,
   });
 
@@ -205,7 +207,7 @@ export async function POST(req: Request) {
   //     the route keeps its legacy behaviour, so the token-carrying client can
   //     ship first (see spend-session-guard + docs/security/2026-08-10-...).
 
-  if (isSpendSessionRequired()) {
+  if (requireSession) {
     const sessionToken = readSpendBearerToken(req);
     const resolved = await resolveSpendSessionWallet(
       supabase,
@@ -246,7 +248,9 @@ export async function POST(req: Request) {
   //      decides bypass; we evaluate exclusively server-side. Most
   //      users are free → `resolveProBypass` short-circuits on the
   //      isProActive Redis read without touching Supabase.
-  const bypassEvaluation = await resolveProBypass(wallet, target, today);
+  const bypassEvaluation = target === "hint"
+    ? { apply: false, proActive: false } as const
+    : await resolveProBypass(wallet, target, today);
   const applyProBypass = bypassEvaluation.apply;
 
   // 11. RPC with server-resolved bypass flag.
@@ -293,7 +297,8 @@ export async function POST(req: Request) {
 
   // 14. Map RPC row → response.
   const row = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
-  if (!row) {
+  if (!row || (target === "hint" &&
+      (Number(row.debited) !== amount || row.pro_bypass_applied || row.ledger_id == null))) {
     log.error("rpc_empty_row", { wallet, target });
     return NextResponse.json(
       { error: "ledger_write_failed" },

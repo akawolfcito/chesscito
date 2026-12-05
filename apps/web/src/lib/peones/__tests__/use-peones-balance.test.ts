@@ -79,6 +79,7 @@ describe("usePeonesBalance — connected success", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(fetchImpl).toHaveBeenCalledWith(
       `/api/peones/balance?wallet=${encodeURIComponent(W)}`,
+      { cache: "no-store" },
     );
 
     expect(result.current.state).toEqual({
@@ -88,6 +89,21 @@ describe("usePeonesBalance — connected success", () => {
       dailyCap: 10,
       lastEventAt: "2026-06-07T10:00:00Z",
     });
+  });
+
+  it("keeps the confirmed balance when an earlier read resolves last", async () => {
+    useAccountMock.mockReturnValue({ isConnected: true, address: W });
+    let resolveInitial!: (response: Response) => void;
+    const initial = new Promise<Response>((resolve) => { resolveInitial = resolve; });
+    const fetchImpl = vi.fn()
+      .mockReturnValueOnce(initial)
+      .mockResolvedValueOnce(jsonResponse({ balance: 174 }));
+    const { result } = renderHook(() => usePeonesBalance({ fetchImpl }));
+
+    act(() => dispatchPeonesChange("hint"));
+    await waitFor(() => expect(result.current.state).toMatchObject({ balance: 174 }));
+    await act(async () => resolveInitial(jsonResponse({ balance: 175 })));
+    expect(result.current.state).toMatchObject({ balance: 174 });
   });
 
   it("falls back to dailyCap=PEONES_DAILY_CAP when the response omits it", async () => {

@@ -53,10 +53,11 @@ const mockedSupabase = vi.mocked(getSupabaseServer);
 const mockedResolveBypass = vi.mocked(resolveProBypass);
 
 const W = "0xabcdef0123456789abcdef0123456789abcdef01";
+const HINT_SESSION = "a".repeat(64);
 
 function makeRequest(
   body: unknown | string,
-  extraHeaders: Record<string, string> = {},
+  extraHeaders: Record<string, string> = { authorization: `Bearer ${HINT_SESSION}` },
 ): Request {
   return new Request("http://localhost/api/peones/spend", {
     method: "POST",
@@ -68,7 +69,7 @@ function makeRequest(
 function baseBody(over: Partial<Record<string, unknown>> = {}) {
   return {
     wallet: W,
-    amount: 2,
+    amount: 1,
     target: "hint",
     targetId: "rook:r-1:3",
     idempotencyKey: `spend:hint:${W}:rook:r-1:3`,
@@ -110,7 +111,16 @@ function buildSupabaseMock(opts: {
       },
     );
   });
-  const client = { rpc } as unknown as ReturnType<typeof getSupabaseServer>;
+  const read = {
+    select: () => read,
+    eq: () => read,
+    maybeSingle: async () => ({
+      data: { wallet: W, surface: "learn", expires_at: new Date(Date.now() + 60000).toISOString(),
+        revoked_at: null, authorized_at: new Date().toISOString() },
+      error: null,
+    }),
+  };
+  const client = { rpc, from: () => read } as unknown as ReturnType<typeof getSupabaseServer>;
   return { client, captured, rpc };
 }
 
@@ -191,7 +201,7 @@ describe("POST /api/peones/spend — validation", () => {
   // remembers yesterday's cheaper prices must be refused rather than
   // charged the old amount.
   it.each([
-    { target: "hint", stale: 1, key: `spend:hint:${W}:rook:r-1:3`, id: "rook:r-1:3" },
+    { target: "hint", stale: 2, key: `spend:hint:${W}:rook:r-1:3`, id: "rook:r-1:3" },
     { target: "coach", stale: 1, key: `spend:coach:${W}:g-1`, id: "g-1" },
     { target: "shield", stale: 2, key: `spend:shield:${W}:7`, id: "7" },
   ])(
@@ -241,7 +251,7 @@ describe("POST /api/peones/spend — infra", () => {
 });
 
 describe("POST /api/peones/spend — happy paths", () => {
-  it("hint: calls RPC with amount=2 (Economy V1 price) and p_apply_pro_bypass=false", async () => {
+  it("hint: calls RPC with amount=1 and p_apply_pro_bypass=false", async () => {
     const { client, captured } = buildSupabaseMock({});
     mockedSupabase.mockReturnValue(client);
 
@@ -251,7 +261,7 @@ describe("POST /api/peones/spend — happy paths", () => {
     expect(captured.length).toBe(1);
     expect(captured[0]).toMatchObject({
       p_wallet: W,
-      p_amount: 2,
+      p_amount: 1,
       p_target: "hint",
       p_target_id: "rook:r-1:3",
       p_apply_pro_bypass: false,
@@ -262,7 +272,7 @@ describe("POST /api/peones/spend — happy paths", () => {
       wallet: W,
       target: "hint",
       targetId: "rook:r-1:3",
-      requested: 2,
+      requested: 1,
       debited: 1,
       newBalance: 9,
       ledgerId: 42,
@@ -445,7 +455,7 @@ describe("POST /api/peones/spend — PRO bypass (Sprint 4 commit G)", () => {
     const { client, captured } = buildSupabaseMock({});
     mockedSupabase.mockReturnValue(client);
 
-    const res = await POST(makeRequest(baseBody()));
+    const res = await POST(makeRequest(baseBody({ target: "shield", amount: 5, targetId: "7", idempotencyKey: `spend:shield:${W}:7` })));
     expect(res.status).toBe(200);
     expect(captured[0]?.p_apply_pro_bypass).toBe(false);
     const body = await res.json();
@@ -477,7 +487,7 @@ describe("POST /api/peones/spend — PRO bypass (Sprint 4 commit G)", () => {
     });
     mockedSupabase.mockReturnValue(client);
 
-    const res = await POST(makeRequest(baseBody()));
+    const res = await POST(makeRequest(baseBody({ target: "shield", amount: 5, targetId: "7", idempotencyKey: `spend:shield:${W}:7` })));
     expect(res.status).toBe(200);
     expect(captured[0]?.p_apply_pro_bypass).toBe(true);
 
@@ -499,7 +509,7 @@ describe("POST /api/peones/spend — PRO bypass (Sprint 4 commit G)", () => {
     const { client, captured } = buildSupabaseMock({});
     mockedSupabase.mockReturnValue(client);
 
-    const res = await POST(makeRequest(baseBody()));
+    const res = await POST(makeRequest(baseBody({ target: "shield", amount: 5, targetId: "7", idempotencyKey: `spend:shield:${W}:7` })));
     expect(res.status).toBe(200);
     expect(captured[0]?.p_apply_pro_bypass).toBe(false);
 
@@ -536,7 +546,7 @@ describe("POST /api/peones/spend — PRO bypass (Sprint 4 commit G)", () => {
     // No shipped target carries an unlimited quota today, so this
     // exercises the response mapping (Infinity → null) via the resolver
     // mock rather than via a specific target.
-    const res = await POST(makeRequest(baseBody()));
+    const res = await POST(makeRequest(baseBody({ target: "shield", amount: 5, targetId: "7", idempotencyKey: `spend:shield:${W}:7` })));
     expect(res.status).toBe(200);
     expect(captured[0]?.p_apply_pro_bypass).toBe(true);
 
@@ -631,7 +641,7 @@ describe("POST /api/peones/spend — caller authorization (flag ON)", () => {
     const { client, captured } = buildSupabaseWithSession(activeSession);
     mockedSupabase.mockReturnValue(client);
 
-    const res = await POST(makeRequest(baseBody()));
+    const res = await POST(makeRequest(baseBody(), {}));
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: "unauthorized" });
     expect(captured.length).toBe(0); // debit never attempted

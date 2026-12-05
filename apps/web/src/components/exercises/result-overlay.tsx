@@ -677,20 +677,20 @@ export function BadgeEarnedPrompt({
 
           <StarsRow totalStars={totalStars} maxStars={maxPossibleStars} staggered />
 
-          {!IS_LOCAL_LEARN && (
-          <ShareRow
-            variant="badge"
-            pieceType={pieceType}
-            totalStars={totalStars}
-            maxPossibleStars={maxPossibleStars}
-          />
-          )}
         </div>
 
         <div className="flex flex-col items-center gap-2">
           <PrincipalButton size="medium" onClick={handleContinue}>
             {tBadge("continue")}
           </PrincipalButton>
+          {!IS_LOCAL_LEARN && (
+            <ShareRow
+              variant="badge"
+              pieceType={pieceType}
+              totalStars={totalStars}
+              maxPossibleStars={maxPossibleStars}
+            />
+          )}
         </div>
 
         {!IS_LOCAL_LEARN && (
@@ -740,6 +740,7 @@ type PieceCompletePromptProps = {
    *  yet). Arena stays available as a secondary text-link in this
    *  branch (`tryArenaSecondary`). */
   onChoosePiece?: () => void;
+  onBackToHub?: () => void;
 };
 
 export function PieceCompletePrompt({
@@ -754,6 +755,7 @@ export function PieceCompletePrompt({
   onPracticeAgain,
   onTryLabyrinth,
   onChoosePiece,
+  onBackToHub,
 }: PieceCompletePromptProps) {
   const tComplete = useTranslations("PIECE_COMPLETE_COPY");
   const tLab = useTranslations("LABYRINTH_COPY");
@@ -825,14 +827,15 @@ export function PieceCompletePrompt({
           label: tComplete("nextPiece", { piece: tPiece(nextPiece) }),
           handler: onNextPiece,
         }
+      : onBackToHub
+        ? { label: tComplete("backToHub"), handler: onBackToHub }
       : onChoosePiece
         ? { label: tComplete("choosePiece"), handler: onChoosePiece }
         : { label: tComplete("tryArena"), handler: onArena };
 
   const arenaIsPrimary = primaryCTA.handler === onArena;
-  const showArenaSecondary = !nextPiece && !arenaIsPrimary;
+  const showArenaSecondary = !onBackToHub && !nextPiece && !arenaIsPrimary;
   const showNextPieceSecondary = Boolean(onTryLabyrinth && nextPiece);
-  const showCoachHint = nextPiece != null;
 
   /* ⛔ The title names the piece now. It is ONE field for FOUR states, and the
    * old fixed string ("All Exercises Complete!") was false in three of them —
@@ -895,6 +898,19 @@ export function PieceCompletePrompt({
             >
               {tComplete("nextPiece", { piece: tPiece(nextPiece) })}
             </button>
+          )}
+
+          {onBackToHub && (
+            <>
+              <button type="button" className="arena-result-secondary-action" onClick={() => handleAction(onPracticeAgain)}>
+                {tComplete("practiceAgain")}
+              </button>
+              {primaryCTA.handler !== onBackToHub && (
+                <button type="button" className="arena-result-back-link" onClick={() => handleAction(onBackToHub)}>
+                  {tComplete("backToHub")}
+                </button>
+              )}
+            </>
           )}
 
           {showArenaSecondary && (

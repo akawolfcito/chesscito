@@ -40,8 +40,8 @@ it("keeps the guest's BONUS and player ID when Google linking creates a Learn ba
   });
   const account = localStore();
   vi.mocked(openAndroidProgress)
-    .mockResolvedValueOnce(guest as Awaited<ReturnType<typeof openAndroidProgress>>)
-    .mockResolvedValueOnce(account as Awaited<ReturnType<typeof openAndroidProgress>>);
+    .mockResolvedValueOnce(guest as unknown as Awaited<ReturnType<typeof openAndroidProgress>>)
+    .mockResolvedValueOnce(account as unknown as Awaited<ReturnType<typeof openAndroidProgress>>);
   vi.mocked(createClient).mockReturnValue({
     auth: {
       async getSession() {

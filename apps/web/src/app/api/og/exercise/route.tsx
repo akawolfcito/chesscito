@@ -57,7 +57,7 @@ export async function GET(req: Request) {
   // template. Daily keeps its own bespoke layout below.
   const card =
     type !== "daily"
-      ? ogExerciseCardCopy(type as OgExerciseAchievementType, PIECE_LABEL[piece], stars)
+      ? ogExerciseCardCopy(type as OgExerciseAchievementType, PIECE_LABEL[piece], stars, maxStars)
       : null;
 
   // PNG (RGBA). WebP rendered empty in Satori; PNGs work after the

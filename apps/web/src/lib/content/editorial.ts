@@ -341,6 +341,7 @@ export const RESULT_OVERLAY_COPY = {
 } as const;
 
 export const PIECE_COMPLETE_COPY = {
+    backToHub: "Back to Learn",
   /** ⛔ NAMES THE PIECE, because ONE title serves FOUR states and the old one
    *  lied in three of them. "All Exercises Complete!" sat above "Keep going.
    *  Completing more exercises earns your badge!" at 9/30, and above "The
@@ -1519,6 +1520,7 @@ export const DUEL_COPY = {
 } as const;
 
 export const EXERCISE_DRAWER_COPY = {
+    progressionLocked: "Complete the preceding exercises to unlock this one.",
   bonusUnlocked: "Bonus unlocked",
   title: "Exercises",
   progressLabel: (earned: number, max: number) => `${earned}/${max}`,
@@ -4082,7 +4084,7 @@ export const PEONES_HINT_COPY = {
   progressivePurchase: "Unlock three hints for this attempt.",
   getPeones: "Get Peones",
   getPeonesForHint: "Get Peones for a hint",
-  button: "Hint \u00b7 2 Peones",
+  button: "Hint \u00b7 {cost} Peón",
   /** Nano label under the action-row pin (founder 2026-06-11: HINT
    *  sits in the dock action row like SAVE/CLAIM). Cost detail stays
    *  in `button`, which becomes the aria-label. */
@@ -4093,7 +4095,7 @@ export const PEONES_HINT_COPY = {
    *  line in roughly the same width as the idle button.
    *  Cost-explicit per the D1 quota-comms direction (2026-06-11):
    *  tells the player WHAT is missing, not just that something is. */
-  insufficient: "Need 2 Peones",
+  insufficient: "Not enough Peones",
   /** No computable first step for this exercise — the pin renders dead
    *  and no spend is issued. Distinct from `error` (which means the
    *  spend was attempted and failed): here nothing was ever charged. */
@@ -4138,9 +4140,9 @@ export const GET_PEONES_COPY = {
   newBalance: "New balance: {balance}",
   /** Names available uses. A first-time buyer has no model of where
    *  Peones go, and the purchase reads as abstract without it. */
-  usage: "Use Peones for hints and shield rescues.",
-  hintPurpose: "Unlock hints for {cost} Peones. Top up, then return to this exercise.",
-  hintReady: "Your Peones are ready. Return to your exercise and tap Hint to use {cost} Peones.",
+  usage: "Use Peones for exercise hints and streak protection.",
+  hintPurpose: "Unlock three hints for {cost} Peón. Top up, then return to this exercise.",
+  hintReady: "Your Peones are ready. Return to your exercise and tap Hint to use {cost} Peón.",
   backToExercise: "Back to exercise",
   duplicate: "Already credited (no double charge)",
   done: "Done",

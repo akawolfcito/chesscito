@@ -236,17 +236,8 @@ import {
   buildContentId,
   recordExtraConsumed,
   getDailySession,
-  getUsedCount,
-  isAtFreeLimit,
-  isAtHardMax,
   isSessionOver,
-  shouldFreezeScoring,
 } from "@/lib/daily/session-quota";
-import { isCompletedToday, todayUtc } from "@/lib/daily/progress";
-import { useStreakNudge } from "@/lib/daily/use-streak-nudge";
-import { StreakNudgeScreen } from "@/components/daily/streak-nudge-screen";
-import { subscribeToDailySessionChanges } from "@/lib/daily/session-events";
-import { DailyLimitBanner } from "@/components/daily/daily-limit-banner";
 import {
   canMountTrainingContent,
   isContentAccessPending,
@@ -430,6 +421,7 @@ export function ExercisesScreen({
   initialPiece = "rook",
   initialAction,
   initialSheet,
+  slot,
   initialContentId,
   initialContentOrigin = "exercise_path",
   initialContentBypassLock = false,
@@ -522,7 +514,7 @@ export function ExercisesScreen({
   const signOut = useWalletSignOut();
   const { switchChain } = useSwitchChain();
   const { isMiniPay } = useMiniPay();
-  const progressiveHints = (IS_LOCAL_LEARN || isMiniPay) && CHESSCITO_LITE_MODE;
+  const progressiveHints = CHESSCITO_LITE_MODE;
   const tHintBoard = useTranslations("BOARD_HINT_COPY");
   // `isPending` is no longer read: `useOnChainWrite` owns the busy state for
   // both writes, and it stays busy through confirmation, not just signing.
@@ -834,36 +826,6 @@ export function ExercisesScreen({
   // SSR hydration guard for WP CTA (spec P0-4)
   useEffect(() => { setWpMounted(true); }, []);
 
-  type QuotaDisplayState = {
-    isAtLimit: boolean;
-    isHardMax: boolean;
-    consumedContentIds: string[];
-  } | null;
-  const [quotaDisplayState, setQuotaDisplayState] = useState<QuotaDisplayState>(null);
-  /* The ONE producer of the quota state, and therefore the only thing standing
-   * between the player and unlimited fresh content: it feeds both the banner
-   * and the drawer's `quotaState`, and nothing else computes them.
-   *
-   * `CHESSCITO_LITE_MODE` is the whole condition. It used to also carry
-   * `|| isFreeSlot`, which turned the gate off for the entire mounted session
-   * whenever the URL said `?slot=daily` — the hub's primary CTA. One `return`
-   * here was the difference between a 10-exercise day and a 64-exercise one. */
-  useEffect(() => {
-    if (!CHESSCITO_LITE_MODE) return;
-    function read() {
-      const s = getDailySession();
-      const atFreeLimit = isAtFreeLimit(s);
-      const atHardMax = isAtHardMax(s);
-      setQuotaDisplayState(
-        atFreeLimit || atHardMax
-          ? { isAtLimit: true, isHardMax: atHardMax, consumedContentIds: s.consumedContentIds }
-          : null,
-      );
-    }
-    read();
-    return subscribeToDailySessionChanges(read);
-  }, []);
-
   /** Modal trap fix: when the global ResultOverlay opens (success OR
    *  error) while a Radix dock sheet is still mounted, Radix's modal
    *  mode sets pointer-events: none on its siblings, blocking every
@@ -932,7 +894,7 @@ export function ExercisesScreen({
     [],
   );
   const rotationOptions = useMemo(
-    () => ({ enabled: !IS_LOCAL_LEARN && ENABLE_EXERCISE_ROTATION, dateUtc: rotationDateUtc }),
+    () => ({ enabled: !CHESSCITO_LITE_MODE && !IS_LOCAL_LEARN && ENABLE_EXERCISE_ROTATION, dateUtc: rotationDateUtc }),
     [rotationDateUtc],
   );
   const {
@@ -949,7 +911,7 @@ export function ExercisesScreen({
     goToExercise,
     attemptSeq,
     incrementAttemptSeq,
-  } = useExerciseProgress(selectedPiece, rotationOptions);
+  } = useExerciseProgress(selectedPiece, rotationOptions, slot === "curriculum");
 
   /** The progression milestone machine. Drained BEFORE the daily-limit guard
    *  is ever consulted: the player who burns the quota while struggling gets
@@ -1072,7 +1034,7 @@ export function ExercisesScreen({
   // suspension can only be MORE conservative, and it is in scope
   // before the labyrinth list derivations below.
   useRotationSteering({
-    enabled: ENABLE_EXERCISE_ROTATION,
+    enabled: rotationOptions.enabled,
     visibleExerciseIds,
     currentExerciseId: currentExercise.id,
     piece: selectedPiece,
@@ -1678,16 +1640,6 @@ export function ExercisesScreen({
   // bumpStreak/resetStreak in the success / skip paths.
   const streakCount = useStreak();
 
-  // The daily-streak nudge. It arms on a solve and pays on the way OUT, so
-  // nothing it does competes with the celebration chain. `isOverlayOpen` is
-  // belt and braces: by the time an exit is possible the queue has drained.
-  const streakNudge = useStreakNudge({
-    getToday: () => todayUtc(),
-    isDailySolvedToday: () => isCompletedToday(),
-    isOverlayOpen: celebration.current !== null || labyrinthCompleted !== null,
-    onOpenDaily: () => router.push("/exercises?slot=daily"),
-  });
-
   // Welcome Pack hook — wired so the ShopSheet on this route can
   // render the pinned tile. exercises-screen mounts <ShopSheet>
   // directly (NOT via useShopSheetState), so we duplicate the
@@ -1934,14 +1886,6 @@ export function ExercisesScreen({
       hapticSuccess();
       // Read BEFORE `completeExercise` writes the new record over it.
       setSweepPreviousBest(progress.bestMoves?.[currentExercise.id]);
-      // Session-over freeze: once the daily limit is reached the player can
-      // keep replaying completed exercises as practice, but no stars are
-      // persisted. A fresh solve always persists — see shouldFreezeScoring.
-      const scoringFrozen = shouldFreezeScoring(
-        CHESSCITO_LITE_MODE,
-        getDailySession(),
-        isReplay,
-      );
       // Compute earned stars + bump streak BEFORE setPhase so the
       // WELL DONE PhaseFlash sees both on its first render.
       //
@@ -1969,19 +1913,14 @@ export function ExercisesScreen({
        * the pill (`showStarPill` requires > 0). */
       const starsThisRun = gradeExerciseRun(movesCount, currentExercise);
       const bestStarsBeforeRun = progress.stars[currentExercise.id] ?? 0;
-      setLastEarnedStars(
-        scoringFrozen ? 0 : Math.max(0, starsThisRun - bestStarsBeforeRun),
-      );
+      setLastEarnedStars(Math.max(0, starsThisRun - bestStarsBeforeRun));
       if (!isReplay) {
         bumpStreak();
       }
       setPhase("success");
       const elapsed = timerStart.current > 0 ? Date.now() - timerStart.current : 1000;
       setElapsedMs(elapsed);
-      // Frozen replays still flash WELL DONE but do not persist stars.
-      if (!scoringFrozen) {
-        completeExercise(movesCount);
-      }
+      completeExercise(movesCount);
 
       // Slice 3 — assembler 1 of 3. Reported unconditionally: an attempt is
       // something that HAPPENED, so a frozen replay and a run that beat
@@ -1997,13 +1936,7 @@ export function ExercisesScreen({
 
       // B2.3a: track extra content consumption (Lite-only; idempotent).
       if (CHESSCITO_LITE_MODE) {
-        const session = recordExtraConsumed(
-          buildContentId("exercise", selectedPiece, currentExercise.id),
-        );
-        // Arm the streak nudge off the SAME ledger, which is already
-        // idempotent per content id per UTC day. A replay therefore leaves
-        // the count where it was and arms nothing new.
-        streakNudge.armOnSolve(getUsedCount(session));
+        recordExtraConsumed(buildContentId("exercise", selectedPiece, currentExercise.id));
       }
 
       // ── Evaluation order, steps 1 → 4 ────────────────────────────────
@@ -2017,10 +1950,8 @@ export function ExercisesScreen({
       {
         const earnedStars = gradeExerciseRun(movesCount, currentExercise);
         const previousBest = progress.stars[currentExercise.id] ?? 0;
-        const starsAfterSolve = scoringFrozen
-          ? progress.stars
-          : withBestStars(progress.stars, currentExercise.id, earnedStars);
-        if (!scoringFrozen) addNetStars(previousBest, earnedStars);
+        const starsAfterSolve = withBestStars(progress.stars, currentExercise.id, earnedStars);
+        addNetStars(previousBest, earnedStars);
         const steps = resolveMilestones(starsAfterSolve);
         // The badge moment has exactly ONE owner. When this solve made the
         // machine emit `piece-badge-eligible` (as its own step, or absorbed
@@ -2118,8 +2049,6 @@ export function ExercisesScreen({
            mini-games when they are visible, and an auto-jump starts them
            without visibility. Restoring it is a one-line revert to
            `getLabyrinthForAutoAdvance` — see the note in lib/training/path.ts. */
-        if (rookJourney && (isLastExercise || exerciseTargets(currentExercise).length > 1)
-          && continueRookJourneyRef.current()) return;
         if (!isLastExercise) {
           advanceExercise();
           resetBoard();
@@ -3712,7 +3641,7 @@ export function ExercisesScreen({
    *  once or return to the locked Path. They never open checkout. */
   useEffect(() => {
     const directContentId = initialContentRequestRef.current;
-    const contentId = directContentId ?? readLastTrainingContentId(selectedPiece);
+    const contentId = directContentId ?? (CHESSCITO_LITE_MODE ? undefined : readLastTrainingContentId(selectedPiece));
     if (!contentId) return;
     const requestKey = `${selectedPiece}:${contentId}`;
     if (implicitContentRequestRef.current === requestKey) return;
@@ -3761,7 +3690,7 @@ export function ExercisesScreen({
 
   const continueRookJourneyRef = useRef<() => boolean>(() => false);
   continueRookJourneyRef.current = () => {
-    if (!rookJourney || !nextChallenge || isSessionOver(getDailySession())) return false;
+    if (!rookJourney || !nextChallenge) return false;
     const settlement = requestTrainingContent(nextChallenge.id, "automatic");
     if (settlement.action !== "start") return false;
     setPhase("ready");
@@ -4189,9 +4118,7 @@ export function ExercisesScreen({
             variant="back-control"
             title={tDrawer("title")}
             back={{
-              // Exit #1 of the flow. The nudge may DEFER this push and
-              // complete it on dismiss; it never cancels it.
-              onClick: () => streakNudge.interceptExit(() => router.push("/")),
+              onClick: () => router.push("/"),
               label: tStatus("backLabel"),
             }}
             trailingControl={
@@ -4243,16 +4170,6 @@ export function ExercisesScreen({
             }
           />
         </div>
-        {/* Step 7 of the evaluation order: the session limit is consulted ONLY
-         *  once every pending recognition has drained. The wall never arrives
-         *  before the praise — a player who burns the quota while struggling
-         *  gets the celebration, not the paywall. */}
-        {celebration.current === null && quotaDisplayState?.isAtLimit && (
-          <DailyLimitBanner
-            isHardMax={quotaDisplayState.isHardMax}
-            onBack={() => router.push("/")}
-          />
-        )}
         {/* ⛔ ACÁ NO VA NINGUNA SUPERFICIE DE GUARDADO. (2026-08-09)
             Vivió un banner de cola de intentos entre el 2026-07-28 y hoy. Se
             eliminó por decisión del founder, y el motivo no es estético: pedir
@@ -4265,21 +4182,7 @@ export function ExercisesScreen({
             Spec: docs/specs/2026-08-09-attempt-save-never-ambushes-v3.md §4 */}
         <MissionPanelCandy
           selectedPiece={selectedPiece}
-          /* The piece chip opens the piece's PATH, not the Badges sheet.
-           *
-           * It pointed at Badges because that sheet doubles as the piece
-           * SELECTOR — but the dock's BADGES item already opens the very same
-           * sheet, so the chip was a second door to one room while the thing it
-           * actually names (this piece's path) was reached from the star chip
-           * instead. Nothing is lost: choosing a piece still lives one tap away
-           * in the dock. The star chip keeps its numbers and stops being a door
-           * (`showTrigger={false}` below).
-           *
-           * Routed through the SAME streak-nudge intercept the drawer's own
-           * trigger used, so the exit it guards still fires from this entry. */
-          onOpenPieceSheet={() =>
-            streakNudge.interceptExit(() => setExerciseDrawerOpen(true))
-          }
+          onOpenPieceSheet={() => setExerciseDrawerOpen(true)}
           pieceProgress={badgeProgress}
           phase={storeOpen ? "ready" : phase}
           awaitTapToContinue={awaitFlashTap}
@@ -4409,7 +4312,7 @@ export function ExercisesScreen({
               />
             ) : null) : activeLabyrinth || phase !== "ready" ? null : (
               <ExerciseHint
-                key={`${isConnected ? address ?? "" : ""}:${selectedPiece}:${currentExercise.id}:${attemptSeq}`}
+                key={`${isConnected ? address ?? "" : ""}:${hintRun}:${attemptSeq}`}
                 piece={selectedPiece}
                 exerciseId={currentExercise.id}
                 // Sprint 5 commit E — consume the live attemptSeq from
@@ -4522,7 +4425,7 @@ export function ExercisesScreen({
               </div>
             ) : contextAction === null &&
               nextChallenge &&
-              (showLanePathRows || (rookJourney && !quotaDisplayState?.isAtLimit)) &&
+              (showLanePathRows || rookJourney) &&
               !effectiveLabyrinthMode ? (
               // Slice 3D — the next challenge comes to the player: when
               // the slot is otherwise idle and the path recommends an
@@ -4668,20 +4571,13 @@ export function ExercisesScreen({
               // above owns opening the path.
               showTrigger={false}
               open={exerciseDrawerOpen}
-              // Exit #2: opening the drawer to pick what is next is the other
-              // decision moment. Closing it is not an exit and passes through.
-              onOpenChange={(open) => {
-                if (!open) {
-                  setExerciseDrawerOpen(false);
-                  return;
-                }
-                streakNudge.interceptExit(() => setExerciseDrawerOpen(true));
-              }}
+              onOpenChange={setExerciseDrawerOpen}
               piece={selectedPiece}
               exercises={catalog[selectedPiece]}
               stars={progress.stars}
               activeIndex={currentExerciseIndex}
               totalStars={totalStars}
+              maxPossibleStars={maxPossibleStars}
               onNavigate={handleExerciseNavigate}
               androidBonuses={IS_LOCAL_LEARN ? {
                 isUnlocked: isAndroidBonusUnlocked,
@@ -4703,15 +4599,6 @@ export function ExercisesScreen({
               onLabyrinthSelect={handleLabyrinthSelect}
               labyrinthAccess={labyrinthAccess}
               onTrainingPassUnlock={IS_LOCAL_LEARN ? undefined : () => setActiveDockTab("shop")}
-              quotaState={
-                quotaDisplayState?.isAtLimit
-                  ? {
-                      isAtLimit: true,
-                      consumedContentIds: quotaDisplayState.consumedContentIds,
-                      piece: selectedPiece,
-                    }
-                  : null
-              }
               badgeClaimable={!IS_LOCAL_LEARN && badgeEarned && !hasClaimedBadge && !justClaimed[selectedPiece]}
               onClaimBadge={() => void handleClaimBadge()}
             />
@@ -4885,6 +4772,7 @@ export function ExercisesScreen({
               if (nextPiece) setSelectedPiece(nextPiece);
               resetBoard();
             }}
+            onBackToHub={CHESSCITO_LITE_MODE ? () => router.push("/") : undefined}
             onArena={() => {
               setShowPieceComplete(false);
               window.location.href = "/arena?fresh=1";
@@ -5182,14 +5070,6 @@ export function ExercisesScreen({
           onSaveOnChain={() => void handleSaveScoreOnChain()}
           isSavingOnChain={saveWrite.isBusy}
         />)}
-        {/* Last in the tree on purpose: it only ever appears once every other
-            surface is done, on the way out of the flow. */}
-        {streakNudge.visible && (
-          <StreakNudgeScreen
-            onDismiss={streakNudge.handleDismiss}
-            onOpenDaily={streakNudge.handleOpenDaily}
-          />
-        )}
       </div>
     </div>
   );

@@ -35,6 +35,7 @@ export function ogExerciseCardCopy(
   type: OgExerciseAchievementType,
   pieceLabel: string,
   stars: number,
+  maxStars?: number,
 ): OgExerciseCardCopy {
   switch (type) {
     case "badge-earned":
@@ -48,7 +49,7 @@ export function ogExerciseCardCopy(
       return {
         eyebrow: "SCORE SAVED",
         title: "On the leaderboard",
-        tagline: `${stars}/15 stars. Can you beat it?`,
+        tagline: `${stars}${maxStars === undefined ? "" : `/${maxStars}`} stars. Can you beat it?`,
         footer: FOOTER_LEADERBOARD,
       };
     case "piece-complete":

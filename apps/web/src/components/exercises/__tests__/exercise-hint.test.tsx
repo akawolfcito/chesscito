@@ -47,14 +47,14 @@ describe("ExerciseHint top-up recovery", () => {
       firstStep: STEP, submitImpl: submit, onReveal: reveal };
     const view = render(<ExerciseHint {...props} />);
     expect(mocks.rail).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Hint · 2 Peones" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint · 1 Peón" }));
     const topUp = await screen.findByRole("button", { name: "Get Peones for a hint" });
     expect(topUp).toBeEnabled();
     expect(mocks.rail).not.toHaveBeenCalled();
     expect(reveal).not.toHaveBeenCalled();
 
     fireEvent.click(topUp);
-    expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("Unlock hints for 2 Peones");
+    expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("Unlock three hints for 1 Peón");
     expect(submit).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByTestId("get-peones-pay"));
     expect(mocks.pay).toHaveBeenCalledTimes(1);
@@ -64,7 +64,7 @@ describe("ExerciseHint top-up recovery", () => {
       result: { peonesCredited: 25, newBalance: 25, duplicate: false },
     });
     view.rerender(<ExerciseHint {...props} />);
-    expect(screen.getByTestId("get-peones-usage")).toHaveTextContent("tap Hint to use 2 Peones");
+    expect(screen.getByTestId("get-peones-usage")).toHaveTextContent("tap Hint to use 1 Peón");
     expect(submit).toHaveBeenCalledTimes(1);
     expect(reveal).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Back to exercise" }));
@@ -72,25 +72,25 @@ describe("ExerciseHint top-up recovery", () => {
     expect(mocks.pay).toHaveBeenCalledTimes(1);
 
     submit.mockResolvedValue({ kind: "success", wallet: "0x1111111111111111111111111111111111111111",
-      target: "hint", targetId: "rook:r-1:3", requested: 2, debited: 2, newBalance: 23,
+      target: "hint", targetId: "rook:r-1:3", requested: 1, debited: 1, newBalance: 23,
       attestationHash: "test", ledgerId: 1, duplicate: false, proBypassApplied: false,
       quotaUsed: null, quotaLimit: null } satisfies PeonesSpendResult);
-    fireEvent.click(screen.getByRole("button", { name: "Hint · 2 Peones" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint · 1 Peón" }));
     await waitFor(() => expect(reveal).toHaveBeenCalledWith(STEP));
     expect(submit).toHaveBeenCalledTimes(2);
     expect(submit.mock.calls[1][0].idempotencyKey).toBe(submit.mock.calls[0][0].idempotencyKey);
-    expect(submit.mock.calls[1][0].targetId).toBe("rook:r-1:3");
+    expect(submit.mock.calls[1][0].targetId).toBe(submit.mock.calls[0][0].targetId);
   });
 
   it("allows closing an unpaid checkout and retrying the same hint", async () => {
     const submit = vi.fn().mockResolvedValue(insufficient);
     render(<ExerciseHint piece="rook" exerciseId="r-1" firstStep={STEP} submitImpl={submit} />);
-    fireEvent.click(screen.getByRole("button", { name: "Hint · 2 Peones" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint · 1 Peón" }));
     fireEvent.click(await screen.findByRole("button", { name: "Get Peones for a hint" }));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(mocks.pay).not.toHaveBeenCalled();
     expect(submit).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Hint · 2 Peones" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint · 1 Peón" }));
     await screen.findByRole("button", { name: "Get Peones for a hint" });
     expect(submit).toHaveBeenCalledTimes(2);
   });
@@ -109,7 +109,7 @@ describe("ExerciseHint top-up recovery", () => {
     const props = { piece: "rook" as const, exerciseId: "r-1", firstStep: STEP,
       submitImpl: submit, onReveal: reveal };
     const view = render(<ExerciseHint {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "Hint · 2 Peones" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint · 1 Peón" }));
     fireEvent.click(await screen.findByRole("button", { name: "Get Peones for a hint" }));
     fireEvent.click(screen.getByTestId("get-peones-pay"));
     mocks.rail.mockReturnValue({ available: true, phase: "error", errorReason: "user_rejected",
@@ -125,7 +125,7 @@ describe("ExerciseHint top-up recovery", () => {
     const submit = vi.fn().mockResolvedValue(insufficient);
     const view = render(<ExerciseHint key="rook:r-1:1" piece="rook" exerciseId="r-1"
       firstStep={STEP} submitImpl={submit} />);
-    fireEvent.click(screen.getByRole("button", { name: "Hint · 2 Peones" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint · 1 Peón" }));
     fireEvent.click(await screen.findByRole("button", { name: "Get Peones for a hint" }));
     expect(screen.getByTestId("get-peones-hint-purpose")).toBeInTheDocument();
     view.rerender(<ExerciseHint key="rook:r-2:1" piece="rook" exerciseId="r-2"
@@ -141,7 +141,7 @@ describe("ExerciseHint top-up recovery", () => {
     const reveal = vi.fn();
     const view = render(<ExerciseHint key="r-1" piece="rook" exerciseId="r-1"
       firstStep={STEP} submitImpl={submit} onReveal={reveal} />);
-    fireEvent.click(screen.getByRole("button", { name: "Hint · 2 Peones" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint · 1 Peón" }));
     view.rerender(<ExerciseHint key="r-2" piece="rook" exerciseId="r-2"
       firstStep={STEP} submitImpl={submit} onReveal={reveal} />);
     await act(async () => { finish(insufficient); });

@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 import { ogExerciseCardCopy } from "../exercise-card-copy";
 
 describe("ogExerciseCardCopy — score-saved (NEW)", () => {
-  const c = ogExerciseCardCopy("score-saved", "Rook", 9);
+  const c = ogExerciseCardCopy("score-saved", "Rook", 17, 30);
 
   it('eyebrow is "SCORE SAVED"', () => {
     expect(c.eyebrow).toBe("SCORE SAVED");
@@ -31,7 +31,7 @@ describe("ogExerciseCardCopy — score-saved (NEW)", () => {
   });
 
   it("tagline carries the stars + a beat-it hook, no on-chain claim", () => {
-    expect(c.tagline).toContain("9");
+    expect(c.tagline).toContain("17/30");
     expect(c.tagline).toMatch(/beat it/i);
     expect(c.tagline).not.toMatch(/yours to keep/i);
     expect(c.tagline).not.toMatch(/celo|forever|on-chain|on chain/i);
