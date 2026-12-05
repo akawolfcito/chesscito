@@ -120,7 +120,7 @@ describe("OnboardingCarousel — slide 4", () => {
     );
 
     expect(container.querySelector(".primary-play-cta")).toBeNull();
-    expect(screen.getByRole("link", { name: /training/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /learn/i })).toHaveAttribute(
       "href",
       "/api/enter?mode=learn",
     );

@@ -25,7 +25,7 @@ describe("ModeSwitch navigation feedback", () => {
   it("keeps the native destinations on both links", () => {
     renderSwitch();
 
-    expect(screen.getByRole("link", { name: /training/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /learn/i })).toHaveAttribute(
       "href",
       "/api/enter?mode=learn",
     );
@@ -40,7 +40,7 @@ describe("ModeSwitch navigation feedback", () => {
   it("recommends Learn regardless of what the visitor last chose", () => {
     for (const mode of [null, "learn", "play"] as const) {
       const { unmount } = renderSwitch(mode);
-      expect(screen.getByRole("link", { name: /training/i })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: /learn/i })).toHaveAttribute(
         "data-recommended",
         "true",
       );
@@ -64,7 +64,7 @@ describe("ModeSwitch navigation feedback", () => {
     const play = screen.getByRole("link", { name: /^play$/i });
 
     expect(play).toHaveAttribute("aria-describedby", label.id);
-    expect(screen.getByRole("link", { name: /training/i })).not.toHaveAttribute(
+    expect(screen.getByRole("link", { name: /learn/i })).not.toHaveAttribute(
       "aria-describedby",
     );
   });
@@ -72,7 +72,7 @@ describe("ModeSwitch navigation feedback", () => {
   it("translates labels and the Last used badge", () => {
     renderWithIntl(<ModeSwitch lastUsedMode="learn" />, { locale: "es" });
 
-    expect(screen.getByRole("link", { name: /entrenar/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /aprender/i })).toHaveAttribute(
       "href",
       "/api/enter?mode=learn",
     );
@@ -81,7 +81,7 @@ describe("ModeSwitch navigation feedback", () => {
 
   it("starts Learn navigation, paints persistent feedback, and blocks both CTAs", () => {
     const { callbacks, requestAnimationFrame } = renderSwitch();
-    const learn = screen.getByRole("link", { name: /training/i });
+    const learn = screen.getByRole("link", { name: /learn/i });
     const play = screen.getByRole("link", { name: /^play$/i });
     expect(fireEvent.click(learn)).toBe(false);
     expect(screen.getByRole("status")).toHaveTextContent("Opening Learn…");
@@ -109,7 +109,7 @@ describe("ModeSwitch navigation feedback", () => {
 
   it("does not schedule a second navigation after a repeated tap", () => {
     const { callbacks, requestAnimationFrame } = renderSwitch();
-    const learn = screen.getByRole("link", { name: /training/i });
+    const learn = screen.getByRole("link", { name: /learn/i });
     const play = screen.getByRole("link", { name: /^play$/i });
 
     fireEvent.click(learn);
@@ -127,7 +127,7 @@ describe("ModeSwitch navigation feedback", () => {
     window.addEventListener("chesscito:selection_tap", tap);
     window.addEventListener("chesscito:selection_feedback_painted", painted);
 
-    fireEvent.click(screen.getByRole("link", { name: /training/i }));
+    fireEvent.click(screen.getByRole("link", { name: /learn/i }));
     callbacks[0](performance.now());
 
     expect(tap).toHaveBeenCalledTimes(1);

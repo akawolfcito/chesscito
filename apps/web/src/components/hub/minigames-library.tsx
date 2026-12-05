@@ -9,6 +9,7 @@ import { PLAYABLE_PIECES } from "@/lib/game/exercises";
 import { getLabyrinthBestsMap } from "@/lib/game/labyrinth-progress";
 import {
   currentWindowId,
+  hoursUntilNextWindow,
   MINIGAME_WINDOW_STORAGE_KEY,
   parseStoredAssignment,
   resolveWindowAssignment,
@@ -47,7 +48,7 @@ const ENGINE_ICON_SLOT: Record<MiniGameEngineId, ThemeAssetKey> = {
   "promotion-run": "hub.minigame.promotion-run",
 };
 
-export function MiniGamesLibrary() {
+export function MiniGamesLibrary({ labyrinthsOnly = false }: { labyrinthsOnly?: boolean }) {
   const router = useRouter();
   const t = useTranslations("MINIGAMES_COPY");
   const pools = useMemo(() => baselineMiniGamePools(), []);
@@ -105,10 +106,18 @@ export function MiniGamesLibrary() {
     });
   }, [pool]);
 
-  const library = useMemo(
-    () => resolveLibrary(pools, hydrated?.completed, hydrated?.assigned),
-    [pools, hydrated],
-  );
+  const library = useMemo(() => {
+    const view = resolveLibrary(pools, hydrated?.completed, hydrated?.assigned);
+    if (!labyrinthsOnly) return view;
+    const isLabyrinth = (entry: Pick<LibraryChallenge, "engineId">) => entry.engineId === "rook-rail";
+    const today = view.today.filter(isLabyrinth);
+    const completed = view.completed.filter(isLabyrinth);
+    return {
+      today,
+      completed,
+      upcoming: pool.filter(isLabyrinth).length - today.length - completed.length,
+    };
+  }, [pools, hydrated, labyrinthsOnly, pool]);
 
   const open = (entry: LibraryChallenge) => {
     /* SAME event family as Featured, with `entry` telling them apart. A new
@@ -120,7 +129,7 @@ export function MiniGamesLibrary() {
       piece: entry.piece,
       entry: entry.completed ? "library_replay" : "library",
     });
-    router.push(`/exercises?content=${encodeURIComponent(entry.challengeId)}&from=library`);
+    router.push(`/exercises?content=${encodeURIComponent(entry.challengeId)}&from=library${labyrinthsOnly ? "&slot=labyrinths" : ""}`);
   };
 
   const row = (entry: LibraryChallenge) => (
@@ -167,7 +176,7 @@ export function MiniGamesLibrary() {
         >
           {t("libraryBack")}
         </button>
-        <h1 className="minigames-library-title">{t("libraryTitle")}</h1>
+        <h1 className="minigames-library-title">{t(labyrinthsOnly ? "labyrinthsTitle" : "libraryTitle")}</h1>
       </header>
 
       {library.today.length > 0 ? (
@@ -205,7 +214,7 @@ export function MiniGamesLibrary() {
           the content they cannot reach yet. */}
       {library.upcoming > 0 ? (
         <p className="minigames-library-upcoming" data-testid="library-upcoming">
-          {t("libraryUpcoming")}
+          {t("libraryUpcomingTime", { hours: hoursUntilNextWindow() })}
         </p>
       ) : null}
     </main>

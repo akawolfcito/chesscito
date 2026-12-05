@@ -34,7 +34,7 @@ import { track } from "@/lib/telemetry";
 /** Session-scoped latch for the surface-view event. */
 const OPEN_EVENT_KEY = "chesscito:minigames-open-fired";
 
-export function MiniGamesSlot() {
+export function MiniGamesSlot({ showLibraryLink = true }: { showLibraryLink?: boolean } = {}) {
   const router = useRouter();
   const pools = useMemo(() => baselineMiniGamePools(), []);
 
@@ -171,7 +171,7 @@ export function MiniGamesSlot() {
         view.completedToday > 0 && !view.poolExhausted ? hoursLeft : null
       }
       onPlay={handlePlay}
-      onViewAll={() => router.push("/minigames")}
+      onViewAll={showLibraryLink ? () => router.push("/minigames") : undefined}
     />
   );
 }

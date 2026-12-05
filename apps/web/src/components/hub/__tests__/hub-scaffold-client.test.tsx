@@ -830,10 +830,11 @@ describe("HubScaffoldClient — Lite Mode", () => {
    *  opened the row with a `0` for almost everyone. What this test still has to
    *  hold is the half that matters — the passport opens the Daily IN PLACE and
    *  never navigates. */
-  it("opens Daily from the passport, in place, with no trophy chip left to tap", async () => {
+  it("opens Daily in place through the optional Focus card", async () => {
     const user = userEvent.setup();
     render(<HubScaffoldClientLite />);
 
+    await user.click(screen.getByRole("button", { name: "Focus" }));
     // The passport block and corner gift open the same mounted Daily sheet.
     await user.click(await screen.findByTestId("challenge-progress"));
     expect(await screen.findByTestId("daily-tactic-sheet")).toBeInTheDocument();
@@ -843,7 +844,7 @@ describe("HubScaffoldClient — Lite Mode", () => {
     await waitFor(() =>
       expect(screen.queryByTestId("daily-tactic-sheet")).not.toBeInTheDocument(),
     );
-    expect(screen.queryByLabelText(/Trophies/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Trophies" })).toBeVisible();
     expect(pushMock).not.toHaveBeenCalled();
   });
 
@@ -851,23 +852,23 @@ describe("HubScaffoldClient — Lite Mode", () => {
   // into the 21-Day Challenge card (passport dots inside) + the Start Focus CTA.
   it("renders the 21-Day Challenge card with passport dots in Lite Mode", async () => {
     render(<HubScaffoldClientLite />);
+    await userEvent.click(screen.getByRole("button", { name: "Focus" }));
     expect(await screen.findByTestId("challenge-card")).toBeInTheDocument();
     expect(screen.getByTestId("challenge-progress")).toBeInTheDocument();
   });
 
-  it("does not show MiniArena tile in Lite even when rook stars >= 12", async () => {
+  it("offers Mini Arena on the hub when the Rook threshold is met", async () => {
     localStorage.setItem(
       "chesscito:progress:rook",
       seedProgress("rook", 0, [3, 3, 3, 3, 3, 3, 3, 3]),
     );
     render(<HubScaffoldClientLite />);
-    // Give the component a chance to hydrate localStorage
-    await screen.findByTestId("challenge-card");
-    expect(screen.queryByTestId("mini-arena-trigger")).not.toBeInTheDocument();
+    expect(await screen.findByTestId("mini-arena-bridge")).toBeInTheDocument();
   });
 
   it("a local daily completion moves the streak but never invents Focus Days progress", async () => {
     render(<HubScaffoldClientLite />);
+    await userEvent.click(screen.getByRole("button", { name: "Focus" }));
     await screen.findByTestId("challenge-progress");
     // Re-query every read: the block swaps between <button> (Daily pending) and
     // <div> (done/loading), so React replaces the node and a held reference
@@ -900,6 +901,7 @@ describe("HubScaffoldClient — Lite Mode", () => {
     // The reactive-without-navigation guarantee still holds; it belongs to the
     // metric that is genuinely local (the daily run), not to Focus Days.
     render(<HubScaffoldClientLite />);
+    await userEvent.click(screen.getByRole("button", { name: "Focus" }));
     await screen.findByTestId("challenge-progress");
     expect(screen.queryByTestId("challenge-streak")).toBeNull();
 

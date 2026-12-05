@@ -64,6 +64,7 @@ import { PeonesBalanceChip } from "@/components/peones/peones-balance-chip";
 import { canReachFrom } from "@/lib/game/exercise-bfs";
 import { useRetryGuard } from "@/lib/exercises/use-retry-guard";
 import { ENABLE_EXERCISE_ROTATION } from "@/lib/exercises/rotation-flag";
+import { MiniArenaSheet } from "@/components/mini-arena/mini-arena-sheet";
 import { MiniArenaBridgeSlot } from "@/components/mini-arena/mini-arena-bridge-slot";
 import { MINI_ARENA_SETUPS } from "@/lib/game/mini-arena";
 import { ASSET_THEME } from "@/lib/theme";
@@ -440,6 +441,7 @@ export function ExercisesScreen({
   const tPromotionRun = useTranslations("PROMOTION_RUN_COPY");
   const tPath = useTranslations("TRAINING_PATH_COPY");
   const tMission = useTranslations("MISSION_BRIEFING_COPY");
+  const tLearn = useTranslations("HUB_LITE_COPY");
   const tPiece = useTranslations("PIECE_LABELS");
   const tSplash = useTranslations("SPLASH_COPY");
   const tTutorial = useTranslations("TUTORIAL_COPY");
@@ -2221,6 +2223,7 @@ export function ExercisesScreen({
     // belong to the player to dismiss explicitly.
     setShowBadgeEarned(false);
     setShowPieceComplete(false);
+    if (labyrinthMode) handleExitLabyrinth();
     goToExercise(index);
     resetBoard();
   }
@@ -3641,7 +3644,7 @@ export function ExercisesScreen({
    *  once or return to the locked Path. They never open checkout. */
   useEffect(() => {
     const directContentId = initialContentRequestRef.current;
-    const contentId = directContentId ?? (CHESSCITO_LITE_MODE ? undefined : readLastTrainingContentId(selectedPiece));
+    const contentId = directContentId ?? (slot === "curriculum" ? undefined : readLastTrainingContentId(selectedPiece));
     if (!contentId) return;
     const requestKey = `${selectedPiece}:${contentId}`;
     if (implicitContentRequestRef.current === requestKey) return;
@@ -3667,6 +3670,7 @@ export function ExercisesScreen({
     trainingPass,
     initialContentOrigin,
     initialContentBypassLock,
+    slot,
   ]);
 
   useEffect(() => {
@@ -3759,7 +3763,7 @@ export function ExercisesScreen({
        surface-crossing the separation exists to end. */
     if (completionOriginRef.current === "library") {
       handleExitLabyrinth();
-      router.push("/minigames");
+      router.push(slot === "labyrinths" ? "/minigames?filter=labyrinths" : "/minigames");
       return;
     }
 
@@ -4287,7 +4291,12 @@ export function ExercisesScreen({
               />
             ) : null
           }
-          actionRowLeft={<DailyTacticSlot />}
+          actionRowLeft={CHESSCITO_LITE_MODE
+            ? phase === "ready" && (
+              <ActionPin action="retry" size="pin" label={tLearn("restart")} ariaLabel={tLearn("restart")}
+                onPress={resetBoard} />
+            )
+            : <DailyTacticSlot />}
           actionRowCenter={
             // Sally composition pass (2026-06-11): HINT is an
             // in-context action, so it joins the centered group next
@@ -4330,14 +4339,14 @@ export function ExercisesScreen({
               />
             )
           }
-          actionRowRight={
+          actionRowRight={!CHESSCITO_LITE_MODE && (
             <MiniArenaBridgeSlot
               setup={MINI_ARENA_SETUPS[0]}
               unlocked={selectedPiece === "rook" && totalStars >= 12}
               open={miniArenaOpen}
               onOpenChange={setMiniArenaOpen}
             />
-          }
+          )}
           contextualAction={
             // Cluster C — three-way render in the contextual slot:
             //   (1) Tx in flight (or held post-confirm)  → TxProgressSteps toast
@@ -4425,7 +4434,7 @@ export function ExercisesScreen({
               </div>
             ) : contextAction === null &&
               nextChallenge &&
-              (showLanePathRows || rookJourney) &&
+              showLanePathRows &&
               !effectiveLabyrinthMode ? (
               // Slice 3D — the next challenge comes to the player: when
               // the slot is otherwise idle and the path recommends an
@@ -4480,7 +4489,7 @@ export function ExercisesScreen({
               />
             )
           }
-          persistentDock={<PersistentDock />}
+          persistentDock={CHESSCITO_LITE_MODE ? undefined : <PersistentDock />}
           board={
             activeDiagonalRun ? (
               <DiagonalRunBoard
@@ -4624,6 +4633,7 @@ export function ExercisesScreen({
           isReplay={isReplay}
         />
 
+        {CHESSCITO_LITE_MODE && miniArenaOpen && <MiniArenaSheet open onOpenChange={setMiniArenaOpen} setup={MINI_ARENA_SETUPS[0]} />}
         {!CHESSCITO_LITE_MODE && <PurchaseConfirmSheet
           open={confirmOpen}
           onOpenChange={(open) => {
@@ -4787,7 +4797,7 @@ export function ExercisesScreen({
               // A fully-completed labyrinth leg falls through to the
               // nextPiece primary. Routes through the path, never the
               // old [0] hardcode.
-              nextChallenge
+              !CHESSCITO_LITE_MODE && nextChallenge
                 ? () => {
                     setShowPieceComplete(false);
                     requestTrainingContent(nextChallenge.id, "automatic");

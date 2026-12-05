@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl as render } from "@/test-utils/render-with-intl";
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 /**
  * AC20 — the REAL path, end to end.
@@ -142,6 +142,7 @@ describe("Focus Days — from the /status response to the card", () => {
     });
 
     renderHub();
+    fireEvent.click(screen.getByRole("button", { name: "Focus" }));
 
     const card = await screen.findByTestId("challenge-card");
     await waitFor(() => expect(card).toHaveAttribute("data-progress-state", "active"));
@@ -162,6 +163,7 @@ describe("Focus Days — from the /status response to the card", () => {
     });
 
     renderHub();
+    fireEvent.click(screen.getByRole("button", { name: "Focus" }));
 
     const card = await screen.findByTestId("challenge-card");
     await waitFor(() => expect(card).toHaveAttribute("data-progress-state", "active"));
@@ -187,6 +189,7 @@ describe("Focus Days — from the /status response to the card", () => {
     });
 
     renderHub();
+    fireEvent.click(screen.getByRole("button", { name: "Focus" }));
 
     const card = await screen.findByTestId("challenge-card");
     await waitFor(() => expect(card).toHaveAttribute("data-progress-state", "degraded"));
@@ -230,6 +233,7 @@ describe("Focus Days — reaching 21 credits nothing", () => {
     });
 
     renderHub();
+    fireEvent.click(screen.getByRole("button", { name: "Focus" }));
 
     const card = await screen.findByTestId("challenge-card");
     await waitFor(() => expect(card).toHaveAttribute("data-progress-state", "completed"));

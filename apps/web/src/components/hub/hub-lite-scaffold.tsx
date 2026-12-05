@@ -78,6 +78,8 @@ export type HubLiteScaffoldProps = {
   inboxSlot?: ReactNode;
   privacySlot?: ReactNode;
   identitySlot?: ReactNode;
+  shortcuts?: ReactNode;
+  focusOpen?: boolean;
   // ── Exercise path (ONE entry; formerly the horizontal piece roster) ──
   /** Still the roster's array. `LearnPathEntry` reads it only to count how many
    *  pieces are mastered — the tiles' own `onTap` handlers are no longer wired
@@ -141,6 +143,8 @@ export function HubLiteScaffold({
   inboxSlot,
   privacySlot,
   identitySlot,
+  shortcuts,
+  focusOpen,
   rewardTiles,
   onOpenExercisePath,
   onReplayTour,
@@ -246,78 +250,9 @@ export function HubLiteScaffold({
           sizes="(max-width: 337px) 101px, (max-width: 377px) 30vw, 113px"
           draggable={false}
         />
-        {!IS_LOCAL_LEARN && <AppModeSwitch activeMode="learn" />}
+        {!shortcuts && !IS_LOCAL_LEARN && <AppModeSwitch activeMode="learn" />}
       </div>
 
-      {/* No `data-tour-target` here on purpose: the challenge step now lights
-          the card's CTA row. A spotlight over the whole panel covered four
-          tappable things at once and singled out none of them. */}
-      <div className="hub-lite-challenge-anchor">
-        <ChallengeCard
-          compact={compactPassport}
-          focusPassport={focusPassport}
-          challenge={challenge}
-          seasonPass={seasonPass}
-          progress={progress}
-          onJoinChallenge={onJoinChallenge}
-          shields={shields}
-          today={today}
-          // Tapping the flame/streak block opens today's Daily, same as the
-          // corner gift, through the SAME mounted HubDailyTile — the container
-          // owns that instance and wires both. The primary CTA intentionally
-          // keeps its piece-specific Exercises route.
-          onPassportTap={onPassportTap}
-          onFocusTap={primaryFocus.onPress}
-          // Hydration — not the variant — decides whether the slot may be a
-          // button. `view-progress` fires both when the catalog is genuinely
-          // empty and while it is still loading; treating "I don't know yet"
-          // and "I know, and there's nothing" alike is what produced a
-          // confident button over unloaded data.
-          ctaSlot={
-            primaryFocus.isHydrated && primaryFocus.contentLoop
-              ? toCtaSlotPresentation(primaryFocus.contentLoop)
-              : null
-          }
-          onReplayTour={onReplayTour}
-        />
-      </div>
-
-      {/* The standalone Start Focus button used to live here. It is HIDDEN for
-          now (founder, 2026-07-25): the ChallengeCard's single state-driven CTA
-          absorbed its job, and two primary CTAs one above the other made the
-          panel ambiguous. `primaryFocus.onPress` remains on the card CTA; the
-          flame block intentionally opens Daily. The props stay in the API so
-          restoring the standalone button is a revert, not a rewrite. */}
-
-      {/* ── THE LEARN RAIL ────────────────────────────────────────────────
-          ONE row of shortcut tiles, mirroring PLAY's `.play-hub-path` down to
-          the component (`HubActionTile`). Two passes got here:
-
-          1. the 6-piece roster left, because six destinations under the
-             Mini-games rail read as a competing navigation;
-          2. its full-width replacement row left too — right hierarchy, wrong
-             FORM. Row + mini-game cards cost ~185px and the home scrolled at
-             360×640, while PLAY solved the same problem in ~85px and did not
-             (founder, 2026-08-19: "mira como PLAY sí lo resuelve bien").
-
-          ⛔ ONE RAIL IS NOT ONE SURFACE. The divider and the EARLY ACCESS tag
-          are load-bearing: they are what keeps "Exercises" and "Mini-games"
-          legible as two destinations after they stopped being two blocks.
-          Removing either collapses the separation this whole pass exists to
-          create — and it would collapse it invisibly, because the tiles would
-          still all work. */}
-      {/* ⛔ THE ONE WAY TO START LEARNING — promoted out of the rail (2026-08-30).
-          It was the rail's first tile while a green `Start Focus` CTA sat inside
-          the Focus Passport, and BOTH called
-          `router.push(startFocusExerciseDestination(piece))`: the same resolver,
-          the same destination, one screen. That is the DUEL duplication PLAY
-          had, and it is resolved the same way — one dominant control, and the
-          rail keeps only what it alone can reach.
-
-          ⛔ Purple, matching PLAY's DUEL, and that is measured rather than
-          chosen: the hub is 26,9% gold and 32,9% blue (the sky), so a CTA in
-          either has nothing to contrast against. Green is the world, never a
-          control — which is exactly what the CTA this replaces got wrong. */}
       <div className="hub-scaffold-cta-row play-hub-cta-row">
         <button
           type="button"
@@ -342,11 +277,45 @@ export function HubLiteScaffold({
         </button>
       </div>
 
+      {shortcuts}
+      {(!shortcuts || focusOpen) && (
+        <div className="hub-lite-challenge-anchor">
+          <ChallengeCard
+            compact={compactPassport}
+            focusPassport={focusPassport}
+            challenge={challenge}
+            seasonPass={seasonPass}
+            progress={progress}
+            onJoinChallenge={onJoinChallenge}
+            shields={shields}
+            today={today}
+            // Tapping the flame/streak block opens today's Daily, same as the
+            // corner gift, through the SAME mounted HubDailyTile — the container
+            // owns that instance and wires both. The primary CTA intentionally
+            // keeps its piece-specific Exercises route.
+            onPassportTap={onPassportTap}
+            onFocusTap={primaryFocus.onPress}
+            // Hydration — not the variant — decides whether the slot may be a
+            // button. `view-progress` fires both when the catalog is genuinely
+            // empty and while it is still loading; treating "I don't know yet"
+            // and "I know, and there's nothing" alike is what produced a
+            // confident button over unloaded data.
+            ctaSlot={
+              !shortcuts && primaryFocus.isHydrated && primaryFocus.contentLoop
+                ? toCtaSlotPresentation(primaryFocus.contentLoop)
+                : null
+            }
+            onReplayTour={onReplayTour}
+          />
+        </div>
+
+      )}
+
       <section
         className="hub-lite-path-rail"
         aria-label={t("pathRailAriaLabel")}
       >
-        <h2 className="hub-lite-path-rail-label">{t("pathRailLabel")}</h2>
+        {!shortcuts && <h2 className="hub-lite-path-rail-label">{t("pathRailLabel")}</h2>}
         <div className="hub-lite-path-rail-grid">
           {/* ⛔ THE DIVIDER IS NOT DRAWN HERE, and that is the fix for red-team
               EC-1. It used to be `{miniGamesSlot ? <divider/> : null}` — but the

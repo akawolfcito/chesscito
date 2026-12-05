@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CandyIcon } from "@/components/redesign/candy-icon";
 import { track } from "@/lib/telemetry";
+import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
 import { isMiniPayEnv } from "@/lib/minipay";
 
 type Props = {
@@ -51,6 +52,7 @@ export function ShareGrid({ text, url, cardUrl }: Props) {
   // (founder 2026-06-16); the URL is then re-added exactly once per path.
   const textNoUrl = text.replace(/https?:\/\/\S+/gi, "").replace(/\s*👉\s*$/u, "").trimEnd();
   const payload = `${textNoUrl}\n${shareUrl}`;
+  const [showMore, setShowMore] = useState(false);
   const [copied, setCopied] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   // Hide the Download/Save tile inside MiniPay: its in-app image viewer renders
@@ -251,7 +253,7 @@ export function ShareGrid({ text, url, cardUrl }: Props) {
       key: "more",
       label: tGrid("more"),
       background: "rgba(110, 65, 15, 0.18)",
-      onClick: handleNativeShare,
+      onClick: CHESSCITO_LITE_MODE ? () => setShowMore(!showMore) : handleNativeShare,
       icon: (
         <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
           <circle cx="5" cy="12" r="2" fill="rgba(110,65,15,0.85)" />
@@ -263,58 +265,78 @@ export function ShareGrid({ text, url, cardUrl }: Props) {
   ];
 
   return (
-    <div className="grid w-full grid-cols-4 gap-3">
-      {services.map((s) => {
-        const body = (
-          <>
-            <span
-              className="flex h-11 w-11 items-center justify-center rounded-full transition-all active:scale-90"
-              style={{
-                background: s.background,
-                boxShadow:
-                  "0 4px 10px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.25)",
-              }}
-            >
-              {s.icon}
-            </span>
-            <span
-              className="text-[0.65rem] font-semibold"
-              style={{
-                color: "rgba(110, 65, 15, 0.80)",
-                textShadow: "0 1px 0 rgba(255, 245, 215, 0.55)",
-              }}
-            >
-              {s.label}
-            </span>
-          </>
-        );
-        if (s.href) {
+    <>
+      <div className={`grid w-full gap-3 ${CHESSCITO_LITE_MODE ? "grid-cols-3" : "grid-cols-4"}`}>
+        {services.filter((service) => !CHESSCITO_LITE_MODE || ["whatsapp", "x", "more"].includes(service.key)).map((s) => {
+          const body = (
+            <>
+              <span
+                className="flex h-11 w-11 items-center justify-center rounded-full transition-all active:scale-90"
+                style={{
+                  background: s.background,
+                  boxShadow:
+                    "0 4px 10px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.25)",
+                }}
+              >
+                {s.icon}
+              </span>
+              <span
+                className="text-[0.65rem] font-semibold"
+                style={{
+                  color: "rgba(110, 65, 15, 0.80)",
+                  textShadow: "0 1px 0 rgba(255, 245, 215, 0.55)",
+                }}
+              >
+                {s.label}
+              </span>
+            </>
+          );
+          if (s.href) {
+            return (
+              <a
+                key={s.key}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={tGrid("shareOnLabel", { service: s.label })}
+                className="flex flex-col items-center gap-1.5"
+                onClick={() => track("share_tile_tap", { tile: s.key })}
+              >
+                {body}
+              </a>
+            );
+          }
           return (
-            <a
+            <button
               key={s.key}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={tGrid("shareOnLabel", { service: s.label })}
+              type="button"
+              onClick={() => void s.onClick?.()}
+              aria-label={s.label}
+              aria-expanded={CHESSCITO_LITE_MODE && s.key === "more" ? showMore : undefined}
               className="flex flex-col items-center gap-1.5"
-              onClick={() => track("share_tile_tap", { tile: s.key })}
             >
               {body}
-            </a>
+            </button>
           );
-        }
-        return (
-          <button
-            key={s.key}
-            type="button"
-            onClick={() => void s.onClick?.()}
-            aria-label={s.label}
-            className="flex flex-col items-center gap-1.5"
-          >
-            {body}
+        })}
+      </div>
+      {CHESSCITO_LITE_MODE && showMore && (
+        <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
+          <button type="button" onClick={() => void handleCopy()}>
+            {copied ? tShare("fallbackCopied") : tGrid("copy")}
           </button>
-        );
-      })}
-    </div>
+          {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+            <button type="button" onClick={() => void handleNativeShare()}>{tShare("button")}</button>
+          )}
+          {services.filter(({ key }) => key === "telegram" || key === "facebook").map(({ key, href, label }) => (
+            <a key={key} href={href} target="_blank" rel="noopener noreferrer"
+              onClick={() => track("share_tile_tap", { tile: key })}>{label}</a>
+          ))}
+          {cardUrl && !inMiniPay && (
+            <button type="button" onClick={() => void handleSave()}>{saveLabel}</button>
+          )}
+        </div>
+      )}
+    </>
   );
 }

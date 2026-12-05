@@ -92,7 +92,7 @@ async function run() {
     });
 
     const routes = [
-      ["/", /FOCUS PASSPORT/i],
+      ["/", /Exercises/i],
       ["/exercises?piece=rook", /Move to h4/],
       ["/challenge/daily", /Daily Tactic/],
       ["/minigames", /Mini-games/],
@@ -138,21 +138,19 @@ async function run() {
     assert.equal(await page.getByText("3", { exact: true }).first().isVisible(), true);
     console.log("Completed the first Rook exercise offline and verified 3 stars after reload.");
 
-    const dock = page.locator(".chesscito-dock");
-    assert.deepEqual(await dock.locator("[data-dock-id]").evaluateAll((items) =>
-      items.map((item) => item.getAttribute("data-dock-id"))), ["arena", "badge", "trophies"]);
-    await dock.locator('[data-dock-id="badge"]').getByRole("button").click();
+    assert.equal(await page.locator(".chesscito-dock").count(), 0);
+    await page.getByRole("button", { name: "Back to hub" }).click();
+    await page.getByRole("button", { name: "Badges", exact: true }).click();
     const badges = page.getByRole("dialog", { name: "Your Badges" });
     await badges.getByText("Rook Ascendant").waitFor();
     assert.equal(await badges.getByRole("button", { name: "Claim Badge" }).count(), 0);
     await capture(page, "chromium-badges");
     await badges.getByRole("button", { name: "Close badges" }).click();
-    await dock.locator('[data-dock-id="trophies"]').getByRole("button").click();
-    const trophies = page.getByRole("dialog").filter({ hasText: "First Focus Day" });
-    await trophies.waitFor();
+    await page.getByRole("button", { name: "Trophies", exact: true }).click();
+    await page.getByText("First Focus Day").first().waitFor();
     await capture(page, "chromium-trophies");
-    await trophies.getByRole("button", { name: "Close trophies" }).click();
-    console.log("Pieces, Badges and Trophies are reachable offline in the Android dock.");
+    await page.goto(surface + "/exercises?piece=rook");
+    console.log("Badges and Trophies are reachable offline from the Learn hub.");
 
     // Simulate a new query on the current exercise route without a DOM reload.
     await page.evaluate(() => {

@@ -9,19 +9,7 @@ import { GENERATED_EXERCISE_DESCRIPTIONS } from "@/lib/game/generated/puzzles.ge
 import { dailyProgressStorageKey, milestoneStorageKey } from "@/lib/lite-progress-storage";
 import { markMilestonesSeeded } from "@/lib/progression/seed-milestones";
 import { STREAK_NUDGE_COPY } from "@/lib/content/editorial";
-import { getStreakNudgeState } from "@/lib/daily/streak-nudge";
 import type { Exercise } from "@/lib/game/types";
-
-/**
- * The daily-streak nudge, composed with the screen it lives in.
- *
- * The unit tests prove the latch. Only a screen-level test proves the two
- * claims the spec actually makes about the PLAYER's experience: that the 3rd
- * victory (the busiest celebration instant in LEARN) stays free of it, and
- * that the exit which summoned it still happens afterwards.
- *
- * Harness conventions borrowed from `celebration-order.test.tsx`.
- */
 
 vi.mock("@/lib/feature-flags", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/feature-flags")>();
@@ -154,7 +142,7 @@ afterEach(() => {
 });
 
 describe("daily-streak nudge on the exercises screen", () => {
-  it("stays off the screen through all three solves, then pays on the way out", async () => {
+  it("allows leaving immediately even if Daily has not been solved", async () => {
     renderScreen();
 
     for (const exercise of ROOK_POOL.slice(0, 3)) {
@@ -164,21 +152,9 @@ describe("daily-streak nudge on the exercises screen", () => {
       await clearAnyOverlay();
     }
 
-    // Armed but silent: the latch is owed and nothing has rendered.
-    expect(getStreakNudgeState().owedForDate).toBe(today());
-    expect(nudgeIsOnScreen()).toBe(false);
-
     fireEvent.click(screen.getByRole("button", { name: "Back to hub" }));
-
-    await waitFor(() => expect(nudgeIsOnScreen()).toBe(true));
-    // The exit is DEFERRED, not cancelled.
-    expect(pushMock).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: STREAK_NUDGE_COPY.closeLabel }));
-
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/"));
+    expect(pushMock).toHaveBeenCalledWith("/");
     expect(nudgeIsOnScreen()).toBe(false);
-    expect(getStreakNudgeState().shownCount).toBe(1);
   }, 20000);
 
   it("never appears to a player who already solved today's Daily", async () => {

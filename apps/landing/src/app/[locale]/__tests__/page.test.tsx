@@ -10,19 +10,23 @@ async function renderPage() {
 }
 
 describe("[locale] onboarding page", () => {
-  it("opens on slide 1 for a first-time visitor (no cookie)", async () => {
+  it("shows both products directly for a first-time visitor", async () => {
     document.cookie = "chesscito_onboarded=; max-age=0";
     document.cookie = "chesscito_preferred_mode=; max-age=0";
     await renderPage();
-    expect(screen.getByText("1 of 4")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /next slide/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Learn" })).toHaveAttribute("href", "/api/enter?mode=learn");
+    expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", "/api/enter?mode=play");
   });
 
-  it("falls back to slide 1 for a corrupt cookie (missing mode)", async () => {
+  it("shows both products when the cookie is missing its mode", async () => {
     document.cookie = "chesscito_onboarded=; max-age=0";
     document.cookie = "chesscito_preferred_mode=; max-age=0";
     document.cookie = "chesscito_onboarded=true";
     await renderPage();
-    expect(screen.getByText("1 of 4")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /next slide/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Learn" })).toHaveAttribute("href", "/api/enter?mode=learn");
+    expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", "/api/enter?mode=play");
     expect(screen.queryByText(/last used/i)).not.toBeInTheDocument();
   });
 
@@ -33,16 +37,16 @@ describe("[locale] onboarding page", () => {
    * have to inspect the returned element because `WelcomeBack` was an async
    * Server Component the test renderer could not mount.
    */
-  it("drops a returning visitor on slide 4 with their mode labelled", async () => {
+  it("preserves the last used label for a returning visitor", async () => {
     document.cookie = "chesscito_onboarded=; max-age=0";
     document.cookie = "chesscito_preferred_mode=; max-age=0";
     document.cookie = "chesscito_onboarded=true";
     document.cookie = "chesscito_preferred_mode=learn";
     await renderPage();
 
-    expect(screen.getByText("4 of 4")).toBeInTheDocument();
+    expect(screen.queryByText("4 of 4")).not.toBeInTheDocument();
     expect(screen.getByText(/last used/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /training/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /learn/i })).toHaveAttribute(
       "href",
       "/api/enter?mode=learn",
     );

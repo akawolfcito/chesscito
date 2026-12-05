@@ -18774,3 +18774,37 @@ button.web-access-link {
   font-size: 0.68rem;
   color: rgba(120, 70, 20, 0.82);
 }
+
+.learn-hub-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+  width: min(100% - 2rem, 23rem);
+  margin-inline: auto;
+}
+
+.learn-hub-shortcuts button {
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(255, 232, 195, 0.6);
+  border-radius: 0.75rem;
+  background: rgba(255, 237, 205, 0.94);
+  color: #402509;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.learn-hub-shortcuts button[aria-expanded="true"] {
+  background: #fff4dc;
+}
+
+.learn-stage .board-stage-focus {
+  flex: 0 1 auto;
+}
+
+.learn-stage .playhub-board-canvas {
+  width: min(100%, 23.5rem, calc(100dvh - 15rem));
+  max-height: none;
+}

@@ -28,7 +28,7 @@ const BODIES: Record<SlideStep, () => ReactElement> = {
  * returning visitor starts on the choice screen instead of being diverted to a
  * separate welcome page.
  */
-export function OnboardingCarousel({ initialStep, lastUsedMode }: CarouselEntry) {
+export function OnboardingCarousel({ initialStep, lastUsedMode, singleScreen = false }: CarouselEntry & { singleScreen?: boolean }) {
   const [step, setStep] = useState<SlideStep>(initialStep);
   const legal = useTranslations("onboarding.legal");
   const slide1 = useTranslations("onboarding.slide1");
@@ -48,16 +48,17 @@ export function OnboardingCarousel({ initialStep, lastUsedMode }: CarouselEntry)
   return (
     <SlideShell
       activeStep={step}
-      topSlot={
+      singleScreen={singleScreen}
+      topSlot={singleScreen ? undefined : (
         <SlideNav
           step={step}
           total={TOTAL_SLIDES}
           onBack={goBack}
           onForward={goForward}
         />
-      }
-      onSwipeLeft={goForward}
-      onSwipeRight={goBack}
+      )}
+      onSwipeLeft={singleScreen ? undefined : goForward}
+      onSwipeRight={singleScreen ? undefined : goBack}
       actionSlot={
         step < 4 ? (
           <div className="onboarding-advance-row">
@@ -72,7 +73,7 @@ export function OnboardingCarousel({ initialStep, lastUsedMode }: CarouselEntry)
         ) : (
           <div className="flex w-full flex-col items-center gap-1">
             <ModeSwitch lastUsedMode={lastUsedMode} />
-            <span className="onboarding-switch-note">{slide4("switchNote")}</span>
+            {!singleScreen && <span className="onboarding-switch-note">{slide4("switchNote")}</span>}
           </div>
         )
       }

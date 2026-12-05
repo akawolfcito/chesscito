@@ -262,7 +262,9 @@ export function selectPrimaryPiece(
   order: readonly string[],
   paths: PathsByPiece,
 ): string {
-  return order.find((piece) => hasWorkLeft(paths[piece])) ?? order[0];
+  return order.find((piece) => hasAvailableExercise(paths[piece] ?? [])) ??
+    order.find((piece) => hasWorkLeft(paths[piece])) ??
+    order[0];
 }
 
 /**

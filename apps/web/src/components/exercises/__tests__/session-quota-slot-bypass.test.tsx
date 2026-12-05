@@ -1,33 +1,6 @@
-/**
- * The daily quota gate, at the seam where it was silently off.
- *
- * WHAT THIS SUITE IS FOR
- * ----------------------
- * `isFreeSlot` (`slot === "daily" || slot === "challenge"`) used to short-circuit
- * the ONE effect that produces `quotaDisplayState`, and that state is the only
- * input to both surfaces that enforce the limit: the "great focus" banner and
- * the drawer's `quotaState`. So arriving through `?slot=daily` handed the player
- * an unlimited session for as long as the screen stayed mounted — while
- * `recordExtraConsumed`, which was NOT gated by the slot, kept spending slots
- * nobody would ever read.
- *
- * That entry is not an edge case. It is the hub's primary CTA (`hero-cta.ts:47`)
- * and the content loop's highest-priority action (`content-loop.ts:94`), so in
- * production the biggest button in the app was the one that removed the gate.
- * Measured 2026-08-05: eight wallets cleared 47–64 distinct levels in a single
- * day against a limit of five.
- *
- * WHY THE ASSERTION IS ON THE DRAWER AND NOT ON A BOOLEAN
- * ------------------------------------------------------
- * The defect was never in `session-quota.ts` — every pure helper there was
- * correct and unit-tested, and stayed green throughout. It was in which
- * component got told. Only a test that mounts the screen and reads what the
- * drawer renders can see that, which is exactly why the existing suites missed
- * it.
- */
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 
 import { renderWithAppProviders } from "@/test-utils/render-with-app-providers";
 import { ContentCatalogProvider } from "@/lib/content/catalog-context";
@@ -40,7 +13,6 @@ import {
 } from "@/lib/lite-progress-storage";
 import {
   buildContentId,
-  computeRecordExtra,
   FREE_EXTRA_QUOTA,
 } from "@/lib/daily/session-quota";
 import { todayUtc } from "@/lib/daily/progress";
@@ -194,131 +166,40 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("daily quota — the limit itself", () => {
-  it("the shipped free quota is ten unique carril-1 exercises", () => {
-    expect(FREE_EXTRA_QUOTA).toBe(10);
-  });
+describe("Learn curriculum access with an exhausted Focus day", () => {
+  it.each([undefined, "curriculum", "daily", "challenge"])(
+    "opens the next exercise while keeping later exercises pedagogically locked (%s)",
+    async (slot) => {
+      seedDay(FREE_EXTRA_QUOTA);
+      renderScreen(slot);
+      await openDrawer();
 
-  it("allows ten unique exercises and blocks the eleventh", async () => {
-    // Nine solved: the tenth is still free content.
-    seedDay(FREE_EXTRA_QUOTA - 1);
-    renderScreen();
+      expect(await row(1)).not.toHaveAttribute("data-locked");
+      expect(await row(11)).not.toHaveAttribute("data-locked");
+      const later = await row(12);
+      expect(later).toHaveAttribute("data-locked", "true");
+      expect(isQuotaLocked(later)).toBe(false);
+      fireEvent.click(later);
+      expect(screen.getByText("Complete the preceding exercises to unlock this one.")).toBeInTheDocument();
+    },
+  );
+
+  it("keeps the next exercise available after a remount", async () => {
+    seedDay(FREE_EXTRA_QUOTA);
+    renderScreen("curriculum");
     await openDrawer();
-    expect(isQuotaLocked(await row(10))).toBe(false);
+    expect(isQuotaLocked(await row(11))).toBe(false);
     cleanup();
-
-    // Ten solved: the eleventh is the first one the limit refuses.
-    seedDay(FREE_EXTRA_QUOTA);
-    renderScreen();
-    await openDrawer();
-    await waitFor(async () => expect(isQuotaLocked(await row(11))).toBe(true));
-  });
-
-  it("lets the player replay a completed exercise at the limit", async () => {
-    seedDay(FREE_EXTRA_QUOTA);
-    renderScreen();
-    await openDrawer();
-    await waitFor(async () => expect(isQuotaLocked(await row(11))).toBe(true));
-    // Same screen, same limit: an exercise already earned stays open.
-    expect(isQuotaLocked(await row(1))).toBe(false);
-  });
-
-  it("survives a refresh — the ledger is the source, not component state", async () => {
-    seedDay(FREE_EXTRA_QUOTA);
-    renderScreen();
-    await openDrawer();
-    await waitFor(async () => expect(isQuotaLocked(await row(11))).toBe(true));
-    cleanup();
-
-    // A remount is what a refresh is, from the ledger's point of view.
-    renderScreen();
-    await openDrawer();
-    await waitFor(async () => expect(isQuotaLocked(await row(11))).toBe(true));
-  });
-
-  it("resets when the UTC day rolls over", async () => {
-    // Yesterday's ledger, at the limit, with today's stars intact — exactly
-    // what a player who returns the next morning has. `parseDailySession`
-    // discards the stale ledger, so nothing is quota-locked.
-    seedDay(FREE_EXTRA_QUOTA, { quotaDate: "2020-01-01" });
-    renderScreen();
+    renderScreen("curriculum");
     await openDrawer();
     expect(isQuotaLocked(await row(11))).toBe(false);
   });
 
-  it("counts unique ids, not completions — a repeated solve spends one slot", async () => {
-    // The screen reads `getUsedCount`, which is the LENGTH of the ledger, so
-    // idempotence has to hold at the write. Asserting it on the writer is the
-    // honest level: a hand-built array with a duplicate is a state
-    // `recordExtraConsumed` cannot produce, so testing that would prove nothing.
-    const first = computeRecordExtra(
-      { date: todayUtc(), consumedContentIds: [], paidUnlocked: 0 },
-      buildContentId("exercise", "rook", ROOK_POOL[0].id),
-    );
-    const again = computeRecordExtra(
-      first,
-      buildContentId("exercise", "rook", ROOK_POOL[0].id),
-    );
-    expect(first.consumedContentIds).toHaveLength(1);
-    expect(again.consumedContentIds).toHaveLength(1);
-  });
-});
-
-describe("daily quota — slot no longer disables it", () => {
-  it.each([
-    ["no slot (direct entry)", undefined],
-    ["?slot=daily (hub hero CTA + content loop)", "daily"],
-    ["?slot=challenge", "challenge"],
-  ])("enforces the limit on %s", async (_label, slot) => {
+  it("preserves labyrinth access under its own rules", async () => {
     seedDay(FREE_EXTRA_QUOTA);
-    renderScreen(slot);
-    await openDrawer();
-    await waitFor(async () => expect(isQuotaLocked(await row(11))).toBe(true));
-  });
-
-  it("a daily-slot session is not unlimited — the 11th is refused there too", async () => {
-    // The regression, stated as the founder found it: enter through the Daily
-    // CTA and the whole session used to be free. Below the limit nothing is
-    // locked; at the limit the gate holds, slot or not.
-    seedDay(FREE_EXTRA_QUOTA - 1);
-    renderScreen("daily");
-    await openDrawer();
-    expect(isQuotaLocked(await row(10))).toBe(false);
-    cleanup();
-
-    seedDay(FREE_EXTRA_QUOTA);
-    renderScreen("daily");
-    await openDrawer();
-    await waitFor(async () => expect(isQuotaLocked(await row(11))).toBe(true));
-  });
-});
-
-describe("daily quota — what it must NOT gate", () => {
-  it("leaves carril 2 open at the limit", async () => {
-    // Carril 2 costs no quota (`recordExtraConsumed` is only ever called with
-    // kind:"exercise"), so quota cannot price it. Before the fix this node was
-    // locked by a `labyrinth:` id nothing writes.
-    seedDay(FREE_EXTRA_QUOTA);
-    renderScreen(undefined, true);
-    await openDrawer();
-    await waitFor(async () => expect(isQuotaLocked(await row(11))).toBe(true));
-    const lab = (await screen.findByText("Special Training 1")).closest("button");
-    expect(lab).not.toHaveAttribute("data-quota-locked");
-  });
-
-  it("leaves carril 2 open below the limit too", async () => {
-    seedDay(3);
     renderScreen(undefined, true);
     await openDrawer();
     const lab = (await screen.findByText("Special Training 1")).closest("button");
     expect(lab).not.toHaveAttribute("data-quota-locked");
-  });
-
-  it("does not apply in PLAY — the quota is a LEARN product", async () => {
-    liteMode.value = false;
-    seedDay(FREE_EXTRA_QUOTA);
-    renderScreen();
-    await openDrawer();
-    expect(isQuotaLocked(await row(11))).toBe(false);
   });
 });

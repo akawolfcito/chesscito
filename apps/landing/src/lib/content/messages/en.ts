@@ -62,7 +62,7 @@ const messages = {
       titleAlt: "Choose your path",
       support: "Start with training or jump into a game.",
       // Matches the in-app switch, which says Training, not Learn.
-      learnLabel: "Training",
+      learnLabel: "Learn",
       playLabel: "Play",
       openingLearn: "Opening Learn…",
       openingPlay: "Opening Play…",

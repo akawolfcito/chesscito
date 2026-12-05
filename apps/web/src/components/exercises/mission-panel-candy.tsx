@@ -1,5 +1,6 @@
 'use client'
 
+import { CHESSCITO_LITE_MODE } from "@/lib/feature-flags";
 import { IS_LOCAL_LEARN } from "@/lib/runtime-platform"
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -735,7 +736,7 @@ export function MissionPanelCandy({
       type="button"
       data-testid={missionStatus ? 'dr-band' : 'mission-band'}
       data-phase={missionStatus?.phase}
-      className="relative w-full candy-tray-pill min-h-[36px]"
+      className={`relative w-full candy-tray-pill min-h-[36px]${CHESSCITO_LITE_MODE ? " learn-stage-mission" : ""}`}
       aria-label={missionAriaLabel}
     >
       {/* Pending on-chain save → pulsing dot, same art as DAILY / reward
@@ -746,7 +747,7 @@ export function MissionPanelCandy({
       <CandyIcon name="crosshair" className="candy-tray-pill-icon" />
       <span
         key={targetLabel}
-        className="shrink-0 truncate text-xs font-extrabold leading-tight"
+        className={`text-xs font-extrabold leading-tight ${CHESSCITO_LITE_MODE ? "min-w-0 whitespace-normal" : "shrink-0 truncate"}`}
         style={candyChipTextStyle}
         data-testid={showMoveCounter ? 'mission-optimal-moves' : undefined}
         data-optimal-moves={showMoveCounter ? labyrinthOptimalMoves : undefined}
@@ -795,7 +796,7 @@ export function MissionPanelCandy({
           line) so the real-flow E2E keeps reading it from wherever it renders. */}
       {missionTail ? (
         <span
-          className="truncate text-xs font-semibold leading-tight opacity-90"
+          className={`text-xs font-semibold leading-tight opacity-90 ${CHESSCITO_LITE_MODE ? "min-w-0 whitespace-normal" : "truncate"}`}
           style={candyChipTextStyle}
           data-testid={missionStatus ? 'dr-band-msg' : 'mission-band-tail'}
         >
@@ -814,7 +815,7 @@ export function MissionPanelCandy({
     // owning 100dvh, otherwise Z1 + 100dvh would push the dock past
     // the viewport. See spec docs/specs/ui/global-status-bar-spec-2026-05-02.md
     // §10 canary plan.
-    <section className="mission-shell mission-shell-candy atmosphere flex min-h-0 flex-1 flex-col overflow-hidden">
+    <section className={`mission-shell mission-shell-candy atmosphere flex min-h-0 flex-1 flex-col overflow-hidden${CHESSCITO_LITE_MODE ? " learn-stage" : ""}`}>
       {/* Paper/wood quest tray. Sally read: a single diegetic control
           tray, not four unrelated floating chips. Built with CSS and
           existing chess sprites.
@@ -958,7 +959,7 @@ export function MissionPanelCandy({
             the dock visually-on-top. pointer-events: auto on the
             wrapper restores interactivity for dock + descendants
             without touching Radix's modal semantics elsewhere. */}
-      <div
+      {persistentDock ? <div
         className="shrink-0 relative z-[60] pointer-events-auto"
         style={{
           paddingBottom: IS_LOCAL_LEARN ? 0 : 'max(env(safe-area-inset-bottom, 0px), var(--chesscito-android-safe-bottom, 0px))',
@@ -966,7 +967,7 @@ export function MissionPanelCandy({
         }}
       >
         {persistentDock}
-      </div>
+      </div> : null}
 
       {/* Fullscreen phase flash — auto-fades */}
       <PhaseFlash

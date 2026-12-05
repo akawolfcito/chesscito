@@ -235,12 +235,11 @@ afterEach(() => {
 });
 
 describe("celebration order on the exercises screen", () => {
-  it("never shows the session limit while a recognition is pending", async () => {
+  it("keeps recognition available without a curriculum limit banner", async () => {
     exhaustSessionQuota();
     renderScreen();
 
-    // Pre-state: the quota is spent, so the limit card owns the screen.
-    expect(screen.getByText("Great focus today!")).toBeInTheDocument();
+    expect(screen.queryByText("Great focus today!")).not.toBeInTheDocument();
 
     // A fresh solve with the quota already burned: the session ended, so the
     // Great Focus Session fires — after the WELL DONE flash is tapped past.

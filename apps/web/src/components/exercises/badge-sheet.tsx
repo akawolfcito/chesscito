@@ -168,7 +168,7 @@ function BadgeCard({
 type BadgeSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  badgesClaimed: Record<PieceId, boolean | undefined>;
+  badgesClaimed: Partial<Record<PieceId, boolean | undefined>>;
   onClaim: (piece: PieceId) => void;
   isClaimBusy: boolean;
   claimingPiece?: PieceId | null;

@@ -25,6 +25,7 @@ const ART_HEIGHT = 1672
 export function SlideShell({
   activeStep,
   topSlot,
+  singleScreen = false,
   children,
   actionSlot,
   footer,
@@ -33,6 +34,7 @@ export function SlideShell({
 }: {
   activeStep: SlideStep
   topSlot?: ReactNode
+  singleScreen?: boolean
   children: ReactNode
   /**
    * The action row at the foot of the slide. NOT "the button": slides 1-3 put
@@ -103,7 +105,7 @@ export function SlideShell({
             Mounting only the active one makes each tap decode a fresh image
             and flash the blue underneath — a cost that did not exist when the
             four slides shared a single backdrop. */}
-        {SLIDE_STEPS.map((step) => (
+        {(singleScreen ? [activeStep] : SLIDE_STEPS).map((step) => (
           <div
             key={step}
             data-slide-bg={step}
@@ -136,7 +138,7 @@ export function SlideShell({
           className="relative flex h-full w-full flex-col items-center px-4 py-3"
           data-slide-step={activeStep}
         >
-          <div className="w-full pt-1 text-center">{topSlot}</div>
+          {topSlot && <div className="w-full pt-1 text-center">{topSlot}</div>}
 
           {/* The swipe surface is this row alone. Stretching it over the whole
               column would wrap the mode switch and the legal links, so a drag

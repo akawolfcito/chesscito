@@ -128,9 +128,7 @@ describe("L-3 / D-9 — future unseen challenges are NOT playable", () => {
     // ⛔ Not a button: there is nothing to do with it today, and a
     // disabled-looking control invites taps that go nowhere.
     expect(upcoming.tagName).toBe("P");
-    // ⛔ And no number: naming it re-introduces the catalogue size the Home
-    // just stopped showing.
-    expect(upcoming.textContent ?? "").not.toMatch(/\d/);
+    expect(upcoming).toHaveTextContent(/next refresh in \d+h/i);
   });
 
   it("drops the upcoming line once nothing is left unseen", () => {

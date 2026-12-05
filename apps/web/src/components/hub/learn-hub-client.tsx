@@ -9,6 +9,8 @@ import { useHintAuthorization } from "@/lib/hints/authorization-context";
 import { useConnectWallet } from "@/lib/wallet/use-connect-wallet";
 import { usePeonesBalance } from "@/lib/peones/use-peones-balance";
 
+import { MiniArenaBridgeSlot } from "@/components/mini-arena/mini-arena-bridge-slot";
+import { MINI_ARENA_SETUPS } from "@/lib/game/mini-arena";
 import { HubScaffold } from "@/components/hub/hub-scaffold";
 const BadgeSheet = dynamic(
   () => import("@/components/exercises/badge-sheet").then((m) => m.BadgeSheet),
@@ -19,6 +21,10 @@ const PurchaseConfirmSheet = dynamic(
     import("@/components/exercises/purchase-confirm-sheet").then(
       (m) => m.PurchaseConfirmSheet,
     ),
+  { ssr: false },
+);
+const LeaderboardSheet = dynamic(
+  () => import("@/components/exercises/leaderboard-sheet").then((m) => m.LeaderboardSheet),
   { ssr: false },
 );
 const ShopSheet = dynamic(
@@ -143,6 +149,7 @@ export function LearnHubClient({
 }: HubScaffoldClientProps) {
   const PrivacyOptions = useHintAuthorization()?.PrivacyOptions;
   const tHud = useTranslations("HUD_COPY");
+  const tLearn = useTranslations("HUB_LITE_COPY");
   const tScaffold = useTranslations("HUB_SCAFFOLD_COPY");
   const tSettings = useTranslations("SETTINGS_STUB_COPY");
   const router = useRouter();
@@ -197,6 +204,8 @@ export function LearnHubClient({
   // SPEC 1 D9/D10 wiring — Profile sheet, Settings stub.
   // Lite Mode: deep-link ?sheet=profile must not open ProfileSheet (it mounts ProSheet).
   const [profileOpen, setProfileOpen] = useState(!CHESSCITO_LITE_MODE && initialSheet === "profile");
+  const [focusOpen, setFocusOpen] = useState(false);
+  const [leadersOpen, setLeadersOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(initialSheet === "settings");
   const [seasonPassSheetOpen, setSeasonPassSheetOpen] = useState(false);
   // The Learn daily is CONTROLLED from here: the corner gift and the Focus
@@ -280,10 +289,10 @@ export function LearnHubClient({
   useEffect(() => {
     if (!initialSheet || initialSheetOpenedRef.current) return;
     initialSheetOpenedRef.current = true;
-    if (!CHESSCITO_LITE_MODE) {
+    if (!CHESSCITO_LITE_MODE || !IS_LOCAL_LEARN) {
       if (initialSheet === "shop") {
         openShopSheet();
-      } else if (initialSheet === "pro") {
+      } else if (initialSheet === "pro" && !CHESSCITO_LITE_MODE) {
         openProSheet();
       } else if (initialSheet === "badges") {
         openBadgeSheet();
@@ -520,6 +529,21 @@ export function LearnHubClient({
     <>
       {CHESSCITO_LITE_MODE ? (
         <HubLiteScaffold
+          focusOpen={focusOpen}
+          shortcuts={
+            <nav className="learn-hub-shortcuts" aria-label={tLearn("shortcutsLabel")}>
+              <button type="button" onClick={() => router.push("/minigames?filter=labyrinths")}>{tLearn("labyrinthsLink")}</button>
+              <button type="button" onClick={() => router.push("/minigames")}>{tLearn("miniGamesLink")}</button>
+              <button type="button" aria-expanded={focusOpen} onClick={() => setFocusOpen(!focusOpen)}>{tLearn("focusLink")}</button>
+              <button type="button" onClick={openBadgeSheet}>{tLearn("badgesLink")}</button>
+              <button type="button" onClick={() => router.push("/trophies")}>{tLearn("trophiesLink")}</button>
+              {!IS_LOCAL_LEARN && <>
+                {isConnected && <button type="button" onClick={openShopSheet}>{tLearn("shopLink")}</button>}
+                <button type="button" onClick={() => setLeadersOpen(true)}>{tLearn("leaderboardLink")}</button>
+              </>}
+              <button type="button" onClick={() => setSettingsOpen(true)}>{tLearn("settingsLink")}</button>
+            </nav>
+          }
           identitySlot={identitySlot}
           isWalletConnected={isConnected}
           peones={peones.state}
@@ -573,7 +597,14 @@ export function LearnHubClient({
             contentLoop: contentLoopAction,
             isHydrated: isContentLoopHydrated,
           }}
-          miniGamesSlot={<MiniGamesSlot />}
+          miniGamesSlot={
+            <>
+              <MiniGamesSlot showLibraryLink={false} />
+              {(starsPerPiece.rook ?? 0) >= SPECIAL_TRAINING_ROOK_STARS && (
+                <MiniArenaBridgeSlot setup={MINI_ARENA_SETUPS[0]} unlocked />
+              )}
+            </>
+          }
           privacySlot={IS_LOCAL_LEARN && PrivacyOptions ? <PrivacyOptions /> : undefined}
           // The chip reads the wallet itself, so it is built here and handed
           // down as a node: the scaffold stays hook-free.
@@ -590,7 +621,7 @@ export function LearnHubClient({
               piece: contentLoopPrimaryPiece,
               hydrated: isContentLoopHydrated,
             });
-            router.push(startFocusExerciseDestination(contentLoopPrimaryPiece));
+            router.push(`${startFocusExerciseDestination(contentLoopPrimaryPiece)}${contentLoopPrimaryPiece ? "&" : "?"}slot=curriculum`);
           }}
           isPro={entitlement.active}
           onAccountTap={() => {
@@ -706,9 +737,19 @@ export function LearnHubClient({
           </button>
         ) : null}
       {!CHESSCITO_LITE_MODE && <ProSheet {...proSheet.sheetProps} />}
-      {!CHESSCITO_LITE_MODE && <BadgeSheet {...badgeSheet.sheetProps} />}
-      {!CHESSCITO_LITE_MODE && <ShopSheet {...shopSheet.sheetProps} />}
-      {!CHESSCITO_LITE_MODE && <PurchaseConfirmSheet {...shopSheet.confirmProps} />}
+      {badgeSheet.open && (
+        <BadgeSheet
+          {...badgeSheet.sheetProps}
+          badgesClaimed={IS_LOCAL_LEARN ? badgesClaimed : badgeSheet.sheetProps.badgesClaimed}
+          onSelectPiece={CHESSCITO_LITE_MODE ? (piece) => {
+            badgeSheet.closeSheet();
+            router.push(`/exercises?piece=${piece}&slot=curriculum`);
+          } : undefined}
+        />
+      )}
+      {!IS_LOCAL_LEARN && <ShopSheet {...shopSheet.sheetProps} />}
+      {!IS_LOCAL_LEARN && <PurchaseConfirmSheet {...shopSheet.confirmProps} />}
+      {leadersOpen && <LeaderboardSheet open onOpenChange={setLeadersOpen} showTrigger={false} />}
       {CHESSCITO_LITE_MODE && !IS_LOCAL_LEARN && (
         <SeasonPassSheet
           open={seasonPassSheetOpen}

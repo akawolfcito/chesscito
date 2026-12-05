@@ -103,7 +103,7 @@ function LocalScreen({ pathname, params, google, account }: LocalScreenProps) {
       return <Daily today={today} puzzleData={resolveDailyPuzzle(today, params.get("puzzle") ?? undefined)} />;
     }
     case "/minigames":
-      return <MiniGames />;
+      return <MiniGames labyrinthsOnly={params.get("filter") === "labyrinths"} />;
     case "/trophies":
       return <Trophies />;
     default:

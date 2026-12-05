@@ -56,7 +56,7 @@ const messages: OnboardingMessages = {
       // El arte dice ELIGE TU CAMINO.
       titleAlt: "Elige tu camino",
       support: "Empieza con entrenamiento o salta a una partida.",
-      learnLabel: "Entrenar",
+      learnLabel: "Aprender",
       playLabel: "Jugar",
       openingLearn: "Abriendo Entrenar…",
       openingPlay: "Abriendo Jugar…",

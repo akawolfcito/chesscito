@@ -3601,6 +3601,16 @@ export const CHALLENGE_CARD_COPY = {
 } as const;
 
 export const HUB_LITE_COPY = {
+  shortcutsLabel: "Learn shortcuts",
+  labyrinthsLink: "Labyrinths",
+  miniGamesLink: "Mini Games",
+  focusLink: "Focus",
+  badgesLink: "Badges",
+  trophiesLink: "Trophies",
+  shopLink: "Shop",
+  leaderboardLink: "Leaders",
+  settingsLink: "Settings",
+  restart: "Restart",
   rootAriaLabel: "Chesscito Learn home",
   // Start Focus label intents (keyed by start-focus-label.ts).
   startFocus: "Start Focus",
@@ -3698,6 +3708,8 @@ export const MINIGAMES_COPY = {
    *  catalogue size the Home just stopped showing, and a wall of locked titles
    *  is what this line exists to avoid. */
   libraryUpcoming: "More challenges ahead",
+  labyrinthsTitle: "Labyrinths",
+  libraryUpcomingTime: "More challenges unlock at the next refresh in {hours}h.",
   engines: {
     "rook-rail": "Rook Rail",
     "pivot-run": "Pivot Run",

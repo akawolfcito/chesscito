@@ -74,7 +74,7 @@ export type MiniGamesSectionProps = {
    */
   hoursUntilNext: number | null;
   onPlay: (intent: MiniGameStartIntent) => void;
-  onViewAll: () => void;
+  onViewAll?: () => void;
 };
 
 /**
@@ -256,7 +256,7 @@ export function MiniGamesSection({
           say what is playable, so this row carries the only thing they cannot:
           where today ends, and when more arrives. */}
       <div className="hub-minigames-footer">
-        <button
+        {onViewAll && <button
           type="button"
           onClick={onViewAll}
           data-testid="minigames-view-all"
@@ -264,7 +264,7 @@ export function MiniGamesSection({
           aria-label={t("viewAllAria")}
         >
           {t("viewAll")}
-        </button>
+        </button>}
         <span
           className="hub-minigames-status"
           data-testid="minigames-status"

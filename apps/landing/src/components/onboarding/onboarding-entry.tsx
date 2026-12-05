@@ -17,5 +17,5 @@ export function OnboardingEntry() {
     })));
   }, []);
 
-  return <OnboardingCarousel key={`${entry.initialStep}:${entry.lastUsedMode}`} {...entry} />;
+  return <OnboardingCarousel initialStep={4} lastUsedMode={entry.lastUsedMode} singleScreen />;
 }

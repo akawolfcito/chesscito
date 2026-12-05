@@ -12,6 +12,6 @@ import { MiniGamesLibrary } from "@/components/hub/minigames-library";
  * The Learn Home itself is unchanged: the entry is one pill under the featured
  * tiles, not a fourth card.
  */
-export default function MiniGamesLibraryPage() {
-  return <MiniGamesLibrary />;
+export default function MiniGamesLibraryPage({ searchParams }: { searchParams?: { filter?: string } }) {
+  return <MiniGamesLibrary labyrinthsOnly={searchParams?.filter === "labyrinths"} />;
 }
