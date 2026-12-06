@@ -63,8 +63,8 @@ export function OnboardingEntry() {
           <Image
             className="landing-home-avatar"
             src="/art/landing-home/avatar.webp"
-            width={820}
-            height={929}
+            width={570}
+            height={936}
             alt=""
             unoptimized
             loading="eager"
