@@ -61,12 +61,13 @@ describe("<HubDailyTrigger>", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("corner-icon variant: keeps completed DAILY vivid and shows a check without replay", () => {
+  it("corner-icon variant: keeps the completion check and replay gate with custom gift art", () => {
     const onClick = vi.fn();
     render(
       <HubDailyTrigger
         variant="corner-icon"
         {...BASE}
+        cornerIconSrc="/art/learn-hub-scene/gift.webp"
         completed
         disabled
         onClick={onClick}
@@ -74,6 +75,7 @@ describe("<HubDailyTrigger>", () => {
     );
     const btn = screen.getByTestId("hub-daily-corner-icon");
     expect(btn).toBeDisabled();
+    expect(btn.querySelector("img")).toHaveAttribute("src", "/art/learn-hub-scene/gift.webp");
     expect(btn).toHaveAttribute("data-state", "completed");
     expect(screen.getByTestId("hub-daily-complete-check")).toHaveTextContent("✓");
     expect(screen.queryByTestId("test-badge")).toBeNull();

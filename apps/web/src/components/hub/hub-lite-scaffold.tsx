@@ -189,121 +189,130 @@ export function HubLiteScaffold({
     </div>
   );
 
+  const header = (
+    <header className="hub-lite-hud hub-home-hud">
+      <div className="hub-lite-hud-left hub-home-hud-left">
+        {identitySlot}
+        {/* ⛔ The trophy pill left this row (2026-08-30), exactly as it left
+            PLAY's: it is the FIRST thing a newcomer reads and for almost
+            everyone it said `0` — a scoreboard of nothing, before they have
+            done anything. 434 of 443 wallets play a single day, so `0` is not
+            a rare state, it is the common one. */}
+        {/* Peones balance + recharge rail (self-contained: taps open the
+            Chesito Card → Get Peones). The green "+" advertises recharge.
+            Hidden for guests by the chip. */}
+        {isWalletConnected ? (
+          <PeonesBalanceChipView
+            state={peones}
+            onRefetch={onPeonesRefetch}
+            surface="hub"
+            showRecharge
+          />
+        ) : null}
+      </div>
+      {/* ACCESS cluster — the SAME two-zone header PLAY landed on. The split
+          is semantic, not mechanical: everything here is tappable, so
+          interactivity cannot be what separates the zones. Left says "this is
+          what you have", right says "this is what you can open". Hairline
+          dividers make it read as one deliberate group. */}
+      <div className="hub-lite-hud-right hub-home-hud-right play-hub-access-cluster">
+        {/* Account entry (circular avatar chip) is intentionally hidden on
+            the Learn hub header — account access lives on /exercises.
+            `onAccountTap`/`isPro` stay in the props API for the container
+            but are not rendered here. */}
+        {!isWalletConnected && onConnectTap ? (
+          <button
+            type="button"
+            onClick={onConnectTap}
+            aria-label={tHud("connectAriaLabel")}
+            className="candy-tray-pill hub-hud-pill"
+          >
+            <CandyIcon
+              name="wallet"
+              className="candy-tray-pill-icon candy-tray-pill-icon--floating"
+            />
+            <span>{tHud("connectLabel")}</span>
+          </button>
+        ) : null}
+        <LanguageChip variant={shortcuts ? "segmented" : "bare"} />
+        {/* Inbox — a SLOT, not the component. `InboxChip` calls `useAccount()`
+            and a wagmi hook in this tree throws in every `/dev` probe and
+            scaffold test.
+
+            ⛔ The bell is NEWS; the gift beside it is a MECHANIC. */}
+        {inboxSlot}
+        {/* Daily gift = corner-icon trigger (P1-B); opens the same daily sheet.
+            `data-tour-target` is what the Hub Tour measures its spotlight
+            against — the wrapper, not the tile, so the ring survives the
+            tile swapping its own root between variants.
+
+            The pulse is the tour's last word: once it ends, nothing else on
+            the hub points at the daily, and the tour no longer spends a step
+            on Start Focus. It runs only while the daily is actually pending —
+            a solved daily that keeps pulsing is a nag, not a cue. */}
+        <div
+          className={`hub-lite-daily-anchor${
+            !focusPassport.isLoading && !focusPassport.todayDone
+              ? " is-pending"
+              : ""
+          }`}
+          data-tour-target="daily"
+        >
+          {dailySlot}
+        </div>
+        {shortcuts && (
+          <button
+            type="button"
+            className="learn-hub-settings"
+            aria-label={t("settingsLink")}
+            onClick={shortcuts.settings}
+          />
+        )}
+      </div>
+    </header>
+  );
+
   return (
     <section
       className={`hub-lite-scaffold hub-home-scaffold${shortcuts ? " learn-hub-redesign" : ""}`}
       aria-label={t("rootAriaLabel")}
     >
-      <header className="hub-lite-hud hub-home-hud">
-        <div className="hub-lite-hud-left hub-home-hud-left">
-          {identitySlot}
-          {/* ⛔ The trophy pill left this row (2026-08-30), exactly as it left
-              PLAY's: it is the FIRST thing a newcomer reads and for almost
-              everyone it said `0` — a scoreboard of nothing, before they have
-              done anything. 434 of 443 wallets play a single day, so `0` is not
-              a rare state, it is the common one. */}
-          {/* Peones balance + recharge rail (self-contained: taps open the
-              Chesito Card → Get Peones). The green "+" advertises recharge.
-              Hidden for guests by the chip. */}
-          {isWalletConnected ? (
-            <PeonesBalanceChipView
-              state={peones}
-              onRefetch={onPeonesRefetch}
-              surface="hub"
-              showRecharge
-            />
-          ) : null}
-        </div>
-        {/* ACCESS cluster — the SAME two-zone header PLAY landed on. The split
-            is semantic, not mechanical: everything here is tappable, so
-            interactivity cannot be what separates the zones. Left says "this is
-            what you have", right says "this is what you can open". Hairline
-            dividers make it read as one deliberate group. */}
-        <div className="hub-lite-hud-right hub-home-hud-right play-hub-access-cluster">
-          {/* Account entry (circular avatar chip) is intentionally hidden on
-              the Learn hub header — account access lives on /exercises.
-              `onAccountTap`/`isPro` stay in the props API for the container
-              but are not rendered here. */}
-          {!isWalletConnected && onConnectTap ? (
-            <button
-              type="button"
-              onClick={onConnectTap}
-              aria-label={tHud("connectAriaLabel")}
-              className="candy-tray-pill hub-hud-pill"
-            >
-              <CandyIcon
-                name="wallet"
-                className="candy-tray-pill-icon candy-tray-pill-icon--floating"
-              />
-              <span>{tHud("connectLabel")}</span>
-            </button>
-          ) : null}
-          <LanguageChip variant={shortcuts ? "segmented" : "bare"} />
-          {/* Inbox — a SLOT, not the component. `InboxChip` calls `useAccount()`
-              and a wagmi hook in this tree throws in every `/dev` probe and
-              scaffold test.
-
-              ⛔ The bell is NEWS; the gift beside it is a MECHANIC. */}
-          {inboxSlot}
-          {/* Daily gift = corner-icon trigger (P1-B); opens the same daily sheet.
-              `data-tour-target` is what the Hub Tour measures its spotlight
-              against — the wrapper, not the tile, so the ring survives the
-              tile swapping its own root between variants.
-
-              The pulse is the tour's last word: once it ends, nothing else on
-              the hub points at the daily, and the tour no longer spends a step
-              on Start Focus. It runs only while the daily is actually pending —
-              a solved daily that keeps pulsing is a nag, not a cue. */}
-          <div
-            className={`hub-lite-daily-anchor${
-              !focusPassport.isLoading && !focusPassport.todayDone
-                ? " is-pending"
-                : ""
-            }`}
-            data-tour-target="daily"
-          >
-            {dailySlot}
-          </div>
-          {shortcuts && (
-            <button
-              type="button"
-              className="learn-hub-settings"
-              aria-label={t("settingsLink")}
-              onClick={shortcuts.settings}
-            />
-          )}
-        </div>
-      </header>
-
       {shortcuts ? (
-        <div className="learn-hub-scene" data-focus-open={focusOpen || undefined}>
-          {/* The optimized static file is shared by Next and the local Learn shell. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="learn-hub-wordmark"
-            src="/art/learn-hub-scene/title.webp"
-            width={510}
-            height={231}
-            alt="Chesscito"
-            draggable={false}
-          />
-          <div className="learn-hub-avatar" aria-hidden="true" />
-          <nav className="learn-hub-shortcuts" aria-label={t("shortcutsLabel")}>
-            <div className="learn-hub-shortcut-rail">
-              <LearnHubShortcut art="labyrinths" label={t("labyrinthsLink")} onClick={shortcuts.labyrinths} />
-              <LearnHubShortcut art="minigames" label={t("miniGamesLink")} onClick={shortcuts.minigames} />
-            </div>
-            <div className="learn-hub-shortcut-rail">
-              <LearnHubShortcut art="trophies" label={t("trophiesLink")} onClick={shortcuts.trophies} />
-              <LearnHubShortcut art="badges" label={t("badgesLink")} onClick={shortcuts.badges} />
-              {shortcuts.shop && <LearnHubShortcut art="shop" label={t("shopLink")} onClick={shortcuts.shop} />}
-              <LearnHubShortcut art="focus" label={t("focusLink")} onClick={shortcuts.focus} expanded={Boolean(focusOpen)} />
-            </div>
-          </nav>
-          {exercisesEntry}
+        <div className="learn-hub-stage" data-focus-open={focusOpen || undefined}>
+          {header}
+          <div className="learn-hub-scene">
+            {/* The optimized static file is shared by Next and the local Learn shell. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="learn-hub-wordmark"
+              src="/art/learn-hub-scene/title.webp"
+              width={510}
+              height={231}
+              alt="Chesscito"
+              draggable={false}
+            />
+            <div className="learn-hub-avatar" aria-hidden="true" />
+            <nav className="learn-hub-shortcuts" aria-label={t("shortcutsLabel")}>
+              <div className="learn-hub-shortcut-rail">
+                <LearnHubShortcut art="labyrinths" label={t("labyrinthsLink")} onClick={shortcuts.labyrinths} />
+                <LearnHubShortcut art="minigames" label={t("miniGamesLink")} onClick={shortcuts.minigames} />
+                {shortcuts.leaderboard && (
+                  <LearnHubShortcut art="leaderboard" label={t("leaderboardLink")} onClick={shortcuts.leaderboard} />
+                )}
+              </div>
+              <div className="learn-hub-shortcut-rail">
+                <LearnHubShortcut art="trophies" label={t("trophiesLink")} onClick={shortcuts.trophies} />
+                <LearnHubShortcut art="badges" label={t("badgesLink")} onClick={shortcuts.badges} />
+                {shortcuts.shop && <LearnHubShortcut art="shop" label={t("shopLink")} onClick={shortcuts.shop} />}
+                <LearnHubShortcut art="focus" label={t("focusLink")} onClick={shortcuts.focus} expanded={Boolean(focusOpen)} />
+              </div>
+            </nav>
+            {exercisesEntry}
+          </div>
         </div>
       ) : (
         <>
+          {header}
           <div className="hub-lite-mascot">
             {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
             <ThemeAssetPicture
@@ -357,40 +366,27 @@ export function HubLiteScaffold({
             onReplayTour={onReplayTour}
           />
         </div>
-
       )}
 
-      {shortcuts?.leaderboard && (
-        <button type="button" className="learn-hub-leaderboard" onClick={shortcuts.leaderboard}>
-          {t("leaderboardLink")}
-        </button>
+      {(!shortcuts || miniGamesSlot || privacySlot) && (
+        <section
+          className="hub-lite-path-rail"
+          aria-label={t("pathRailAriaLabel")}
+        >
+          {!shortcuts && <h2 className="hub-lite-path-rail-label">{t("pathRailLabel")}</h2>}
+          <div className="hub-lite-path-rail-grid">
+            {miniGamesSlot}
+            {privacySlot}
+          </div>
+        </section>
       )}
-      <section
-        className="hub-lite-path-rail"
-        aria-label={t("pathRailAriaLabel")}
-      >
-        {!shortcuts && <h2 className="hub-lite-path-rail-label">{t("pathRailLabel")}</h2>}
-        <div className="hub-lite-path-rail-grid">
-          {/* ⛔ THE DIVIDER IS NOT DRAWN HERE, and that is the fix for red-team
-              EC-1. It used to be `{miniGamesSlot ? <divider/> : null}` — but the
-              container always passes `<MiniGamesSlot />`, and a React ELEMENT is
-              truthy even when the component returns `null`, which it does on
-              every first paint (bests hydrate in a mount effect) and forever if
-              a rotation resolves no cards. Measured: `divider=RENDERED
-              minigameTiles=0` — a separator with nothing to separate.
-              The mini-games group now brings its own leading divider, so the
-              line cannot outlive the thing it divides. */}
-          {miniGamesSlot}
-      {privacySlot}
-        </div>
-      </section>
 
     </section>
   );
 }
 
 function LearnHubShortcut({ art, label, onClick, expanded }: {
-  art: "labyrinths" | "minigames" | "trophies" | "badges" | "shop" | "focus";
+  art: "labyrinths" | "minigames" | "trophies" | "badges" | "shop" | "focus" | "leaderboard";
   label: string;
   onClick: () => void;
   expanded?: boolean;

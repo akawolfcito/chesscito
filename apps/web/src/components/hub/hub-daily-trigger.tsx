@@ -10,10 +10,10 @@ export type HubDailyTriggerVariant = "tile" | "corner-icon";
 
 export type HubDailyTriggerProps = {
   variant: HubDailyTriggerVariant;
-  /** Daily tile icon (tile variant only; corner-icon uses the gift glyph). */
+  /** Daily tile icon (tile variant only). */
   iconSlot?: ThemeAssetKey;
-  /** Legacy escape hatch for non-catalog fixtures. Runtime callers use iconSlot. */
   iconSrc?: string;
+  cornerIconSrc?: string;
   label: string;
   ariaLabel: string;
   onClick: () => void;
@@ -30,7 +30,7 @@ export type HubDailyTriggerProps = {
  *  - `tile` (default for the Full hub right-rail) → the existing
  *    `HubActionTile` (byte-identical: same icon dims, priority, label).
  *  - `corner-icon` (Learn hub, P1-B) → a compact top-right gift glyph + badge.
- *    Reuses the canonical `shop/welcome-gift` asset; no new art.
+ *    Uses the canonical welcome gift by default.
  *
  *  This component is the ONLY thing that changes between variants — the daily
  *  state machine, the `DailyTacticSheet`, and the welcome-package overlays all
@@ -39,6 +39,7 @@ export function HubDailyTrigger({
   variant,
   iconSlot,
   iconSrc,
+  cornerIconSrc,
   label,
   ariaLabel,
   onClick,
@@ -57,15 +58,22 @@ export function HubDailyTrigger({
         disabled={disabled}
         onClick={onClick}
       >
-        {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
-        <ThemeAssetPicture
-          slot="shared.welcome-gift"
-          pictureClassName="hub-daily-corner-icon"
-          alt=""
-          aria-hidden="true"
-          sizes="52px"
-          draggable={false}
-        />
+        {cornerIconSrc ? (
+          <span className="hub-daily-corner-icon" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cornerIconSrc} alt="" width={36} height={36} draggable={false} />
+          </span>
+        ) : (
+          /* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */
+          <ThemeAssetPicture
+            slot="shared.welcome-gift"
+            pictureClassName="hub-daily-corner-icon"
+            alt=""
+            aria-hidden="true"
+            sizes="52px"
+            draggable={false}
+          />
+        )}
         {completed ? (
           <span
             className="reward-tile-notif-streak hub-daily-corner-complete"

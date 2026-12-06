@@ -526,6 +526,8 @@ export function LearnHubClient({
 
   return (
     <>
+      {/* The Mini Games library reads the assignment persisted by the hub. */}
+      {CHESSCITO_LITE_MODE && <MiniGamesSlot showFeatured={false} />}
       {CHESSCITO_LITE_MODE ? (
         <HubLiteScaffold
           focusOpen={focusOpen}
@@ -560,6 +562,7 @@ export function LearnHubClient({
           dailySlot={
             <HubDailyTile
               variant="corner-icon"
+              cornerIconSrc="/art/learn-hub-scene/gift.webp"
               open={dailyOpen}
               onOpenChange={setDailyOpen}
             />
@@ -593,12 +596,9 @@ export function LearnHubClient({
             isHydrated: isContentLoopHydrated,
           }}
           miniGamesSlot={
-            <>
-              <MiniGamesSlot showLibraryLink={false} />
-              {(starsPerPiece.rook ?? 0) >= SPECIAL_TRAINING_ROOK_STARS && (
-                <MiniArenaBridgeSlot setup={MINI_ARENA_SETUPS[0]} unlocked />
-              )}
-            </>
+            (starsPerPiece.rook ?? 0) >= SPECIAL_TRAINING_ROOK_STARS
+              ? <MiniArenaBridgeSlot setup={MINI_ARENA_SETUPS[0]} unlocked />
+              : undefined
           }
           privacySlot={IS_LOCAL_LEARN && PrivacyOptions ? <PrivacyOptions /> : undefined}
           // The chip reads the wallet itself, so it is built here and handed

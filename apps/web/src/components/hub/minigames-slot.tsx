@@ -34,7 +34,10 @@ import { track } from "@/lib/telemetry";
 /** Session-scoped latch for the surface-view event. */
 const OPEN_EVENT_KEY = "chesscito:minigames-open-fired";
 
-export function MiniGamesSlot({ showLibraryLink = true }: { showLibraryLink?: boolean } = {}) {
+export function MiniGamesSlot({
+  showLibraryLink = true,
+  showFeatured = true,
+}: { showLibraryLink?: boolean; showFeatured?: boolean } = {}) {
   const router = useRouter();
   const pools = useMemo(() => baselineMiniGamePools(), []);
 
@@ -138,7 +141,7 @@ export function MiniGamesSlot({ showLibraryLink = true }: { showLibraryLink?: bo
     });
   }, [view]);
 
-  if (!view || view.cards.length === 0) return null;
+  if (!showFeatured || !view || view.cards.length === 0) return null;
 
   const handlePlay = (intent: MiniGameStartIntent) => {
     /* The ONLY start signal this product has ever had. `entry` is decided by

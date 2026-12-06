@@ -18777,7 +18777,8 @@ button.web-access-link {
 
 /* Learn home scene */
 .learn-hub-redesign {
-  background: #131c43 url("/art/learn-hub-scene/background.webp") center top / auto max(100dvh, 700px) no-repeat;
+  padding-block: 0;
+  background: #131c43;
 }
 
 .learn-hub-redesign::after {
@@ -18841,23 +18842,38 @@ button.web-access-link {
   color: #4a2f08;
 }
 
-.learn-hub-scene {
+.learn-hub-stage {
   --learn-shortcut-size: clamp(3.5rem, min(21vw, 10dvh), 5.125rem);
 
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: center;
+  grid-template-rows: auto 1fr;
+  gap: 6px;
   width: calc(100% + 28px);
-  min-height: max(26rem, calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
-  padding: 2px 8px 12px;
-  isolation: isolate;
-  overflow: hidden;
+  min-height: 100dvh;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+  background: #131c43 url("/art/learn-hub-scene/background.webp") center top / cover no-repeat;
 }
 
-.learn-hub-scene[data-focus-open="true"] {
+.learn-hub-stage[data-focus-open="true"] {
   --learn-shortcut-size: clamp(3.25rem, 16vw, 4rem);
 
   min-height: 0;
+}
+
+.learn-hub-stage > .hub-lite-hud {
+  width: auto;
+  margin-inline: 14px;
+}
+
+.learn-hub-scene {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  min-height: 0;
+  padding: 2px 8px max(12px, env(safe-area-inset-bottom, 0px));
+  isolation: isolate;
+  overflow: hidden;
 }
 
 .learn-hub-wordmark {
@@ -18893,7 +18909,6 @@ button.web-access-link {
   width: var(--learn-shortcut-size);
   height: calc(var(--learn-shortcut-size) * 1.09);
   padding: 0;
-  border-radius: 40%;
   background: center / 100% 100% no-repeat;
   color: #fff1da;
   font-size: clamp(0.59rem, 2.7vw, 0.75rem);
@@ -18913,14 +18928,10 @@ button.web-access-link {
   background-size: auto 79%;
 }
 
-.learn-hub-shortcut[data-art="shop"] span,
-.learn-hub-leaderboard {
+.learn-hub-shortcut[data-art="shop"] span {
   border: 1px solid #e4a94e;
   border-radius: 999px;
   background: #211b58;
-}
-
-.learn-hub-shortcut[data-art="shop"] span {
   bottom: 3%;
   padding: 3px 0;
 }
@@ -18936,11 +18947,11 @@ button.web-access-link {
 .learn-hub-exercises-button {
   display: grid;
   width: 100%;
-  aspect-ratio: 620 / 269;
+  aspect-ratio: 620 / 224;
   place-items: center;
-  padding: 4% 11% 0 32%;
+  padding: 2% 10% 0;
   border-radius: 2rem;
-  background: url("/art/learn-hub-scene/exercises.webp") center / contain no-repeat;
+  background: url("/art/learn-hub-scene/exercises.webp?v=2") center / contain no-repeat;
   color: #ffe9c6;
   font-family: var(--font-game-display);
   font-size: clamp(1.2rem, 6.6vw, 1.65rem);
@@ -18949,17 +18960,9 @@ button.web-access-link {
   text-shadow: 0 2px 0 #693e37, 0 3px 4px #160e3a;
 }
 
-.learn-hub-redesign :is(.learn-hub-exercises-button, .learn-hub-shortcut, .learn-hub-settings, .learn-hub-language button, .learn-hub-leaderboard):focus-visible {
+.learn-hub-redesign :is(.learn-hub-exercises-button, .learn-hub-shortcut, .learn-hub-settings, .learn-hub-language button):focus-visible {
   outline: 2px solid #ffe9aa;
   outline-offset: 2px;
-}
-
-.learn-hub-leaderboard {
-  min-height: 36px;
-  padding-inline: 14px;
-  color: #fff1da;
-  font-size: 0.82rem;
-  font-weight: 700;
 }
 
 .learn-stage .board-stage-focus {

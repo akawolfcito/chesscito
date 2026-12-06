@@ -76,6 +76,7 @@ type SolveStreakType = "first" | "extended" | "reset";
  *  completed today, mirrors streak count as the floating badge. */
 export function HubDailyTile({
   variant = "tile",
+  cornerIconSrc,
   open: controlledOpen,
   onOpenChange,
 }: {
@@ -83,6 +84,7 @@ export function HubDailyTile({
    *  P1-B). Only the trigger presentation changes; the sheet + overlays + state
    *  machine are identical across variants. */
   variant?: HubDailyTriggerVariant;
+  cornerIconSrc?: string;
   /** Optional controlled sheet state. Lite Hub uses this so the corner gift
    *  and Focus Passport open this same Daily instance. Omitted preserves the
    *  Full Hub's existing self-contained behavior. */
@@ -330,6 +332,7 @@ export function HubDailyTile({
       <HubDailyTrigger
         variant={variant}
         iconSlot={IS_LOCAL_LEARN && variant === "corner-icon" ? "hub.focus-passport-calendar" : "hub.daily-icon"}
+        cornerIconSrc={cornerIconSrc}
         label={t("dailyLabel")}
         ariaLabel={ariaLabel}
         onClick={() => {
