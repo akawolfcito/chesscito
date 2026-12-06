@@ -13,17 +13,24 @@ export function OnboardingEntry() {
   const [lastUsedMode, setLastUsedMode] = useState<PreferredMode | null>(null);
 
   useLayoutEffect(() => {
-    const values = new Map(document.cookie.split(";").map((part) => {
-      const [name, ...value] = part.trim().split("=");
-      return [name, value.join("=")];
-    }));
-    const state = resolveOnboardingState({
-      get: (name) => {
-        const value = values.get(name);
-        return value === undefined ? undefined : { value };
-      },
-    });
-    setLastUsedMode(state.preferredMode);
+    function syncLastUsedMode() {
+      const values = new Map(document.cookie.split(";").map((part) => {
+        const [name, ...value] = part.trim().split("=");
+        return [name, value.join("=")];
+      }));
+      const state = resolveOnboardingState({
+        get: (name) => {
+          const value = values.get(name);
+          return value === undefined ? undefined : { value };
+        },
+      });
+      setLastUsedMode(state.preferredMode);
+    }
+
+    syncLastUsedMode();
+    // Returning via browser history can restore this page without remounting it.
+    window.addEventListener("pageshow", syncLastUsedMode);
+    return () => window.removeEventListener("pageshow", syncLastUsedMode);
   }, []);
 
   return (

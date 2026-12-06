@@ -58,7 +58,11 @@ for (const pathname of ['/_vinext/static-cache/index.json', '/missing-route']) {
   const response = await fetch(origin + pathname, {redirect:'manual'});
   assert.equal(response.status, 404); results.httpChecks++;
 }
-const browser=await chromium.launch({headless:true, channel:"chrome"});
+const browser=await chromium.launch({
+  headless: true,
+  channel: "chrome",
+  ignoreDefaultArgs: ["--disable-back-forward-cache"],
+});
 try {
  for(const locale of ['en','es']) {
   const context=await browser.newContext({viewport:{width:390,height:844},locale});
@@ -75,11 +79,21 @@ try {
   assert.equal(await page.locator("html").getAttribute("lang"), locale);
   results.browser.push({locale, firstTimeAndNavigation:true, errorCount:errors.length, failedRequestCount:failed.length, imageFailureCount:imageFailures.length});
   const mode = locale === 'en' ? 'play' : 'learn';
-  await context.addCookies([{name:'chesscito_onboarded',value:'true',url:origin},{name:'chesscito_preferred_mode',value:mode,url:origin}]);
-  await page.reload({waitUntil:'networkidle'});
+  const entry = `/api/enter?mode=${mode}`;
+  const returnFrom = origin + '/classic';
+  // Preserve the real selection response while keeping the browser on the tested origin.
+  await context.route(origin + entry, async route => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    await route.fulfill({ response, headers: { ...response.headers(), location: returnFrom } });
+  });
+  const choice = page.locator(`a[href="${entry}"]`);
+  await choice.click();
+  await page.waitForURL(returnFrom, { waitUntil: 'commit' });
+  await page.goBack({ waitUntil: 'commit' });
   const badge = page.getByText(locale==='es'?'Última vez':'Last used',{exact:true});
   await badge.waitFor();
-  assert.equal(await page.locator(`a[href="/api/enter?mode=${mode}"]`).getAttribute('aria-describedby'), await badge.getAttribute('id'));
+  assert.equal(await choice.getAttribute('aria-describedby'), await badge.getAttribute('id'));
+  assert.equal(await choice.getAttribute('aria-disabled'), 'false');
   results.browser.at(-1).returningVisitor=true;
   const other = locale === "en" ? "es" : "en";
   await page.locator(".onboarding-locale-switch-option").filter({hasText: other.toUpperCase()}).click();

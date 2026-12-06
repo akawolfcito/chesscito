@@ -23,8 +23,23 @@ export function ModeSwitch({ lastUsedMode }: { lastUsedMode: PreferredMode | nul
 
   useEffect(() => {
     const frameIds = frameIdsRef.current;
-    return () => {
+
+    function cancelNavigationFrames() {
       frameIds.forEach((id) => window.cancelAnimationFrame(id));
+      frameIds.length = 0;
+    }
+
+    function resetAfterReturn(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      cancelNavigationFrames();
+      navigationStartedRef.current = false;
+      setPendingMode(null);
+    }
+
+    window.addEventListener("pageshow", resetAfterReturn);
+    return () => {
+      window.removeEventListener("pageshow", resetAfterReturn);
+      cancelNavigationFrames();
     };
   }, []);
 
@@ -123,7 +138,6 @@ export function ModeSwitch({ lastUsedMode }: { lastUsedMode: PreferredMode | nul
           {t(pendingMode === "learn" ? "openingLearn" : "openingPlay")}
         </p>
       ) : null}
-
     </div>
   );
 }
