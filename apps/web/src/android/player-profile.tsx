@@ -96,7 +96,7 @@ function GoogleProfileAction({ google }: { google: AndroidProfileGoogle }) {
         disabled={Boolean(connecting)}
         onClick={() => void launch("link")}
       >
-        {connecting === "link" ? t("googleLinking") : t(google.signOut ? "googleAttachProgress" : "googleLink")}
+        {connecting === "link" ? t("googleLinking") : t("googleAttachProgress")}
       </button>
       {google.canRestore() && (
         <button

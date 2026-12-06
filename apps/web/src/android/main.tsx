@@ -188,12 +188,17 @@ async function initializeProgress(): Promise<AndroidRemote> {
     const url = process.env.CHESSCITO_ANDROID_SUPABASE_URL;
     const publishableKey = process.env.CHESSCITO_ANDROID_SUPABASE_PUBLISHABLE_KEY;
     const sync = url && publishableKey
-      ? import("./progress-sync").then(({ startAndroidProgressSync }) => startAndroidProgressSync(store, {
-          url,
-          publishableKey,
-          enableGoogleOAuth: process.env.CHESSCITO_ANDROID_GOOGLE_OAUTH === "1",
-          enableGoogleRestore: process.env.CHESSCITO_ANDROID_GOOGLE_RESTORE === "1",
-        })).catch(() => null)
+      ? import("./progress-sync").then(async ({ startAndroidProgressSync }) => {
+          const googleBridge = process.env.CHESSCITO_ANDROID_GOOGLE_OAUTH === "1"
+            ? await import("./google-oauth-native").then(({ androidGoogleBridge }) => androidGoogleBridge()).catch(() => undefined)
+            : undefined;
+          return startAndroidProgressSync(store, {
+            url,
+            publishableKey,
+            googleBridge,
+            enableGoogleRestore: process.env.CHESSCITO_ANDROID_GOOGLE_RESTORE === "1",
+          });
+        }).catch(() => null)
       : Promise.resolve(null);
     await configureAndroidIdentity(store, () => {
       if (web) web.notify();

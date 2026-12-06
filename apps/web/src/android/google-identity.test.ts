@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createOAuthSessionStorage, GOOGLE_REDIRECT, readGoogleCallback, startGoogleIdentity } from "./google-identity";
+import { createOAuthSessionStorage, GOOGLE_REDIRECT, QA_GOOGLE_REDIRECT, readGoogleCallback, startGoogleIdentity } from "./google-identity";
 import type { GoogleOAuthBridge } from "./google-identity";
 
 const SESSION_KEY = "learn-fixture";
@@ -13,6 +13,7 @@ const LINKED = { id: GUEST.id, is_anonymous: false, identities: [{ provider: "go
 function setup(
   exchangedUser = LINKED,
   recovery?: Parameters<typeof startGoogleIdentity>[5],
+  redirect?: string,
 ) {
   const records = new Map<string, string>([[SESSION_KEY, JSON.stringify({ user: GUEST })]]);
   const durable = {
@@ -25,6 +26,7 @@ function setup(
   let redirectTo: string;
   const open = vi.fn().mockResolvedValue(undefined);
   const bridge: GoogleOAuthBridge = {
+    redirect,
     open,
     getLaunchUrl: async () => null,
     addListener: async (handler) => {
@@ -71,6 +73,17 @@ function setup(
 }
 
 describe("Android Google identity", () => {
+  it("uses the installed QA package callback and rejects the main app callback", async () => {
+    const { auth, identity, incoming, unsolicited } = setup(LINKED, undefined, QA_GOOGLE_REDIRECT);
+    await identity.linkGoogle();
+    const { redirectTo } = auth.linkIdentity.mock.calls[0][0].options;
+    expect(redirectTo).toMatch(/^com\.chesscito\.learn\.qa214:\/\/auth\/callback\?flow=[a-f0-9]{32}$/);
+    unsolicited(redirectTo.replace(QA_GOOGLE_REDIRECT, GOOGLE_REDIRECT) + "&code=" + CODE);
+    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled();
+    incoming("&code=" + CODE);
+    await vi.waitFor(() => expect(auth.exchangeCodeForSession).toHaveBeenCalledOnce());
+  });
+
   it("only exchanges the pending PKCE callback, approves the same guest UUID and strips provider tokens", async () => {
     const { identity, auth, durable, open, incoming, unsolicited } = setup();
     await identity.linkGoogle();

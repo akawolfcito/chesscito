@@ -2,6 +2,7 @@ import type { Session, SupabaseClient, User } from "@supabase/supabase-js";
 import type { AndroidProgressStore } from "./progress-store";
 
 export const GOOGLE_REDIRECT = "com.chesscito.learn://auth/callback";
+export const QA_GOOGLE_REDIRECT = "com.chesscito.learn.qa214://auth/callback";
 const FLOW_TTL_MS = 10 * 60_000;
 // Keep this marker in sync with the Before User Created hook.
 const RECOVERY_REQUIRES_LINK = "Google recovery requires an existing linked Chesscito account.";
@@ -10,6 +11,7 @@ export type GoogleIdentityState = "guest" | "linked" | "unavailable";
 export type GoogleIdentityIssue = "cancelled" | "conflict" | "failed" | "restore-unavailable";
 
 export type GoogleOAuthBridge = {
+  redirect?: string;
   open(url: string): Promise<void>;
   getLaunchUrl(): Promise<string | null>;
   addListener(handler: (url: string) => void): Promise<{ remove(): Promise<void> }>;
@@ -29,7 +31,7 @@ type Restore = {
   restore(session: Session, stagedSession: string): Promise<boolean>;
 };
 
-export function readGoogleCallback(value: string) {
+export function readGoogleCallback(value: string, redirect = GOOGLE_REDIRECT) {
   let url: URL;
   try {
     url = new URL(value);
@@ -37,7 +39,7 @@ export function readGoogleCallback(value: string) {
     return null;
   }
   if (
-    url.protocol !== "com.chesscito.learn:" ||
+    url.protocol !== new URL(redirect).protocol ||
     url.hostname !== "auth" ||
     url.pathname !== "/callback" ||
     url.username || url.password || url.port
@@ -148,6 +150,7 @@ export function startGoogleIdentity(
   },
   recovery?: Restore,
 ) {
+  const redirect = bridge.redirect ?? GOOGLE_REDIRECT;
   const metadataKey = storageKey + ":google-link";
   const listeners = new Set<() => void>();
   let starting = false;
@@ -170,7 +173,7 @@ export function startGoogleIdentity(
   }
 
   async function finish(value: string) {
-    const callback = readGoogleCallback(value);
+    const callback = readGoogleCallback(value, redirect);
     if (!callback || stopped || handling) return;
     if (starting) {
       deferredCallback = value;
@@ -254,7 +257,7 @@ export function startGoogleIdentity(
 
       const bytes = crypto.getRandomValues(new Uint8Array(16));
       const nonce = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-      const redirectTo = GOOGLE_REDIRECT + "?flow=" + nonce;
+      const redirectTo = redirect + "?flow=" + nonce;
       const credentials = { provider: "google" as const, options: { skipBrowserRedirect: true, redirectTo, scopes: "openid" } };
       const { data: result, error: authError } = mode === "link"
         ? await auth.linkIdentity(credentials)

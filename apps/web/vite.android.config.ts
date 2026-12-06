@@ -114,6 +114,7 @@ export default defineConfig(({ mode }) => {
         NEXT_PUBLIC_CHESSCITO_RUNTIME: web ? "web-learn" : "android",
         NEXT_PUBLIC_TELEMETRY_ENABLED: "false",
         NEXT_PUBLIC_ATTEMPT_LANE_ENABLED: "false",
+        NEXT_PUBLIC_BUILD_SHA: process.env.NEXT_PUBLIC_BUILD_SHA?.slice(0, 7),
         CHESSCITO_WEB_SUPABASE_URL: web ? configuredOrigin : undefined,
         CHESSCITO_WEB_SUPABASE_PUBLISHABLE_KEY: web ? configuredKey : undefined,
         CHESSCITO_WEB_H5_TEST_PUBLISHER: adTestPublisher,

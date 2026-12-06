@@ -3,6 +3,7 @@
  * Requires installed dependencies, JDK 21, Android SDK 36 and cached Gradle deps.
  * Run from the repository: node apps/web/scripts/build-android-qa.mjs
  * --reuse-web is for an already verified, current build:android:web output.
+ * --google builds with the explicitly supplied public Learn QA configuration.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -14,7 +15,22 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = path.resolve(app, "../..");
 const args = process.argv.slice(2);
-if (args.some((arg) => arg !== "--reuse-web")) throw new Error("Supported option: --reuse-web");
+const google = args.includes("--google");
+if (args.some((arg) => !["--reuse-web", "--google"].includes(arg)) || (google && args.includes("--reuse-web"))) {
+  throw new Error("Use --reuse-web or --google for a freshly compiled Google QA build.");
+}
+const googleEnv = google ? {
+  CHESSCITO_ANDROID_SUPABASE_PROJECT_REF: process.env.CHESSCITO_ANDROID_SUPABASE_PROJECT_REF,
+  CHESSCITO_ANDROID_SUPABASE_URL: process.env.CHESSCITO_ANDROID_SUPABASE_URL,
+  CHESSCITO_ANDROID_SUPABASE_PUBLISHABLE_KEY: process.env.CHESSCITO_ANDROID_SUPABASE_PUBLISHABLE_KEY,
+  CHESSCITO_ANDROID_GOOGLE_OAUTH: "1",
+  CHESSCITO_ANDROID_GOOGLE_RESTORE: process.env.CHESSCITO_ANDROID_GOOGLE_RESTORE ?? "0",
+} : {};
+if (google && !Object.values(googleEnv).every(Boolean)) {
+  throw new Error("Google QA requires the public Learn project reference, URL and publishable key.");
+}
+const sourceCommit = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).stdout?.trim();
+
 if (Number(process.versions.node.split(".")[0]) < 22) throw new Error("Android QA requires Node 22 or later.");
 
 function localDirectory(value, fallback) {
@@ -49,6 +65,8 @@ const env = {
   ANDROID_USER_HOME: androidHome, GRADLE_USER_HOME: gradleHome,
   TMPDIR: temporary, LANG: "en_US.UTF-8",
   CHESSCITO_QA_BUILD_ROOT: nativeBuild, CHESSCITO_ANDROID_QA_KEYSTORE: keyStore,
+  NEXT_PUBLIC_BUILD_SHA: sourceCommit ?? "",
+  ...googleEnv,
 };
 function run(command, parameters, cwd = app, capture = false) {
   const result = spawnSync(command, parameters, { cwd, env, encoding: "utf8", stdio: capture ? "pipe" : "inherit" });
@@ -91,7 +109,7 @@ const manifest = {
   apk, sha256: createHash("sha256").update(readFileSync(apk)).digest("hex"),
   packageId: packageInfo[1], versionCode: Number(packageInfo[2]), versionName: packageInfo[3],
   signerSha256: /Signer #1 certificate SHA-256 digest: ([a-f0-9]+)/i.exec(certificate)?.[1] || null,
-  variant: "debug", installed: false,
+  variant: "debug", google, sourceCommit, installed: false,
 };
 if (!manifest.signerSha256) throw new Error("QA certificate could not be verified.");
 writeFileSync(path.join(output, "apk-qa-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");

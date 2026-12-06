@@ -2,13 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 import { ANDROID_IDENTITY_KEY, type AndroidProgressStore } from "./progress-store";
 import { getAndroidIdentity } from "./identity";
 import { decodeAndroidBackup, projectAndroidBackup, learnBackupWriteArgs } from "./backup-data";
-import { createOAuthSessionStorage, startGoogleIdentity } from "./google-identity";
-import { androidGoogleBridge } from "./google-oauth-native";
+import { createOAuthSessionStorage, startGoogleIdentity, type GoogleOAuthBridge } from "./google-identity";
 
 type ProgressSyncConfig = {
   url: string;
   publishableKey: string;
-  enableGoogleOAuth?: boolean;
+  googleBridge?: GoogleOAuthBridge;
   enableGoogleRestore?: boolean;
 };
 
@@ -31,7 +30,7 @@ const PROFILE_AWAITS_SESSION = new Error("Profile is saved locally until there i
 
 export function startAndroidProgressSync(
   store: AndroidProgressStore,
-  { url, publishableKey, enableGoogleOAuth, enableGoogleRestore }: ProgressSyncConfig,
+  { url, publishableKey, googleBridge, enableGoogleRestore }: ProgressSyncConfig,
 ) {
   const endpoint = new URL(url);
   if (
@@ -78,8 +77,7 @@ export function startAndroidProgressSync(
   let deleting = false;
   let requested = false;
   let activeSend: Promise<void> | undefined;
-  const bridge = enableGoogleOAuth ? androidGoogleBridge() : undefined;
-  const identity = bridge ? startGoogleIdentity(client.auth, persistence, storageKey, bridge, {
+  const identity = googleBridge ? startGoogleIdentity(client.auth, persistence, storageKey, googleBridge, {
     authorizationCallback: endpoint.origin + "/auth/v1/callback",
     async beforeAuth() {
       await deletionReady;

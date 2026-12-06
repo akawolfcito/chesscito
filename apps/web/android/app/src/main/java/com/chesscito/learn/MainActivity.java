@@ -187,7 +187,7 @@ public class MainActivity extends BridgeActivity {
 
     private void sanitizeLaunchIntent(Intent intent) {
         if (intent == null || intent.getData() == null) return;
-        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || !ChesscitoAuthPlugin.isCallback(intent.getData())) {
+        if (!Intent.ACTION_VIEW.equals(intent.getAction()) || !ChesscitoAuthPlugin.isCallback(intent.getData(), getPackageName())) {
             intent.setData(null);
         }
     }

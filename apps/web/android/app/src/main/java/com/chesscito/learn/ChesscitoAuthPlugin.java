@@ -16,7 +16,7 @@ import java.util.List;
 public class ChesscitoAuthPlugin extends Plugin {
     @PluginMethod
     public void open(PluginCall call) {
-        Uri url = approvedAuthorizationUrl(call.getString("url"));
+        Uri url = approvedAuthorizationUrl(call.getString("url"), getContext().getPackageName());
         if (url == null) {
             call.reject("Unsupported authorization URL.");
             return;
@@ -33,8 +33,8 @@ public class ChesscitoAuthPlugin extends Plugin {
         });
     }
 
-    static boolean isCallback(Uri uri) {
-        return "com.chesscito.learn".equals(uri.getScheme())
+    static boolean isCallback(Uri uri, String scheme) {
+        return scheme.equals(uri.getScheme())
             && "auth".equals(uri.getEncodedAuthority())
             && "/callback".equals(uri.getEncodedPath())
             && hasFlowIdentifier(uri)
@@ -67,7 +67,7 @@ public class ChesscitoAuthPlugin extends Plugin {
         return true;
     }
 
-    private static Uri approvedAuthorizationUrl(String raw) {
+    private static Uri approvedAuthorizationUrl(String raw, String scheme) {
         URI endpoint = httpsEndpoint(raw);
         if (endpoint == null) return null;
 
@@ -76,7 +76,7 @@ public class ChesscitoAuthPlugin extends Plugin {
             List<String> redirects = url.getQueryParameters("redirect_to");
             if (redirects.size() != 1) return null;
             Uri redirect = Uri.parse(redirects.get(0));
-            return isCallback(redirect) && redirect.getEncodedFragment() == null
+            return isCallback(redirect, scheme) && redirect.getEncodedFragment() == null
                 && redirect.getQueryParameterNames().equals(Collections.singleton("flow"))
                 ? url
                 : null;
