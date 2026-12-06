@@ -27,7 +27,7 @@ const LOCALE_META: Record<LocaleKey, { flag: string; code: string }> = {
 
 const LOCALES: readonly LocaleKey[] = ["en", "es"];
 
-export type LanguageChipVariant = "pill" | "bare";
+export type LanguageChipVariant = "pill" | "bare" | "segmented";
 
 export function LanguageChip({ variant = "pill" }: { variant?: LanguageChipVariant } = {}) {
   const t = useTranslations("LANGUAGE_CHIP_COPY");
@@ -43,8 +43,8 @@ export function LanguageChip({ variant = "pill" }: { variant?: LanguageChipVaria
 
   const current = LOCALE_META[(locale as LocaleKey)] ?? LOCALE_META.en;
 
-  function openCard() {
-    setSelected((locale as LocaleKey) in LOCALE_META ? (locale as LocaleKey) : "en");
+  function openCard(option?: LocaleKey) {
+    setSelected(option ?? ((locale as LocaleKey) in LOCALE_META ? (locale as LocaleKey) : "en"));
     setConfirmOpen(true);
   }
 
@@ -58,22 +58,26 @@ export function LanguageChip({ variant = "pill" }: { variant?: LanguageChipVaria
 
   return (
     <>
-      {/* Two presentations, one behaviour. The confirm card gates the switch
-          in both — only the trigger changes.
-
-          `pill` (default, LEARN + the internal FULL hub): flag + locale code in
-          the canonical HUD pill family, a peer of the Peones chip. Kept as the
-          default on purpose so those two surfaces are untouched by this prop.
-
-          `bare` (PLAY, founder 2026-08-30): text + chevron, no frame, no flag.
-          It belongs to the header's ACCESS cluster — "things you can open" —
-          and a framed pill there would read as WEALTH, which is the left zone's
-          job. A language is a setting, not something you own, and the flag was
-          also claiming country when what it selects is a language. */}
-      {variant === "bare" ? (
+      {/* Each trigger opens the shared confirmation card. */}
+      {variant === "segmented" ? (
+        <div className="learn-hub-language" role="group" aria-label={t("title")}>
+          {LOCALES.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-label={t("selectAriaFormat", { language: t(option) })}
+              aria-pressed={option === locale}
+              aria-haspopup="dialog"
+              onClick={() => openCard(option)}
+            >
+              {LOCALE_META[option].code}
+            </button>
+          ))}
+        </div>
+      ) : variant === "bare" ? (
         <button
           type="button"
-          onClick={openCard}
+          onClick={() => openCard()}
           aria-label={t("ariaLabel")}
           data-testid="language-chip"
           className="hub-locale-bare"
@@ -86,7 +90,7 @@ export function LanguageChip({ variant = "pill" }: { variant?: LanguageChipVaria
       ) : (
         <button
           type="button"
-          onClick={openCard}
+          onClick={() => openCard()}
           aria-label={t("ariaLabel")}
           data-testid="language-chip"
           className="candy-tray-pill hub-hud-pill hub-hud-pill--anchored-left"

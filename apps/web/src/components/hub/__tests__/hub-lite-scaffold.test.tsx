@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent } from "@testing-library/react";
+import { cleanup, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithIntl as render, screen } from "@/test-utils/render-with-intl";
 
@@ -118,6 +118,41 @@ describe("<HubLiteScaffold>", () => {
     expect(container.querySelector(".hub-lite-hud-right")).toHaveClass(
       "hub-home-hud-right",
     );
+  });
+
+  it("wires the illustrated shortcuts and moves Settings into the header", () => {
+    const shortcuts = {
+      labyrinths: vi.fn(),
+      minigames: vi.fn(),
+      focus: vi.fn(),
+      badges: vi.fn(),
+      trophies: vi.fn(),
+      shop: vi.fn(),
+      leaderboard: vi.fn(),
+      settings: vi.fn(),
+    };
+    render(<HubLiteScaffold {...baseProps({ shortcuts, focusOpen: true })} />);
+
+    const nav = within(screen.getByRole("navigation", { name: "Learn shortcuts" }));
+    const actions = [
+      ["Labyrinths", shortcuts.labyrinths],
+      ["Mini Games", shortcuts.minigames],
+      ["Trophies", shortcuts.trophies],
+      ["Badges", shortcuts.badges],
+      ["Shop", shortcuts.shop],
+      ["Focus", shortcuts.focus],
+    ] as const;
+    for (const [label, action] of actions) {
+      fireEvent.click(nav.getByRole("button", { name: label }));
+      expect(action).toHaveBeenCalledOnce();
+    }
+    expect(nav.getByRole("button", { name: "Focus" })).toHaveAttribute("aria-expanded", "true");
+    const settings = screen.getByRole("button", { name: "Settings" });
+    expect(settings.closest("header")).toHaveClass("hub-lite-hud");
+    fireEvent.click(settings);
+    expect(shortcuts.settings).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Leaders" }));
+    expect(shortcuts.leaderboard).toHaveBeenCalledOnce();
   });
 
   it("responsive Lite image derivatives exist in public art", () => {

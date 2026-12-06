@@ -18775,29 +18775,191 @@ button.web-access-link {
   color: rgba(120, 70, 20, 0.82);
 }
 
-.learn-hub-shortcuts {
+/* Learn home scene */
+.learn-hub-redesign {
+  background: #131c43 url("/art/learn-hub-scene/background.webp") center top / auto max(100dvh, 700px) no-repeat;
+}
+
+.learn-hub-redesign::after {
+  content: none;
+}
+
+.learn-hub-redesign .hub-lite-hud {
+  flex-wrap: wrap;
+}
+
+.learn-hub-redesign .play-hub-access-cluster {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  gap: 4px;
+}
+
+.learn-hub-redesign .play-hub-access-cluster > * + * {
+  padding-left: 4px;
+}
+
+.learn-hub-redesign .play-hub-access-cluster > .learn-hub-language,
+.learn-hub-redesign .play-hub-access-cluster > .learn-hub-settings {
+  padding-left: 2px;
+}
+
+.learn-hub-settings {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  background: url("/art/learn-hub-scene/settings.webp") center / 30px no-repeat;
+}
+
+.learn-hub-redesign .learn-hub-language::before,
+.learn-hub-redesign .learn-hub-settings::before {
+  content: none;
+}
+
+.learn-hub-language {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(158, 197, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(19, 45, 122, 0.76);
+}
+
+.learn-hub-language button {
+  min-width: 30px;
+  min-height: 27px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  color: #d4def9;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.learn-hub-language button[aria-pressed="true"] {
+  background: linear-gradient(#ffe9b0, #f4c96f);
+  color: #4a2f08;
+}
+
+.learn-hub-scene {
+  --learn-shortcut-size: clamp(3.5rem, min(21vw, 10dvh), 5.125rem);
+
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.375rem;
-  width: min(100% - 2rem, 23rem);
-  margin-inline: auto;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  width: calc(100% + 28px);
+  min-height: max(26rem, calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  padding: 2px 8px 12px;
+  isolation: isolate;
+  overflow: hidden;
 }
 
-.learn-hub-shortcuts button {
-  min-height: 2.75rem;
-  padding: 0.25rem;
-  border: 1px solid rgba(255, 232, 195, 0.6);
-  border-radius: 0.75rem;
-  background: rgba(255, 237, 205, 0.94);
-  color: #402509;
-  font-size: 0.875rem;
+.learn-hub-scene[data-focus-open="true"] {
+  --learn-shortcut-size: clamp(3.25rem, 16vw, 4rem);
+
+  min-height: 0;
+}
+
+.learn-hub-wordmark {
+  width: min(58%, 13rem);
+  height: auto;
+}
+
+.learn-hub-avatar {
+  position: absolute;
+  inset: auto auto 0 -7%;
+  z-index: -1;
+  width: 89%;
+  height: 74%;
+  background: url("/art/learn-hub-scene/avatar.webp") left bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+.learn-hub-shortcuts {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-block: clamp(0.25rem, 2dvh, 1.25rem) 0.5rem;
+}
+
+.learn-hub-shortcut-rail {
+  display: grid;
+  align-content: start;
+  gap: clamp(0.25rem, 1dvh, 0.6rem);
+}
+
+.learn-hub-shortcut {
+  position: relative;
+  width: var(--learn-shortcut-size);
+  height: calc(var(--learn-shortcut-size) * 1.09);
+  padding: 0;
+  border-radius: 40%;
+  background: center / 100% 100% no-repeat;
+  color: #fff1da;
+  font-size: clamp(0.59rem, 2.7vw, 0.75rem);
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 1px 2px #21193b, 0 2px 3px #21193b;
+}
+
+.learn-hub-shortcut span {
+  position: absolute;
+  inset: auto 3% 9%;
+}
+
+.learn-hub-shortcut[data-art="shop"] {
+  background-position: center top;
+  background-size: auto 79%;
+}
+
+.learn-hub-shortcut[data-art="shop"] span,
+.learn-hub-leaderboard {
+  border: 1px solid #e4a94e;
+  border-radius: 999px;
+  background: #211b58;
+}
+
+.learn-hub-shortcut[data-art="shop"] span {
+  bottom: 3%;
+  padding: 3px 0;
+}
+
+.learn-hub-shortcut[aria-expanded="true"] {
+  filter: brightness(1.2);
+}
+
+.learn-hub-exercises {
+  width: min(78%, 18rem);
+}
+
+.learn-hub-exercises-button {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 620 / 269;
+  place-items: center;
+  padding: 4% 11% 0 32%;
+  border-radius: 2rem;
+  background: url("/art/learn-hub-scene/exercises.webp") center / contain no-repeat;
+  color: #ffe9c6;
+  font-family: var(--font-game-display);
+  font-size: clamp(1.2rem, 6.6vw, 1.65rem);
   font-weight: 700;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
+  line-height: 1;
+  text-shadow: 0 2px 0 #693e37, 0 3px 4px #160e3a;
 }
 
-.learn-hub-shortcuts button[aria-expanded="true"] {
-  background: #fff4dc;
+.learn-hub-redesign :is(.learn-hub-exercises-button, .learn-hub-shortcut, .learn-hub-settings, .learn-hub-language button, .learn-hub-leaderboard):focus-visible {
+  outline: 2px solid #ffe9aa;
+  outline-offset: 2px;
+}
+
+.learn-hub-leaderboard {
+  min-height: 36px;
+  padding-inline: 14px;
+  color: #fff1da;
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .learn-stage .board-stage-focus {

@@ -78,7 +78,16 @@ export type HubLiteScaffoldProps = {
   inboxSlot?: ReactNode;
   privacySlot?: ReactNode;
   identitySlot?: ReactNode;
-  shortcuts?: ReactNode;
+  shortcuts?: {
+    labyrinths: () => void;
+    minigames: () => void;
+    focus: () => void;
+    badges: () => void;
+    trophies: () => void;
+    shop?: () => void;
+    leaderboard?: () => void;
+    settings: () => void;
+  };
   focusOpen?: boolean;
   // ── Exercise path (ONE entry; formerly the horizontal piece roster) ──
   /** Still the roster's array. `LearnPathEntry` reads it only to count how many
@@ -153,10 +162,36 @@ export function HubLiteScaffold({
 }: HubLiteScaffoldProps) {
   const t = useTranslations("HUB_LITE_COPY");
   const tHud = useTranslations("HUD_COPY");
+  const exercisesEntry = (
+    <div className={shortcuts ? "learn-hub-exercises" : "hub-scaffold-cta-row play-hub-cta-row"}>
+      <button
+        type="button"
+        className={shortcuts ? "learn-hub-exercises-button" : "play-chess-cta"}
+        data-testid="learn-exercises-cta"
+        data-tour-target="rook"
+        aria-label={t("exercisesEntryAriaLabel")}
+        onClick={() => {
+          hapticTap();
+          onOpenExercisePath();
+        }}
+      >
+        {!shortcuts && (
+          <ThemeAssetPicture
+            slot="hub.learn-entry"
+            pictureClassName="play-chess-cta-icon"
+            pictureProps={{ "aria-hidden": true }}
+            alt=""
+            draggable={false}
+          />
+        )}
+        <span>{t("exercisesTileLabel")}</span>
+      </button>
+    </div>
+  );
 
   return (
     <section
-      className="hub-lite-scaffold hub-home-scaffold"
+      className={`hub-lite-scaffold hub-home-scaffold${shortcuts ? " learn-hub-redesign" : ""}`}
       aria-label={t("rootAriaLabel")}
     >
       <header className="hub-lite-hud hub-home-hud">
@@ -203,7 +238,7 @@ export function HubLiteScaffold({
               <span>{tHud("connectLabel")}</span>
             </button>
           ) : null}
-          <LanguageChip variant="bare" />
+          <LanguageChip variant={shortcuts ? "segmented" : "bare"} />
           {/* Inbox — a SLOT, not the component. `InboxChip` calls `useAccount()`
               and a wagmi hook in this tree throws in every `/dev` probe and
               scaffold test.
@@ -229,55 +264,69 @@ export function HubLiteScaffold({
           >
             {dailySlot}
           </div>
+          {shortcuts && (
+            <button
+              type="button"
+              className="learn-hub-settings"
+              aria-label={t("settingsLink")}
+              onClick={shortcuts.settings}
+            />
+          )}
         </div>
       </header>
 
-      <div className="hub-lite-mascot">
-        {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
-        <ThemeAssetPicture
-          slot="brand.title"
-          pictureClassName="hub-lite-title"
-          alt="Chesscito"
-          sizes="(max-width: 352px) 141px, (max-width: 417px) 40vw, 167px"
-          draggable={false}
-        />
-        {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
-        <ThemeAssetPicture
-          slot="hub.avatar-lite"
-          pictureClassName="hub-lite-avatar"
-          alt=""
-          aria-hidden="true"
-          sizes="(max-width: 337px) 101px, (max-width: 377px) 30vw, 113px"
-          draggable={false}
-        />
-        {!shortcuts && !IS_LOCAL_LEARN && <AppModeSwitch activeMode="learn" />}
-      </div>
-
-      <div className="hub-scaffold-cta-row play-hub-cta-row">
-        <button
-          type="button"
-          className="play-chess-cta"
-          data-testid="learn-exercises-cta"
-          data-tour-target="rook"
-          aria-label={t("exercisesEntryAriaLabel")}
-          onClick={() => {
-            hapticTap();
-            onOpenExercisePath();
-          }}
-        >
-          {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
-          <ThemeAssetPicture
-            slot="hub.learn-entry"
-            pictureClassName="play-chess-cta-icon"
-            pictureProps={{ "aria-hidden": true }}
-            alt=""
+      {shortcuts ? (
+        <div className="learn-hub-scene" data-focus-open={focusOpen || undefined}>
+          {/* The optimized static file is shared by Next and the local Learn shell. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="learn-hub-wordmark"
+            src="/art/learn-hub-scene/title.webp"
+            width={510}
+            height={231}
+            alt="Chesscito"
             draggable={false}
           />
-          <span>{t("exercisesTileLabel")}</span>
-        </button>
-      </div>
-
-      {shortcuts}
+          <div className="learn-hub-avatar" aria-hidden="true" />
+          <nav className="learn-hub-shortcuts" aria-label={t("shortcutsLabel")}>
+            <div className="learn-hub-shortcut-rail">
+              <LearnHubShortcut art="labyrinths" label={t("labyrinthsLink")} onClick={shortcuts.labyrinths} />
+              <LearnHubShortcut art="minigames" label={t("miniGamesLink")} onClick={shortcuts.minigames} />
+            </div>
+            <div className="learn-hub-shortcut-rail">
+              <LearnHubShortcut art="trophies" label={t("trophiesLink")} onClick={shortcuts.trophies} />
+              <LearnHubShortcut art="badges" label={t("badgesLink")} onClick={shortcuts.badges} />
+              {shortcuts.shop && <LearnHubShortcut art="shop" label={t("shopLink")} onClick={shortcuts.shop} />}
+              <LearnHubShortcut art="focus" label={t("focusLink")} onClick={shortcuts.focus} expanded={Boolean(focusOpen)} />
+            </div>
+          </nav>
+          {exercisesEntry}
+        </div>
+      ) : (
+        <>
+          <div className="hub-lite-mascot">
+            {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
+            <ThemeAssetPicture
+              slot="brand.title"
+              pictureClassName="hub-lite-title"
+              alt="Chesscito"
+              sizes="(max-width: 352px) 141px, (max-width: 417px) 40vw, 167px"
+              draggable={false}
+            />
+            {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
+            <ThemeAssetPicture
+              slot="hub.avatar-lite"
+              pictureClassName="hub-lite-avatar"
+              alt=""
+              aria-hidden="true"
+              sizes="(max-width: 337px) 101px, (max-width: 377px) 30vw, 113px"
+              draggable={false}
+            />
+            {!IS_LOCAL_LEARN && <AppModeSwitch activeMode="learn" />}
+          </div>
+          {exercisesEntry}
+        </>
+      )}
       {(!shortcuts || focusOpen) && (
         <div className="hub-lite-challenge-anchor">
           <ChallengeCard
@@ -311,6 +360,11 @@ export function HubLiteScaffold({
 
       )}
 
+      {shortcuts?.leaderboard && (
+        <button type="button" className="learn-hub-leaderboard" onClick={shortcuts.leaderboard}>
+          {t("leaderboardLink")}
+        </button>
+      )}
       <section
         className="hub-lite-path-rail"
         aria-label={t("pathRailAriaLabel")}
@@ -332,5 +386,25 @@ export function HubLiteScaffold({
       </section>
 
     </section>
+  );
+}
+
+function LearnHubShortcut({ art, label, onClick, expanded }: {
+  art: "labyrinths" | "minigames" | "trophies" | "badges" | "shop" | "focus";
+  label: string;
+  onClick: () => void;
+  expanded?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className="learn-hub-shortcut"
+      data-art={art}
+      style={{ backgroundImage: `url(/art/learn-hub-scene/${art}.webp)` }}
+      onClick={onClick}
+      aria-expanded={expanded}
+    >
+      <span>{label}</span>
+    </button>
   );
 }

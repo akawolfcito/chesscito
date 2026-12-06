@@ -149,7 +149,6 @@ export function LearnHubClient({
 }: HubScaffoldClientProps) {
   const PrivacyOptions = useHintAuthorization()?.PrivacyOptions;
   const tHud = useTranslations("HUD_COPY");
-  const tLearn = useTranslations("HUB_LITE_COPY");
   const tScaffold = useTranslations("HUB_SCAFFOLD_COPY");
   const tSettings = useTranslations("SETTINGS_STUB_COPY");
   const router = useRouter();
@@ -530,20 +529,16 @@ export function LearnHubClient({
       {CHESSCITO_LITE_MODE ? (
         <HubLiteScaffold
           focusOpen={focusOpen}
-          shortcuts={
-            <nav className="learn-hub-shortcuts" aria-label={tLearn("shortcutsLabel")}>
-              <button type="button" onClick={() => router.push("/minigames?filter=labyrinths")}>{tLearn("labyrinthsLink")}</button>
-              <button type="button" onClick={() => router.push("/minigames")}>{tLearn("miniGamesLink")}</button>
-              <button type="button" aria-expanded={focusOpen} onClick={() => setFocusOpen(!focusOpen)}>{tLearn("focusLink")}</button>
-              <button type="button" onClick={openBadgeSheet}>{tLearn("badgesLink")}</button>
-              <button type="button" onClick={() => router.push("/trophies")}>{tLearn("trophiesLink")}</button>
-              {!IS_LOCAL_LEARN && <>
-                {isConnected && <button type="button" onClick={openShopSheet}>{tLearn("shopLink")}</button>}
-                <button type="button" onClick={() => setLeadersOpen(true)}>{tLearn("leaderboardLink")}</button>
-              </>}
-              <button type="button" onClick={() => setSettingsOpen(true)}>{tLearn("settingsLink")}</button>
-            </nav>
-          }
+          shortcuts={{
+            labyrinths: () => router.push("/minigames?filter=labyrinths"),
+            minigames: () => router.push("/minigames"),
+            focus: () => setFocusOpen(!focusOpen),
+            badges: openBadgeSheet,
+            trophies: () => router.push("/trophies"),
+            shop: !IS_LOCAL_LEARN && isConnected ? openShopSheet : undefined,
+            leaderboard: !IS_LOCAL_LEARN ? () => setLeadersOpen(true) : undefined,
+            settings: () => setSettingsOpen(true),
+          }}
           identitySlot={identitySlot}
           isWalletConnected={isConnected}
           peones={peones.state}
