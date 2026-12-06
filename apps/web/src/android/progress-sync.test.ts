@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import { ANDROID_IDENTITY_KEY, type AndroidProgressChange, type AndroidProgressStore } from "./progress-store";
 import { EXERCISES } from "@/lib/game/exercises";
+import * as identity from "./identity";
 import { startAndroidProgressSync } from "./progress-sync";
 
 vi.mock("@supabase/supabase-js", () => ({ createClient: vi.fn() }));
@@ -10,6 +11,9 @@ const config = {
   url: "https://learnandroidfixture.supabase.co",
   publishableKey: "sb_publishable_fixture",
 };
+const sessionKey = "sb-learnandroidfixture-auth-token";
+const ownerKey = `${sessionKey}:owner`;
+const deletionKey = `${sessionKey}:deletion`;
 
 const exerciseId = EXERCISES.rook[0].id;
 const progressChange: AndroidProgressChange = {
@@ -23,13 +27,17 @@ function fixture(changes: AndroidProgressChange[] = []) {
     auth: {
       signOut: vi.fn().mockResolvedValue({ error: null }),
       getSession: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
-      signInAnonymously: vi.fn().mockResolvedValue({ data: { user: { id: "anonymous-owner" } }, error: null }),
+      signInAnonymously: vi.fn(),
+      linkIdentity: vi.fn(),
+      signInWithOAuth: vi.fn(),
+      exchangeCodeForSession: vi.fn(),
     },
     rpc: vi.fn().mockResolvedValue({ error: null }),
   };
   client.auth.signInAnonymously.mockImplementation(async () => {
-    client.auth.getSession.mockResolvedValue({ data: { session: { user: { id: "anonymous-owner" } } }, error: null });
-    return { data: { user: { id: "anonymous-owner" } }, error: null };
+    const user = { id: "anonymous-owner", is_anonymous: true };
+    client.auth.getSession.mockResolvedValue({ data: { session: { user } }, error: null });
+    return { data: { user }, error: null };
   });
   vi.mocked(createClient).mockReturnValue(client as unknown as ReturnType<typeof createClient>);
   const auth = new Map<string, string>();
@@ -37,6 +45,7 @@ function fixture(changes: AndroidProgressChange[] = []) {
     getItem: () => null,
     setItem: async () => {},
     removeItem: async () => {},
+    readAll: vi.fn(async () => changes),
     flush: vi.fn(async (upload) => { if (changes.length) await upload(changes); }),
     authStorage: {
       getItem: async (key) => auth.get(key) ?? null,
@@ -59,6 +68,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -134,7 +144,7 @@ describe("Android progress sync", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(client.rpc).toHaveBeenCalledTimes(count + 1);
     await sync.account.deleteAccount();
-    expect(await sync.account.getState()).toBe("deleted");
+    expect(await sync.account.getState()).toBe("hidden");
     expect(client.rpc).toHaveBeenLastCalledWith("delete_android_account");
     sync.stop();
 
@@ -143,6 +153,74 @@ describe("Android progress sync", () => {
     expect(client.auth.signInAnonymously).toHaveBeenCalledOnce();
     expect(client.rpc).toHaveBeenCalledTimes(count + 2);
     restarted.stop();
+  });
+
+  it("migrates a completed deletion and backs up retained progress only after an explicit Google link", async () => {
+    const { store, client } = fixture();
+    vi.spyOn(identity, "getAndroidIdentity").mockReturnValue({
+      id: "00000000-0000-4000-8000-000000000001", nickname: "QA Player",
+    });
+    const staleKeys = [sessionKey, `${sessionKey}-code-verifier`, `${sessionKey}:google-link`, ownerKey];
+    for (const key of staleKeys) await store.authStorage.setItem(key, "stale");
+    await store.authStorage.setItem(deletionKey, "deleted");
+    vi.mocked(store.readAll).mockResolvedValue([progressChange]);
+    store.canRestore = () => false;
+
+    let callback: ((url: string) => void) | undefined;
+    const bridge = {
+      open: vi.fn(async (_url: string) => {}),
+      getLaunchUrl: async () => null,
+      addListener: async (handler: (url: string) => void) => {
+        callback = handler;
+        return { remove: async () => {} };
+      },
+    };
+    const initial = startAndroidProgressSync(store, { ...config, googleBridge: bridge, enableGoogleRestore: true });
+    expect(await initial.account.getState()).toBe("hidden");
+    for (const key of staleKeys) expect(await store.authStorage.getItem(key)).toBeNull();
+    expect(await store.authStorage.getItem(deletionKey)).toBe("guest");
+    initial.notify();
+    await vi.advanceTimersByTimeAsync(60_000);
+    initial.stop();
+
+    const reopened = startAndroidProgressSync(store, { ...config, googleBridge: bridge, enableGoogleRestore: true });
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await reopened.identity?.getState()).toBe("guest");
+    expect(reopened.identity?.canRestore()).toBe(false);
+    expect(client.auth.signInAnonymously).not.toHaveBeenCalled();
+    expect(client.rpc).not.toHaveBeenCalled();
+
+    client.auth.linkIdentity.mockResolvedValue({ data: { url: "https://accounts.google.com/o/oauth2/v2/auth?redirect_uri=" + config.url + "/auth/v1/callback" }, error: null });
+    await reopened.identity?.linkGoogle();
+    expect(client.auth.signInAnonymously).toHaveBeenCalledOnce();
+    expect(bridge.open).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(client.rpc).not.toHaveBeenCalled();
+
+    const user = { id: "anonymous-owner", is_anonymous: false, identities: [{ provider: "google" }] };
+    const session = { user };
+    const authStorage = vi.mocked(createClient).mock.lastCall?.[2]?.auth?.storage;
+    client.auth.exchangeCodeForSession.mockImplementation(async () => {
+      await authStorage?.setItem(sessionKey, JSON.stringify(session));
+      client.auth.getSession.mockResolvedValue({ data: { session }, error: null });
+      return { data: { user, session }, error: null };
+    });
+    const redirect = client.auth.linkIdentity.mock.lastCall?.[0].options.redirectTo;
+    callback?.(redirect + "&code=fixture-code-for-google-qa");
+    client.rpc.mockResolvedValueOnce({ error: new Error("Backup temporarily unavailable") });
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(await store.authStorage.getItem(deletionKey)).toBe("guest");
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(client.rpc).toHaveBeenLastCalledWith("sync_android_backup", expect.objectContaining({
+      p_nickname: "QA Player",
+      p_nickname_changed: true,
+      p_exercises: [{ piece: "rook", exercise_id: exerciseId, stars: 2 }],
+    }));
+    expect(await store.authStorage.getItem(deletionKey)).toBeNull();
+    expect(await reopened.account.getState()).toBe("active");
+    expect(client.auth.signInAnonymously).toHaveBeenCalledOnce();
+    reopened.stop();
   });
 
   it("stops after bounded retries until a new event", async () => {

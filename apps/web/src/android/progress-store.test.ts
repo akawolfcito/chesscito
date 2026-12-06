@@ -16,6 +16,7 @@ function memoryStore(): AndroidProgressStore {
     getItem: (key) => values.get(key) ?? null,
     setItem: async (key, value) => { values.set(key, value); },
     removeItem: async (key) => { values.delete(key); },
+    readAll: async () => [],
     flush: async () => {},
     authStorage: {
       getItem: async () => null,

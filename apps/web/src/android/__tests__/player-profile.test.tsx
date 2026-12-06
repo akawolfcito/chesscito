@@ -46,11 +46,17 @@ it("offers linking while protecting a guest with existing local progress from re
 });
 
 it("requires explicit confirmation before deleting the remote QA account", async () => {
+  let deleted = false;
   const account = {
-    getState: async () => "active" as const,
-    deleteAccount: vi.fn(async () => {}),
+    getState: async () => deleted ? "hidden" as const : "active" as const,
+    deleteAccount: vi.fn(async () => { deleted = true; }),
   } satisfies AndroidBackupAccount;
-  const profile = openProfile(googleActions(), account);
+  const google = {
+    ...googleActions(),
+    getState: async () => deleted ? "guest" as const : "linked" as const,
+    canRestore: () => false,
+  } satisfies AndroidProfileGoogle;
+  const profile = openProfile(google, account);
   const deleteName = "Delete remote account and backup";
   fireEvent.click(await profile.findByRole("button", { name: deleteName }));
   expect(account.deleteAccount).not.toHaveBeenCalled();
@@ -60,4 +66,12 @@ it("requires explicit confirmation before deleting the remote QA account", async
   fireEvent.click(profile.getByRole("button", { name: deleteName }));
   expect(await profile.findByText("Remote account deleted. Progress stays on this device.")).toBeVisible();
   expect(account.deleteAccount).toHaveBeenCalledOnce();
+  expect(await profile.findByRole("button", { name: "Save guest progress with Google" })).toBeEnabled();
+  expect(profile.queryByRole("button", { name: "Restore with Google" })).toBeNull();
+  fireEvent.click(profile.getByRole("button", { name: "Close profile" }));
+  fireEvent.click(screen.getByTestId("android-profile-trigger"));
+  const reopened = within(screen.getByRole("dialog", { name: "Profile" }));
+  fireEvent.click(await reopened.findByRole("button", { name: "Save guest progress with Google" }));
+  expect(google.linkGoogle).toHaveBeenCalledOnce();
+  expect(reopened.queryByText("Remote account deleted. Progress stays on this device.")).toBeNull();
 });

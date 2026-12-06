@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { ANDROID_IDENTITY_KEY, type AndroidProgressStore } from "./progress-store";
 import { getAndroidIdentity } from "./identity";
 import { decodeAndroidBackup, projectAndroidBackup, learnBackupWriteArgs } from "./backup-data";
-import { createOAuthSessionStorage, startGoogleIdentity, type GoogleOAuthBridge } from "./google-identity";
+import { createOAuthSessionStorage, isGoogleUser, startGoogleIdentity, type GoogleOAuthBridge } from "./google-identity";
 
 type ProgressSyncConfig = {
   url: string;
@@ -47,18 +47,26 @@ export function startAndroidProgressSync(
   const storageKey = `sb-${endpoint.hostname.split(".")[0]}-auth-token`;
   const ownerKey = storageKey + ":owner";
   const deletionKey = storageKey + ":deletion";
-  let deletionPending = true;
-  async function clearDeletedSession() {
+  let deletion: "pending" | "deleted" | "guest" | null = "pending";
+  async function returnToGuest() {
     await Promise.all([storageKey, storageKey + "-code-verifier", storageKey + ":google-link", ownerKey]
       .map((key) => store.authStorage.removeItem(key)));
+    await store.authStorage.setItem(deletionKey, "guest");
+    deletion = "guest";
   }
   // Fail closed until the marker is loaded. Learning never waits for it.
   const deletionReady = store.authStorage.getItem(deletionKey)
     .then(async (value) => {
-      deletionPending = value !== null;
-      if (value === "deleted") await clearDeletedSession();
+      if (value === "deleted") await returnToGuest();
+      else deletion = value === null || value === "guest" ? value : "pending";
     });
-  const persistence = createOAuthSessionStorage(store.authStorage, storageKey);
+  const persistence = createOAuthSessionStorage({
+    ...store.authStorage,
+    async getItem(key) {
+      await deletionReady;
+      return store.authStorage.getItem(key);
+    },
+  }, storageKey);
   const client = createClient(endpoint.origin, publishableKey, {
     auth: {
       storage: persistence.storage,
@@ -81,7 +89,7 @@ export function startAndroidProgressSync(
     authorizationCallback: endpoint.origin + "/auth/v1/callback",
     async beforeAuth() {
       await deletionReady;
-      if (deletionPending || deleting) throw new Error("Backup deletion has been requested");
+      if (deletion === "pending" || deletion === "deleted" || deleting) throw new Error("Backup deletion has been requested");
       await activeSend;
     },
     async beforeLink(owner) {
@@ -124,7 +132,8 @@ export function startAndroidProgressSync(
   } : undefined) : undefined;
 
   function available() {
-    return !stopped && !deleting && !deletionPending && !identity?.busy && !persistence.pending && navigator.onLine && document.visibilityState === "visible";
+    return !stopped && !deleting && deletion !== "pending" && deletion !== "deleted" &&
+      !identity?.busy && !persistence.pending && navigator.onLine && document.visibilityState === "visible";
   }
 
   function schedule(delay: number, retry: number) {
@@ -140,6 +149,25 @@ export function startAndroidProgressSync(
     requested = false;
     running = true;
     try {
+      if (deletion === "guest") {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        const user = data.session?.user;
+        // Only a completed, explicit Google flow can resume sync after deletion.
+        if (!user || !isGoogleUser(user)) return;
+        const owner = await store.authStorage.getItem(ownerKey);
+        if (owner && owner !== user.id) throw new Error("Backup needs its original account");
+        // The deleted backup may have included rows no longer in the outbox.
+        const changes = await store.readAll();
+        if (!available()) throw new Error("Android progress sync is paused");
+        const { error: backupError } = await client.rpc(
+          "sync_android_backup", learnBackupWriteArgs(getAndroidIdentity(), changes, true),
+        );
+        if (backupError) throw backupError;
+        await store.authStorage.setItem(ownerKey, user.id);
+        await store.authStorage.removeItem(deletionKey);
+        deletion = null;
+      }
       await store.flush(async (changes) => {
         if (!available()) throw new Error("Android progress sync is paused");
         const projected = projectAndroidBackup(changes);
@@ -189,8 +217,8 @@ export function startAndroidProgressSync(
   const account = {
     async getState(): Promise<"hidden" | "active" | "pending" | "deleted"> {
       await deletionReady;
-      const marker = await store.authStorage.getItem(deletionKey);
-      if (marker === "deleted" || marker === "pending") return marker;
+      if (deletion === "pending" || deletion === "deleted") return "pending";
+      if (deletion === "guest") return "hidden";
       return await store.authStorage.getItem(ownerKey) ? "active" : "hidden";
     },
     async deleteAccount() {
@@ -198,8 +226,10 @@ export function startAndroidProgressSync(
       deleting = true;
       try {
         await deletionReady;
-        const marker = await store.authStorage.getItem(deletionKey);
-        if (marker === "deleted") return;
+        if (deletion === "deleted") {
+          await returnToGuest();
+          return;
+        }
         await activeSend;
         const owner = await store.authStorage.getItem(ownerKey);
         const { data, error } = await client.auth.getSession();
@@ -208,12 +238,13 @@ export function startAndroidProgressSync(
         }
         // Suspend sync across restarts even if the server response is lost.
         await store.authStorage.setItem(deletionKey, "pending");
-        deletionPending = true;
+        deletion = "pending";
         const { error: deletionError } = await client.rpc("delete_android_account");
         if (deletionError) throw deletionError;
         await store.authStorage.setItem(deletionKey, "deleted");
+        deletion = "deleted";
         await client.auth.signOut({ scope: "local" }).catch(() => {});
-        await clearDeletedSession();
+        await returnToGuest();
       } finally {
         deleting = false;
       }

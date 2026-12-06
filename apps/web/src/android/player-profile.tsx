@@ -194,6 +194,7 @@ export function AndroidPlayerProfile({ google, account }: { google?: AndroidProf
     if (next) {
       setDraft(identity.nickname ?? "");
       setError(undefined);
+      if (!account?.deletesLocalProfile) setBackupRemoved(false);
     }
   }
 
@@ -274,7 +275,9 @@ export function AndroidPlayerProfile({ google, account }: { google?: AndroidProf
               {error && <p id={nameId + "-error"} role="alert" className="text-sm text-red-900">{t("errors." + error)}</p>}
               <button type="submit" className="principal-button principal-button-medium principal-button--purple !h-11 !w-full !text-base" disabled={saving}><span className="principal-button-label">{names("save")}</span></button>
             </form>
-            {google && !backupRemoved && <GoogleProfileAction google={google} />}
+            {google && !(backupRemoved && account?.deletesLocalProfile) && (
+              <GoogleProfileAction key={backupRemoved ? "guest" : "current"} google={google} />
+            )}
             {account && open && <BackupAccountAction account={account} onRemoved={markBackupRemoved} />}
           </div>
         </DialogContent>

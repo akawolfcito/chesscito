@@ -72,6 +72,7 @@ export interface AndroidProgressStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): Promise<boolean | void>;
   removeItem(key: string): Promise<boolean | void>;
+  readAll(): Promise<AndroidProgressChange[]>;
   flush(upload: (changes: AndroidProgressChange[]) => Promise<void>): Promise<void>;
   canRestore(): boolean;
   restoreCloudProgress(changes: AndroidProgressChange[], sessionKey: string, session: string, owner?: string): Promise<boolean>;
@@ -274,7 +275,7 @@ export async function openAndroidProgress(
       },
     },
     close: () => db.close(),
-  } satisfies AndroidProgressStore & { applyBackupItem(key: string, value: string): Promise<boolean>; readAll(): Promise<AndroidProgressChange[]> };
+  } satisfies AndroidProgressStore & { applyBackupItem(key: string, value: string): Promise<boolean> };
 }
 
 /** Bridge for shared components that read a storage update synchronously.
