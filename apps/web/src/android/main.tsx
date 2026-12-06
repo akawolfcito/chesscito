@@ -187,7 +187,7 @@ async function initializeProgress(): Promise<AndroidRemote> {
     const store = web?.store ?? await openAndroidProgress();
     const url = process.env.CHESSCITO_ANDROID_SUPABASE_URL;
     const publishableKey = process.env.CHESSCITO_ANDROID_SUPABASE_PUBLISHABLE_KEY;
-    const sync = url && publishableKey
+    const sync = !web && url && publishableKey
       ? import("./progress-sync").then(async ({ startAndroidProgressSync }) => {
           const googleBridge = process.env.CHESSCITO_ANDROID_GOOGLE_OAUTH === "1"
             ? await import("./google-oauth-native").then(({ androidGoogleBridge }) => androidGoogleBridge()).catch(() => undefined)
@@ -221,6 +221,7 @@ async function initializeProgress(): Promise<AndroidRemote> {
       if (!document.hidden) void adapter.retry();
     });
     web?.setBeforeAccountChange(adapter.flushForAccountChange);
+    void sync.then((service) => service?.setBeforeRestore(adapter.flushForAccountChange));
     return {
       googleIdentity: web ? Promise.resolve(web.google) : sync.then((service) => service?.identity),
       backupAccount: web ? Promise.resolve(web.account) : sync.then((service) => service?.account),

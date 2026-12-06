@@ -52,7 +52,6 @@ function fixture(changes: AndroidProgressChange[] = []) {
       setItem: async (key, value) => { auth.set(key, value); },
       removeItem: async (key) => { auth.delete(key); },
     },
-    canRestore: () => true,
     restoreCloudProgress: async () => false,
     close() {},
   };
@@ -164,7 +163,6 @@ describe("Android progress sync", () => {
     for (const key of staleKeys) await store.authStorage.setItem(key, "stale");
     await store.authStorage.setItem(deletionKey, "deleted");
     vi.mocked(store.readAll).mockResolvedValue([progressChange]);
-    store.canRestore = () => false;
 
     let callback: ((url: string) => void) | undefined;
     const bridge = {
@@ -187,7 +185,7 @@ describe("Android progress sync", () => {
     window.dispatchEvent(new Event("online"));
     await vi.advanceTimersByTimeAsync(60_000);
     expect(await reopened.identity?.getState()).toBe("guest");
-    expect(reopened.identity?.canRestore()).toBe(false);
+    expect(reopened.identity?.canRestore()).toBe(true);
     expect(client.auth.signInAnonymously).not.toHaveBeenCalled();
     expect(client.rpc).not.toHaveBeenCalled();
 
@@ -221,6 +219,62 @@ describe("Android progress sync", () => {
     expect(await reopened.account.getState()).toBe("active");
     expect(client.auth.signInAnonymously).toHaveBeenCalledOnce();
     reopened.stop();
+  });
+
+  it("recovers the existing Google profile without uploading the guest outbox", async () => {
+    const { store, client } = fixture([progressChange]);
+    await store.authStorage.setItem(deletionKey, "guest");
+    let receive: ((value: string) => void) | undefined;
+    const open = vi.fn(async (_url: string) => {});
+    const sync = startAndroidProgressSync(store, {
+      ...config,
+      enableGoogleRestore: true,
+      googleBridge: {
+        open,
+        getLaunchUrl: async () => null,
+        addListener: async (handler) => {
+          receive = handler;
+          return { remove: async () => {} };
+        },
+      },
+    });
+    const flush = vi.fn(async () => {});
+    sync.setBeforeRestore(flush);
+    const player = "00000000-0000-4000-8000-000000000002";
+    const user = { id: "remote-owner", is_anonymous: false, identities: [{ provider: "google" }] };
+    const session = { user, access_token: "fixture" };
+    const storage = vi.mocked(createClient).mock.lastCall?.[2]?.auth?.storage;
+    client.auth.signInWithOAuth.mockImplementation(async ({ options: { redirectTo } }) => {
+      const target = new URL(config.url + "/auth/v1/authorize");
+      target.search = new URLSearchParams({
+        redirect_to: redirectTo, provider: "google", code_challenge: "a".repeat(43), code_challenge_method: "s256",
+      }).toString();
+      return { data: { url: target.href }, error: null };
+    });
+    client.auth.exchangeCodeForSession.mockImplementation(async () => {
+      await storage?.setItem(sessionKey, JSON.stringify(session));
+      return { data: { session, user }, error: null };
+    });
+    const fetchBackup = vi.fn(async () => new Response(JSON.stringify({
+      player_id: player, nickname: "Cloud Player", exercises: [], focus_days: [], legacy_focus: null, first_great_session: false,
+    })));
+    vi.stubGlobal("fetch", fetchBackup);
+    const restore = vi.spyOn(store, "restoreCloudProgress").mockResolvedValue(true);
+
+    await sync.identity?.restoreWithGoogle();
+    const [target] = open.mock.calls[0];
+    receive?.(new URL(target).searchParams.get("redirect_to") + "&code=fixture-code-for-google-qa");
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(fetchBackup).toHaveBeenCalledExactlyOnceWith(new URL(config.url + "/rest/v1/rpc/read_android_backup"), expect.any(Object));
+    expect(flush).toHaveBeenCalledOnce();
+    expect(restore).toHaveBeenCalledExactlyOnceWith([
+      { key: ANDROID_IDENTITY_KEY, value: JSON.stringify({ id: player, nickname: "Cloud Player" }), revision: 1 },
+    ], sessionKey, JSON.stringify(session), user.id);
+    expect(sync.identity?.wasRestored()).toBe(true);
+    expect(client.auth.signInAnonymously).not.toHaveBeenCalled();
+    expect(client.rpc).not.toHaveBeenCalled();
+    sync.stop();
   });
 
   it("stops after bounded retries until a new event", async () => {

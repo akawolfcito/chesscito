@@ -29,33 +29,6 @@ export function isAndroidProgressKey(key: string): boolean {
   return isSyncedAndroidProgressKey(key) || LOCAL_KEY.test(key) || BONUS_UNLOCK_KEY.test(key) || EXTRA_LOCAL_KEYS.has(key);
 }
 
-function hasPlayerData(key: string, value: string | null): boolean {
-  if (value === null) return false;
-  if (BONUS_UNLOCK_KEY.test(key)) return value === ANDROID_BONUS_UNLOCKED_VALUE;
-  try {
-    const row = JSON.parse(value) as Record<string, unknown>;
-    if (/:(?:progress):/.test(key)) {
-      const stars = row.stars;
-      return !!stars && typeof stars === "object" &&
-        Object.values(stars).some((score) => typeof score === "number" && score > 0);
-    }
-    if (key.endsWith(":daily-progress") || key === "chesscito:play:tactics:v1") {
-      return typeof row.totalCompleted === "number" && row.totalCompleted > 0;
-    }
-    if (key.endsWith(":milestones")) {
-      const events = row.events;
-      return row.restoredFirstGreatSession === true ||
-        (!!events && typeof events === "object" && Object.keys(events).length > 0);
-    }
-    if (key.includes(":labyrinth-best:") || key === "chesscito:mini-arena-best") {
-      return Object.values(row).some((score) => typeof score === "number" && score > 0);
-    }
-    return false;
-  } catch {
-    return isBackupProgressKey(key);
-  }
-}
-
 export type AndroidProgressChange = {
   key: string;
   value: string | null;
@@ -74,8 +47,7 @@ export interface AndroidProgressStore {
   removeItem(key: string): Promise<boolean | void>;
   readAll(): Promise<AndroidProgressChange[]>;
   flush(upload: (changes: AndroidProgressChange[]) => Promise<void>): Promise<void>;
-  canRestore(): boolean;
-  restoreCloudProgress(changes: AndroidProgressChange[], sessionKey: string, session: string, owner?: string): Promise<boolean>;
+  restoreCloudProgress(changes: AndroidProgressChange[], sessionKey: string, session: string, owner: string): Promise<boolean>;
   authStorage: {
     getItem(key: string): Promise<string | null>;
     setItem(key: string, value: string): Promise<void>;
@@ -150,8 +122,10 @@ export async function openAndroidProgress(
   void navigator.storage?.persist?.().catch(() => {});
   const values = new Map(rows.map(({ key, value }) => [key, value]));
   let activeFlush: Promise<void> | undefined;
+  let switchingProfile = false;
 
   async function commit(key: string, value: string | null, fromBackup = false) {
+    if (switchingProfile) throw new Error("The active profile is changing");
     if (!isAndroidProgressKey(key)) throw new Error("Unsupported Android progress key");
 
     const result = await transaction(db, PROGRESS, "readwrite", async (store) => {
@@ -194,17 +168,35 @@ export async function openAndroidProgress(
     }
   }
 
-  function canRestore() {
-    return !Array.from(values).some(([key, value]) => hasPlayerData(key, value));
-  }
-
   async function restoreCloudProgress(
     changes: AndroidProgressChange[],
     sessionKey: string,
     session: string,
-    owner?: string,
+    owner: string,
   ) {
-    if (!canRestore() || !changes.some(({ key, value }) => key === ANDROID_IDENTITY_KEY && value !== null)) return false;
+    if (switchingProfile) return false;
+    switchingProfile = true;
+    let restored = false;
+    try {
+      restored = await activateCloudProfile(changes, sessionKey, session, owner);
+      if (restored) {
+        values.clear();
+        for (const { key, value } of changes) values.set(key, value);
+        return true;
+      }
+    } finally {
+      if (!restored) switchingProfile = false;
+    }
+    return false;
+  }
+
+  async function activateCloudProfile(
+    changes: AndroidProgressChange[],
+    sessionKey: string,
+    session: string,
+    owner: string,
+  ) {
+    if (!changes.some(({ key, value }) => key === ANDROID_IDENTITY_KEY && value !== null)) return false;
     const keys = new Set<string>();
     for (const { key, value, revision } of changes) {
       if (!isSyncedAndroidProgressKey(key) || keys.has(key) ||
@@ -213,42 +205,31 @@ export async function openAndroidProgress(
       keys.add(key);
     }
 
-    // Commit the backup and its owner session together. No device progress is
-    // overwritten if a completion landed while the remote snapshot was read.
-    const initialProfile = values.get(ANDROID_IDENTITY_KEY) ?? null;
+    // Switch the active profile and session atomically with the guest checkpoint.
     const tx = db.transaction([PROGRESS, AUTH], "readwrite", { durability: "strict" });
     const complete = transactionComplete(tx);
     const progress = tx.objectStore(PROGRESS);
     const [restored] = await Promise.all([(async () => {
       const current: StoredProgress[] = await requestResult(progress.getAll());
-      if (current.some(({ key, value }) => hasPlayerData(key, value)) ||
-        (current.find(({ key }) => key === ANDROID_IDENTITY_KEY)?.value ?? null) !== initialProfile) return false;
-      // A deleted local key may still have pending data from the former guest.
-      // Empty-profile recovery discards those tombstones rather than uploading
-      // them into the recovered Google account.
-      for (const { key } of current) {
-        if (isSyncedAndroidProgressKey(key)) await requestResult(progress.delete(key));
-      }
+      const auth = tx.objectStore(AUTH);
+      const guest = current.find(({ key }) => key === ANDROID_IDENTITY_KEY);
+      const guestId = typeof guest?.value === "string" ? JSON.parse(guest.value)?.id : null;
+      if (current.length && (typeof guestId !== "string" || !/^[a-f0-9-]{36}$/i.test(guestId))) return false;
+      if (guestId) await requestResult(auth.put(current, `${sessionKey}:guest-progress:${guestId}`));
+      await requestResult(progress.clear());
       for (const change of changes) {
         await requestResult(progress.put({ ...change, pending: 0 } satisfies StoredProgress));
       }
-      const auth = tx.objectStore(AUTH);
       await requestResult(auth.put(session, sessionKey));
-      if (owner) await requestResult(auth.put(owner, sessionKey + ":owner"));
+      await requestResult(auth.put(owner, sessionKey + ":owner"));
+      await requestResult(auth.delete(sessionKey + ":deletion"));
       return true;
     })(), complete]);
 
-    if (restored) {
-      for (const key of values.keys()) {
-        if (isSyncedAndroidProgressKey(key)) values.delete(key);
-      }
-      for (const { key, value } of changes) values.set(key, value);
-    }
     return restored;
   }
 
   return {
-    canRestore,
     restoreCloudProgress,
     applyBackupItem: (key: string, value: string) => commit(key, value, true),
     async readAll() {

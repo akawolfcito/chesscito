@@ -1178,7 +1178,7 @@ const messages = {
     googleIssues: {
       "backup-unavailable": "La sincronización está temporalmente fuera de servicio. Tu progreso se guarda en este dispositivo.",
       cancelled: "Se canceló el inicio de sesión con Google.",
-      conflict: "Esta cuenta de Google ya tiene un perfil.",
+      conflict: "Esta cuenta de Google ya tiene un perfil. Usa Restaurar con Google para abrirlo.",
       failed: "No se pudo conectar con Google. Puedes seguir aprendiendo.",
       "restore-unavailable": "No se restauró el progreso. Tu perfil local sigue igual.",
     },

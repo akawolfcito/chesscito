@@ -85,6 +85,7 @@ export function startAndroidProgressSync(
   let deleting = false;
   let requested = false;
   let activeSend: Promise<void> | undefined;
+  let flushLocal = async () => {};
   const identity = googleBridge ? startGoogleIdentity(client.auth, persistence, storageKey, googleBridge, {
     authorizationCallback: endpoint.origin + "/auth/v1/callback",
     async beforeAuth() {
@@ -100,7 +101,7 @@ export function startAndroidProgressSync(
     },
     onSettled: notify,
   }, enableGoogleRestore ? {
-    canRestore: store.canRestore,
+    canRestore: () => deletion !== "pending" && deletion !== "deleted",
     authorizeUrl(value, redirectTo) {
       const url = new URL(value);
       return url.origin === endpoint.origin && url.pathname === "/auth/v1/authorize" &&
@@ -124,6 +125,7 @@ export function startAndroidProgressSync(
       if (!response.ok) return false;
       const decoded = decodeAndroidBackup(await response.json());
       if (!decoded) return false;
+      await flushLocal();
       return store.restoreCloudProgress([
         ...decoded.changes,
         { key: ANDROID_IDENTITY_KEY, value: JSON.stringify(decoded.identity), revision: 1 },
@@ -133,7 +135,7 @@ export function startAndroidProgressSync(
 
   function available() {
     return !stopped && !deleting && deletion !== "pending" && deletion !== "deleted" &&
-      !identity?.busy && !persistence.pending && navigator.onLine && document.visibilityState === "visible";
+      !identity?.busy && !identity?.wasRestored() && !persistence.pending && navigator.onLine && document.visibilityState === "visible";
   }
 
   function schedule(delay: number, retry: number) {
@@ -255,6 +257,7 @@ export function startAndroidProgressSync(
     notify,
     identity,
     account,
+    setBeforeRestore(flush: () => Promise<void>) { flushLocal = flush; },
     stop() {
       stopped = true;
       identity?.stop();

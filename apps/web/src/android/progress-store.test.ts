@@ -23,7 +23,6 @@ function memoryStore(): AndroidProgressStore {
       setItem: async () => {},
       removeItem: async () => {},
     },
-    canRestore: () => true,
     restoreCloudProgress: async () => false,
     close() {},
   };

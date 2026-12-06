@@ -3240,7 +3240,7 @@ export const ANDROID_PROFILE_COPY = {
   googleIssues: {
     "backup-unavailable": "Cloud sync is temporarily unavailable. Your progress is saved on this device.",
     cancelled: "Google sign-in cancelled.",
-    conflict: "This Google account already has a profile.",
+    conflict: "This Google account already has a profile. Use Restore with Google to open it.",
     failed: "Could not connect to Google. You can keep learning.",
     "restore-unavailable": "No progress was restored. Your local profile is unchanged.",
   },
