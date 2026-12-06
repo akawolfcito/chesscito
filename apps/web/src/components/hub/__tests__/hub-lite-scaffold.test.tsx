@@ -146,7 +146,11 @@ describe("<HubLiteScaffold>", () => {
       fireEvent.click(nav.getByRole("button", { name: label }));
       expect(action).toHaveBeenCalledOnce();
     }
-    expect(nav.getByRole("button", { name: "Focus" })).toHaveAttribute("aria-expanded", "true");
+    const focus = nav.getByRole("button", { name: "Focus" });
+    const passport = within(focus.parentElement!).getByTestId("challenge-card");
+    expect(focus).toHaveAttribute("aria-expanded", "true");
+    expect(focus).toHaveAttribute("aria-controls", passport.parentElement?.id);
+    expect(within(passport).getAllByTestId("focus-passport-slot")).toHaveLength(7);
     const settings = screen.getByRole("button", { name: "Settings" });
     expect(settings.closest("header")).toHaveClass("hub-lite-hud");
     fireEvent.click(settings);

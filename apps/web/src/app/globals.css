@@ -18806,10 +18806,10 @@ button.web-access-link {
 }
 
 .learn-hub-settings {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
-  background: url("/art/learn-hub-scene/settings.webp") center / 30px no-repeat;
+  background: url("/art/learn-hub-scene/settings.webp") center / 36px no-repeat;
 }
 
 .learn-hub-redesign .learn-hub-language::before,
@@ -18851,13 +18851,7 @@ button.web-access-link {
   width: calc(100% + 28px);
   min-height: 100dvh;
   padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
-  background: #131c43 url("/art/learn-hub-scene/background.webp") center top / cover no-repeat;
-}
-
-.learn-hub-stage[data-focus-open="true"] {
-  --learn-shortcut-size: clamp(3.25rem, 16vw, 4rem);
-
-  min-height: 0;
+  background: #131c43 url("/art/learn-hub-scene/background.webp?v=2") center top / cover no-repeat;
 }
 
 .learn-hub-stage > .hub-lite-hud {
@@ -18938,6 +18932,75 @@ button.web-access-link {
 
 .learn-hub-shortcut[aria-expanded="true"] {
   filter: brightness(1.2);
+}
+
+.learn-hub-focus-anchor {
+  position: relative;
+}
+
+.learn-hub-focus-anchor > .learn-hub-shortcut {
+  display: block;
+}
+
+.learn-hub-focus-popover {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto auto;
+  width: 7.75rem;
+}
+
+.learn-hub-focus-popover .challenge-card {
+  gap: 1px;
+  padding: 5px 7px 4px;
+  border: 1px solid #f1b85c;
+  border-radius: 12px;
+  background: linear-gradient(#26275a, #171a3b);
+  box-shadow: 0 3px 8px rgb(8 8 30 / 45%);
+  color: #ffedcd;
+  text-align: center;
+}
+
+.learn-hub-focus-popover .challenge-card-top {
+  gap: 5px;
+}
+
+.learn-hub-focus-popover .challenge-card-top-main {
+  gap: 2px;
+}
+
+.learn-hub-focus-popover .challenge-card-passport-head {
+  justify-content: center;
+}
+
+.learn-hub-focus-popover .challenge-card .challenge-card-passport-label {
+  color: inherit;
+  font-size: 0.68rem;
+  letter-spacing: normal;
+  line-height: 1.15;
+  text-transform: none;
+}
+
+.learn-hub-focus-popover :is(.challenge-card-title, .challenge-card-day-count, .challenge-card-streak) {
+  color: inherit;
+  font-size: 0.66rem;
+  line-height: 1.2;
+}
+
+.learn-hub-focus-popover .challenge-card-icon,
+.learn-hub-focus-popover .challenge-card-icon img {
+  width: 22px;
+}
+
+.learn-hub-focus-popover .challenge-card-week {
+  gap: 2px;
+}
+
+.learn-hub-focus-popover .challenge-card-week-letter {
+  display: none;
+}
+
+.learn-hub-focus-popover .challenge-card-flame {
+  height: 0.88rem;
 }
 
 .learn-hub-exercises {

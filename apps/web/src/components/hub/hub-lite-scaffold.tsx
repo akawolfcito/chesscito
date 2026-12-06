@@ -1,7 +1,7 @@
 "use client";
 
 import { IS_LOCAL_LEARN } from "@/lib/runtime-platform";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 import { CandyIcon } from "@/components/redesign/candy-icon";
@@ -162,6 +162,7 @@ export function HubLiteScaffold({
 }: HubLiteScaffoldProps) {
   const t = useTranslations("HUB_LITE_COPY");
   const tHud = useTranslations("HUD_COPY");
+  const focusPassportId = useId();
   const exercisesEntry = (
     <div className={shortcuts ? "learn-hub-exercises" : "hub-scaffold-cta-row play-hub-cta-row"}>
       <button
@@ -187,6 +188,36 @@ export function HubLiteScaffold({
         <span>{t("exercisesTileLabel")}</span>
       </button>
     </div>
+  );
+
+  const challengeCard = (
+    <ChallengeCard
+      compact={compactPassport}
+      focusPassport={focusPassport}
+      challenge={challenge}
+      seasonPass={seasonPass}
+      progress={progress}
+      onJoinChallenge={onJoinChallenge}
+      shields={shields}
+      today={today}
+      // Tapping the flame/streak block opens today's Daily, same as the
+      // corner gift, through the SAME mounted HubDailyTile — the container
+      // owns that instance and wires both. The primary CTA intentionally
+      // keeps its piece-specific Exercises route.
+      onPassportTap={onPassportTap}
+      onFocusTap={primaryFocus.onPress}
+      // Hydration — not the variant — decides whether the slot may be a
+      // button. `view-progress` fires both when the catalog is genuinely
+      // empty and while it is still loading; treating "I don't know yet"
+      // and "I know, and there's nothing" alike is what produced a
+      // confident button over unloaded data.
+      ctaSlot={
+        !shortcuts && primaryFocus.isHydrated && primaryFocus.contentLoop
+          ? toCtaSlotPresentation(primaryFocus.contentLoop)
+          : null
+      }
+      onReplayTour={onReplayTour}
+    />
   );
 
   const header = (
@@ -278,7 +309,7 @@ export function HubLiteScaffold({
       aria-label={t("rootAriaLabel")}
     >
       {shortcuts ? (
-        <div className="learn-hub-stage" data-focus-open={focusOpen || undefined}>
+        <div className="learn-hub-stage">
           {header}
           <div className="learn-hub-scene">
             {/* The optimized static file is shared by Next and the local Learn shell. */}
@@ -304,7 +335,20 @@ export function HubLiteScaffold({
                 <LearnHubShortcut art="trophies" label={t("trophiesLink")} onClick={shortcuts.trophies} />
                 <LearnHubShortcut art="badges" label={t("badgesLink")} onClick={shortcuts.badges} />
                 {shortcuts.shop && <LearnHubShortcut art="shop" label={t("shopLink")} onClick={shortcuts.shop} />}
-                <LearnHubShortcut art="focus" label={t("focusLink")} onClick={shortcuts.focus} expanded={Boolean(focusOpen)} />
+                <div className="learn-hub-focus-anchor">
+                  <LearnHubShortcut
+                    art="focus"
+                    label={t("focusLink")}
+                    onClick={shortcuts.focus}
+                    expanded={Boolean(focusOpen)}
+                    controls={focusOpen ? focusPassportId : undefined}
+                  />
+                  {focusOpen && (
+                    <div className="learn-hub-focus-popover" id={focusPassportId}>
+                      {challengeCard}
+                    </div>
+                  )}
+                </div>
               </div>
             </nav>
             {exercisesEntry}
@@ -336,37 +380,7 @@ export function HubLiteScaffold({
           {exercisesEntry}
         </>
       )}
-      {(!shortcuts || focusOpen) && (
-        <div className="hub-lite-challenge-anchor">
-          <ChallengeCard
-            compact={compactPassport}
-            focusPassport={focusPassport}
-            challenge={challenge}
-            seasonPass={seasonPass}
-            progress={progress}
-            onJoinChallenge={onJoinChallenge}
-            shields={shields}
-            today={today}
-            // Tapping the flame/streak block opens today's Daily, same as the
-            // corner gift, through the SAME mounted HubDailyTile — the container
-            // owns that instance and wires both. The primary CTA intentionally
-            // keeps its piece-specific Exercises route.
-            onPassportTap={onPassportTap}
-            onFocusTap={primaryFocus.onPress}
-            // Hydration — not the variant — decides whether the slot may be a
-            // button. `view-progress` fires both when the catalog is genuinely
-            // empty and while it is still loading; treating "I don't know yet"
-            // and "I know, and there's nothing" alike is what produced a
-            // confident button over unloaded data.
-            ctaSlot={
-              !shortcuts && primaryFocus.isHydrated && primaryFocus.contentLoop
-                ? toCtaSlotPresentation(primaryFocus.contentLoop)
-                : null
-            }
-            onReplayTour={onReplayTour}
-          />
-        </div>
-      )}
+      {!shortcuts && <div className="hub-lite-challenge-anchor">{challengeCard}</div>}
 
       {(!shortcuts || miniGamesSlot || privacySlot) && (
         <section
@@ -385,11 +399,12 @@ export function HubLiteScaffold({
   );
 }
 
-function LearnHubShortcut({ art, label, onClick, expanded }: {
+function LearnHubShortcut({ art, label, onClick, expanded, controls }: {
   art: "labyrinths" | "minigames" | "trophies" | "badges" | "shop" | "focus" | "leaderboard";
   label: string;
   onClick: () => void;
   expanded?: boolean;
+  controls?: string;
 }) {
   return (
     <button
@@ -399,6 +414,7 @@ function LearnHubShortcut({ art, label, onClick, expanded }: {
       style={{ backgroundImage: `url(/art/learn-hub-scene/${art}.webp)` }}
       onClick={onClick}
       aria-expanded={expanded}
+      aria-controls={controls}
     >
       <span>{label}</span>
     </button>
