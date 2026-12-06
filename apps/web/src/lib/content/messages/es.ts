@@ -2178,6 +2178,7 @@ const messages = {
     viewAll: "Ver todos",
     viewAllAria: "Ver todos los mini-juegos",
     libraryTitle: "Mini-juegos",
+    librarySubtitle: "Desafíos disponibles hoy.",
     libraryBack: "Volver",
     libraryCompleted: "Completado",
     todayFormat: "{done}/{total} hoy",
@@ -2187,6 +2188,7 @@ const messages = {
     libraryDone: "Completados",
     libraryUpcoming: "Hay más desafíos en camino",
     labyrinthsTitle: "Laberintos",
+    labyrinthsSubtitle: "Encuentra la ruta del tablero.",
     libraryUpcomingTime: "Los próximos desafíos se habilitan con la renovación en {hours} h.",
     // Los nombres de los juegos son nombres de producto: no se traducen.
     engines: { ...en.MINIGAMES_COPY.engines },

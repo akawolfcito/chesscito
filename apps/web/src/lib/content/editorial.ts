@@ -3686,6 +3686,7 @@ export const MINIGAMES_COPY = {
   viewAll: "View all",
   viewAllAria: "View all mini-games",
   libraryTitle: "Mini-games",
+  librarySubtitle: "Today's playable challenges.",
   libraryBack: "Back",
   libraryCompleted: "Completed",
   /* ── The compact status row (Sally, 2026-08-21) ──────────────────────────
@@ -3708,6 +3709,7 @@ export const MINIGAMES_COPY = {
    *  is what this line exists to avoid. */
   libraryUpcoming: "More challenges ahead",
   labyrinthsTitle: "Labyrinths",
+  labyrinthsSubtitle: "Find a path across the board.",
   libraryUpcomingTime: "More challenges unlock at the next refresh in {hours}h.",
   engines: {
     "rook-rail": "Rook Rail",

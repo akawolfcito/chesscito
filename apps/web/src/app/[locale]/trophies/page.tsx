@@ -25,15 +25,15 @@ export default function TrophiesPage() {
   return (
     <div className="trophies-candy-page mission-shell flex min-h-[100dvh] justify-center">
       <div className="flex w-full max-w-[var(--app-max-width,390px)] flex-col">
-        <header className="border-b border-[rgba(110,65,15,0.30)]">
+        <div className="border-b border-[rgba(110,65,15,0.30)]">
           <ContextualHeader
-            variant="back-control"
+            variant="close-control"
             iconSlot={<TileIconSlot slot="shared.trophy-epic" />}
             title={t("pageTitle")}
             subtitle={t(CHESSCITO_LITE_MODE ? "pageDescriptionLite" : "pageDescription")}
-            back={{ onClick: () => router.push("/"), label: t("backLabel") }}
+            close={{ onClick: () => router.push("/"), label: t("backLabel") }}
           />
-        </header>
+        </div>
         {/* 2026-05-30: hero band hoisted outside the scroll container.
          *  Mirrors the sheet pattern (commit 507bcb8b) — `overflow-y-auto`
          *  on the scroll div promotes overflow-x to auto and clips the

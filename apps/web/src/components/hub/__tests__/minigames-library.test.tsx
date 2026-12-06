@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, within } from "@testing-library/react";
 
 import { renderWithIntl as render, screen } from "@/test-utils/render-with-intl";
 
@@ -194,9 +194,15 @@ describe("the Library reads the window but never writes it", () => {
     expect(localStorage.getItem(MINIGAME_WINDOW_STORAGE_KEY)).toBe(before);
   });
 
-  it("offers a way back to the home", () => {
-    render(<MiniGamesLibrary />);
-    fireEvent.click(screen.getByTestId("minigames-library-back"));
+  it.each([
+    [false, "Mini-games", "Today's playable challenges."],
+    [true, "Labyrinths", "Find a path across the board."],
+  ])("uses the shared close header when labyrinthsOnly is %s", (labyrinthsOnly, title, subtitle) => {
+    render(<MiniGamesLibrary labyrinthsOnly={labyrinthsOnly} />);
+    const header = screen.getByRole("banner", { name: `${title} header` });
+    expect(header).toHaveAttribute("data-variant", "close-control");
+    expect(within(header).getByText(subtitle)).toBeInTheDocument();
+    fireEvent.click(within(header).getByRole("button", { name: "Back" }));
     expect(pushMock).toHaveBeenCalledWith("/");
   });
 

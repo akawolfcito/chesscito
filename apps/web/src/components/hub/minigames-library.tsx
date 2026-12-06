@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
+import { ContextualHeader } from "@/components/ui/contextual-header";
+import { TileIconSlot } from "@/components/ui/tile-icon-slot";
 import { PLAYABLE_PIECES } from "@/lib/game/exercises";
 import { getLabyrinthBestsMap } from "@/lib/game/labyrinth-progress";
 import {
@@ -167,17 +169,15 @@ export function MiniGamesLibrary({ labyrinthsOnly = false }: { labyrinthsOnly?: 
 
   return (
     <main className="minigames-library" data-testid="minigames-library">
-      <header className="minigames-library-header">
-        <button
-          type="button"
-          onClick={() => router.push("/")}
-          className="minigames-library-back"
-          data-testid="minigames-library-back"
-        >
-          {t("libraryBack")}
-        </button>
-        <h1 className="minigames-library-title">{t(labyrinthsOnly ? "labyrinthsTitle" : "libraryTitle")}</h1>
-      </header>
+      <div className="minigames-library-header">
+        <ContextualHeader
+          variant="close-control"
+          iconSlot={<TileIconSlot slot={labyrinthsOnly ? "exercises.labyrinth-icon" : "hub.minigame.pivot-run"} />}
+          title={t(labyrinthsOnly ? "labyrinthsTitle" : "libraryTitle")}
+          subtitle={t(labyrinthsOnly ? "labyrinthsSubtitle" : "librarySubtitle")}
+          close={{ onClick: () => router.push("/"), label: t("libraryBack") }}
+        />
+      </div>
 
       {library.today.length > 0 ? (
         <section

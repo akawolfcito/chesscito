@@ -10063,36 +10063,13 @@ button.hud-resource-chip:active:not(:disabled) {
   width: 100%;
   max-width: var(--app-max-width);
   margin: 0 auto;
-  padding: 12px 14px 96px;
+  padding: 0 14px 96px;
   color: #f3e6c4;
 }
 
 .minigames-library-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.minigames-library-back {
-  padding: 4px 10px;
-  border: 1px solid rgba(243, 230, 196, 0.34);
-  border-radius: 999px;
-  background: rgba(6, 17, 7, 0.34);
-  font-size: 0.6rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: inherit;
-}
-
-.minigames-library-title {
-  flex: 1;
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 3px rgba(6, 17, 7, 0.9);
+  margin: 0 -14px 12px;
+  border-bottom: 1px solid rgba(110, 65, 15, 0.30);
 }
 
 .minigames-library-progress {
@@ -18865,7 +18842,7 @@ button.web-access-link {
   grid-template-rows: auto 1fr auto;
   justify-items: center;
   min-height: 0;
-  padding: 2px 8px max(12px, env(safe-area-inset-bottom, 0px));
+  padding: 2px 8px env(safe-area-inset-bottom, 0px);
   isolation: isolate;
   overflow: hidden;
 }
@@ -19005,6 +18982,8 @@ button.web-access-link {
 
 .learn-hub-exercises {
   width: min(78%, 18rem);
+  /* The frame is 224 units tall. Reserve about 70% of that below it. */
+  aspect-ratio: 620 / 381;
 }
 
 .learn-hub-exercises-button {
