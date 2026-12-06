@@ -15,6 +15,7 @@
  */
 const messages = {
   onboarding: {
+    tagline: "Your next move starts here.",
     progress: "{current} of {total}",
     nav: {
       previous: "Previous slide",

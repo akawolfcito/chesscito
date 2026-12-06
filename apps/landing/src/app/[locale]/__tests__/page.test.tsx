@@ -14,6 +14,8 @@ describe("[locale] onboarding page", () => {
     document.cookie = "chesscito_onboarded=; max-age=0";
     document.cookie = "chesscito_preferred_mode=; max-age=0";
     await renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Chesscito" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /previous slide/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /next slide/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Learn" })).toHaveAttribute("href", "/api/enter?mode=learn");
     expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", "/api/enter?mode=play");
@@ -30,25 +32,15 @@ describe("[locale] onboarding page", () => {
     expect(screen.queryByText(/last used/i)).not.toBeInTheDocument();
   });
 
-  /**
-   * There is no second screen any more. A returning visitor gets the same
-   * carousel, opened on the choice slide with their previous pick labelled —
-   * which is why this can be a plain render assertion now, where it used to
-   * have to inspect the returned element because `WelcomeBack` was an async
-   * Server Component the test renderer could not mount.
-   */
-  it("preserves the last used label for a returning visitor", async () => {
+  it.each(["learn", "play"])("preserves the last used label for %s", async (mode) => {
     document.cookie = "chesscito_onboarded=; max-age=0";
     document.cookie = "chesscito_preferred_mode=; max-age=0";
     document.cookie = "chesscito_onboarded=true";
-    document.cookie = "chesscito_preferred_mode=learn";
+    document.cookie = `chesscito_preferred_mode=${mode}`;
     await renderPage();
 
     expect(screen.queryByText("4 of 4")).not.toBeInTheDocument();
-    expect(screen.getByText(/last used/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /learn/i })).toHaveAttribute(
-      "href",
-      "/api/enter?mode=learn",
-    );
+    expect(screen.getByRole("link", { name: new RegExp(mode, "i") }))
+      .toHaveAccessibleDescription("Last used");
   });
 });

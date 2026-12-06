@@ -35,20 +35,13 @@ describe("ModeSwitch navigation feedback", () => {
     );
   });
 
-  // The gold half is a product recommendation, not a reading of the
-  // visitor's history. Pending feedback must not change that contract.
-  it("recommends Learn regardless of what the visitor last chose", () => {
-    for (const mode of [null, "learn", "play"] as const) {
-      const { unmount } = renderSwitch(mode);
-      expect(screen.getByRole("link", { name: /learn/i })).toHaveAttribute(
-        "data-recommended",
-        "true",
-      );
-      expect(screen.getByRole("link", { name: /^play$/i })).not.toHaveAttribute(
-        "data-recommended",
-      );
-      unmount();
-    }
+  it("renders distinct artwork for both product links", () => {
+    renderSwitch();
+
+    expect(screen.getByRole("link", { name: "Learn" }).querySelector("img"))
+      .toHaveAttribute("src", "/art/landing-home/learn.webp");
+    expect(screen.getByRole("link", { name: "Play" }).querySelector("img"))
+      .toHaveAttribute("src", "/art/landing-home/play.webp");
   });
 
   it("never uses aria-pressed on the links", () => {

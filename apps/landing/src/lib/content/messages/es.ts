@@ -13,6 +13,7 @@ import type { OnboardingMessages } from "./en";
  */
 const messages: OnboardingMessages = {
   onboarding: {
+    tagline: "Tu próxima jugada empieza aquí.",
     progress: "{current} de {total}",
     nav: {
       previous: "Diapositiva anterior",

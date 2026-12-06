@@ -1,21 +1,78 @@
 "use client";
 
 import { useLayoutEffect, useState } from "react";
-import { OnboardingCarousel } from "./onboarding-carousel";
-import { carouselEntryFor, resolveOnboardingState } from "@/lib/onboarding/resolve-state";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { LegalFooter } from "./legal-footer";
+import { ModeSwitch } from "./mode-switch";
+import { resolveOnboardingState } from "@/lib/onboarding/resolve-state";
+import type { PreferredMode } from "@/lib/onboarding/types";
 
 export function OnboardingEntry() {
-  const [entry, setEntry] = useState(() => carouselEntryFor({ onboarded: false, preferredMode: null }));
+  const t = useTranslations("onboarding");
+  const [lastUsedMode, setLastUsedMode] = useState<PreferredMode | null>(null);
 
   useLayoutEffect(() => {
     const values = new Map(document.cookie.split(";").map((part) => {
       const [name, ...value] = part.trim().split("=");
       return [name, value.join("=")];
     }));
-    setEntry(carouselEntryFor(resolveOnboardingState({
-      get: (name) => values.has(name) ? { value: values.get(name)! } : undefined,
-    })));
+    const state = resolveOnboardingState({
+      get: (name) => {
+        const value = values.get(name);
+        return value === undefined ? undefined : { value };
+      },
+    });
+    setLastUsedMode(state.preferredMode);
   }, []);
 
-  return <OnboardingCarousel initialStep={4} lastUsedMode={entry.lastUsedMode} singleScreen />;
+  return (
+    <main className="landing-home">
+      <div className="landing-home-screen">
+        <Image
+          className="landing-home-background"
+          src="/art/landing-home/background.webp"
+          width={820}
+          height={1458}
+          alt=""
+          unoptimized
+          loading="eager"
+        />
+        <header className="landing-home-header">
+          <h1>
+            <Image
+              className="landing-home-title"
+              src="/art/landing-home/title.webp"
+              width={650}
+              height={293}
+              alt="Chesscito"
+              unoptimized
+              loading="eager"
+            />
+          </h1>
+          <p className="landing-home-tagline">{t("tagline")}</p>
+        </header>
+        <div className="landing-home-scene">
+          <Image
+            className="landing-home-avatar"
+            src="/art/landing-home/avatar.webp"
+            width={820}
+            height={929}
+            alt=""
+            unoptimized
+            loading="eager"
+            fetchPriority="high"
+          />
+        </div>
+        <ModeSwitch lastUsedMode={lastUsedMode} />
+        <footer className="landing-home-footer">
+          <LegalFooter
+            privacyLabel={t("legal.privacy")}
+            termsLabel={t("legal.terms")}
+            supportLabel={t("legal.support")}
+          />
+        </footer>
+      </div>
+    </main>
+  );
 }

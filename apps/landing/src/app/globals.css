@@ -671,71 +671,148 @@
   color: rgba(255, 248, 220, 0.9);
 }
 
-/* ── Slide 4: the mode switch ──────────────────────────────────────────────
-   Face ported from apps/web `.hub-app-mode-switch`. Two differences: the
-   halves are links, so the gold is driven by `data-recommended` rather than
-   `aria-pressed` (which belongs to role=button and would be ARIA no reader
-   interprets), and LEARN wears it permanently as a product recommendation
-   rather than as a reading of app state. */
-.onboarding-mode-switch-wrap {
+/* Landing home */
+.landing-home {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background: #171522;
+}
+
+.landing-home-screen {
   position: relative;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  width: min(100%, 390px);
+  height: max(480px, 100dvh);
+  overflow: hidden;
+  isolation: isolate;
+  background: #101f4b;
+}
+
+.landing-home-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.landing-home-header {
+  position: relative;
+  z-index: 1;
+  padding: max(8px, env(safe-area-inset-top)) 12px 0;
+  text-align: center;
+}
+
+.landing-home-title {
+  width: 74%;
+  max-width: 17rem;
+  height: auto;
+  margin-inline: auto;
+}
+
+.landing-home-tagline {
+  color: #ffe4bc;
+  font-size: clamp(0.9rem, 4.2vw, 1.05rem);
+  font-weight: 800;
+  line-height: 1.25;
+  text-shadow: 0 2px 3px #130c16;
+}
+
+.landing-home-tagline::after {
+  content: "";
+  display: block;
+  width: 55%;
+  height: 1px;
+  margin: 0.45rem auto 0;
+  background: linear-gradient(90deg, transparent, #eaa952 50%, transparent);
+}
+
+.landing-home-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.landing-home-avatar {
+  position: absolute;
+  bottom: -2.75rem;
+  left: 50%;
+  width: 108%;
+  max-width: none;
+  height: calc(100% + 2.75rem);
+  object-fit: contain;
+  object-position: center bottom;
+  mask-image: linear-gradient(#000 94%, transparent);
+  transform: translateX(-50%);
+}
+
+.landing-home-footer {
+  position: relative;
+  margin-top: clamp(0.6rem, 3dvh, 1.5rem);
+  padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom));
+}
+
+.onboarding-mode-switch-wrap {
+  position: relative;
   width: 100%;
   padding-top: 0.75rem;
 }
 
-.hub-app-mode-switch {
-  position: relative;
+.onboarding-mode-switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: min(100%, 260px);
-  min-height: 46px;
-  padding: 3px;
-  border: 0.5px solid rgba(171, 104, 15, 0.82);
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #fff8df 0%, #f5e2b6 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 3px 7px rgba(48, 29, 8, 0.3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  width: min(86%, 22rem);
+  margin-inline: auto;
 }
 
-.hub-app-mode-switch-pill {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  color: #5d3515;
-  font-family: var(--font-game-action), system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 800;
+.onboarding-mode-option,
+.onboarding-mode-link {
+  position: relative;
+}
+
+.onboarding-mode-link {
+  display: block;
+  aspect-ratio: 1.11;
+  border-radius: 25%;
+  transition: transform 120ms ease;
+}
+
+.onboarding-mode-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.onboarding-mode-label {
+  position: absolute;
+  inset: auto 0 6%;
+  color: #ffe2b7;
+  font-family: var(--font-game-display);
+  font-size: clamp(1.15rem, 6.4vw, 1.55rem);
+  font-weight: 700;
   line-height: 1;
-  text-transform: uppercase;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-  transition: transform 120ms ease, background 140ms ease;
+  text-align: center;
+  text-shadow: 0 2px 0 #59301c, 0 3px 4px #1a0d1e;
 }
 
-.hub-app-mode-switch-pill[data-recommended="true"] {
-  background: linear-gradient(180deg, #ffe26d 0%, #f9ce89 60%, #ffb555 100%);
+.onboarding-mode-link:focus-visible {
+  outline: 2px solid #fff2bb;
+  outline-offset: 3px;
 }
 
-.hub-app-mode-switch-pill:active {
+.onboarding-mode-link:active {
   transform: scale(0.97);
 }
 
-/* The landing leaves through a cross-origin document navigation. `:active`
-   ends when the thumb lifts, so pending is a separate, persistent state. */
-.hub-app-mode-switch[data-pending] .hub-app-mode-switch-pill {
+.onboarding-mode-switch[data-pending] .onboarding-mode-link {
   cursor: wait;
   opacity: 0.58;
   pointer-events: none;
-}
-
-.hub-app-mode-switch[data-pending] .hub-app-mode-switch-pill[aria-disabled="true"] {
-  transform: none;
 }
 
 .onboarding-mode-switch-status {
@@ -776,38 +853,22 @@
   to { transform: rotate(360deg); }
 }
 
-.hub-app-mode-switch-icon {
-  display: block;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
-  filter: drop-shadow(0 2px 1px rgba(61, 37, 7, 0.3));
-}
-
-/* Floats over the OUTER edge of the half it belongs to, so the eye reads it
-   as attached to that button rather than hovering between the two. */
 .onboarding-last-used {
   position: absolute;
+  z-index: 1;
   top: 0;
-  padding: 2px 9px;
+  left: 50%;
+  padding: 0.12rem 0.6rem;
+  border: 1.5px solid #ffc76e;
   border-radius: 9999px;
-  background: linear-gradient(180deg, #46d17a 0%, #2fae5c 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 2px 5px rgba(10, 48, 26, 0.4);
-  font-size: 0.6rem;
+  background: linear-gradient(180deg, #935126, #552919);
+  box-shadow: 0 2px 4px #24102a;
+  color: #ffebc3;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #ffffff;
   white-space: nowrap;
-}
-
-.onboarding-last-used[data-side="left"] {
-  left: max(0px, calc(50% - 130px));
-}
-
-.onboarding-last-used[data-side="right"] {
-  right: max(0px, calc(50% - 130px));
+  transform: translate(-50%, -52%);
+  pointer-events: none;
 }
 
 .onboarding-switch-note {
