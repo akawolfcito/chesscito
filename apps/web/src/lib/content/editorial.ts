@@ -3610,7 +3610,6 @@ export const HUB_LITE_COPY = {
   shopLink: "Shop",
   leaderboardLink: "Leaders",
   settingsLink: "Settings",
-  restart: "Restart",
   rootAriaLabel: "Chesscito Learn home",
   // Start Focus label intents (keyed by start-focus-label.ts).
   startFocus: "Start Focus",

@@ -2202,7 +2202,6 @@ const messages = {
     shopLink: "Tienda",
     leaderboardLink: "Clasificación",
     settingsLink: "Ajustes",
-    restart: "Reiniciar",
     rootAriaLabel: "Inicio de Chesscito Learn",
     startFocus: "Comenzar foco",
     continue: "Continuar",

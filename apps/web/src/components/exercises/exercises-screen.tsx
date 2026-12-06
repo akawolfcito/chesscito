@@ -441,7 +441,6 @@ export function ExercisesScreen({
   const tPromotionRun = useTranslations("PROMOTION_RUN_COPY");
   const tPath = useTranslations("TRAINING_PATH_COPY");
   const tMission = useTranslations("MISSION_BRIEFING_COPY");
-  const tLearn = useTranslations("HUB_LITE_COPY");
   const tPiece = useTranslations("PIECE_LABELS");
   const tSplash = useTranslations("SPLASH_COPY");
   const tTutorial = useTranslations("TUTORIAL_COPY");
@@ -4291,12 +4290,7 @@ export function ExercisesScreen({
               />
             ) : null
           }
-          actionRowLeft={CHESSCITO_LITE_MODE
-            ? phase === "ready" && (
-              <ActionPin action="retry" size="pin" label={tLearn("restart")} ariaLabel={tLearn("restart")}
-                onPress={resetBoard} />
-            )
-            : <DailyTacticSlot />}
+          actionRowLeft={!CHESSCITO_LITE_MODE && <DailyTacticSlot />}
           actionRowCenter={
             // Sally composition pass (2026-06-11): HINT is an
             // in-context action, so it joins the centered group next
