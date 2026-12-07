@@ -76,7 +76,7 @@ describe("/ page (canonical Hub server route)", () => {
       );
 
       const calls = preloadMock.mock.calls.map((args) => args[0] as string);
-      expect(calls).not.toContain("/art/redesign/bg/bg-new-hub.avif");
+      expect(calls).not.toContain("/art/redesign/bg/bg-new-hub-v2.avif");
       expect(calls).not.toContain("/art/hub/portal-chesscito-normal.avif");
       expect(calls).not.toContain(
         "/art/new-icons-chesscito/daily-icon-v1.avif",
@@ -86,7 +86,7 @@ describe("/ page (canonical Hub server route)", () => {
     it("preloads the hub-scaffold background AVIF with high priority", () => {
       renderPage({});
       expect(preloadMock).toHaveBeenCalledWith(
-        "/art/redesign/bg/bg-new-hub.avif",
+        "/art/redesign/bg/bg-new-hub-v2.avif",
         { as: "image", type: "image/avif", fetchPriority: "high" },
       );
     });
@@ -121,7 +121,7 @@ describe("/ page (canonical Hub server route)", () => {
     it("does NOT preload WebP fallbacks (AVIF-only for MiniPay Chromium)", () => {
       renderPage({});
       const calls = preloadMock.mock.calls.map((args) => args[0] as string);
-      expect(calls).not.toContain("/art/redesign/bg/bg-new-hub.webp");
+      expect(calls).not.toContain("/art/redesign/bg/bg-new-hub-v2.webp");
       expect(calls).not.toContain(
         "/art/new-icons-chesscito/daily-icon-v1.webp",
       );

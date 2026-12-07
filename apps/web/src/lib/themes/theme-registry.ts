@@ -1127,7 +1127,7 @@ export const THEMES: Record<string, ThemeDefinition> = {
       "hub.cta-principal": { default: "/art/hub/cta-principal", usedIn: ["Hub — principal CTA"] },
       "hub.mate-icon": { default: "/art/hub/mate-icon", usedIn: ["Hub — mate icon", "↳ components/mini-arena/mini-arena-sheet.tsx"] },
       "hub.invite-icon": { default: "/art/hub-new/invite-icon", usedIn: ["Hub — invite icon", "↳ app/api/og/invite/route.tsx (OG invite card)"] },
-      "hub.bg": { default: "/art/redesign/bg/bg-new-hub", usedIn: ["Play and Full Hubs — background", "↳ app/[locale]/page.tsx", "↳ components/themes/theme-css-variables.tsx"] },
+      "hub.bg": { default: "/art/redesign/bg/bg-new-hub-v2", usedIn: ["Play and Full Hubs — background", "↳ app/[locale]/page.tsx", "↳ components/themes/theme-css-variables.tsx"] },
       "hub.btn-stone-bg": { default: "/art/redesign/banners/btn-stone-bg", usedIn: ["Hub — stone button background", "↳ components/kingdom/primary-play-cta.tsx"] },
       "hub.focus-passport-streak": { default: "/art/focus-passport/panel-streak", usedIn: ["Hub — focus passport streak panel", "↳ components/hub/focus-passport.tsx (panel-streak frame)"] },
       // exercises additions
