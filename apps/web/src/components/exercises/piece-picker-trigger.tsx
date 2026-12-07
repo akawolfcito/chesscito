@@ -25,10 +25,10 @@ type Props = {
    *  in the Badges sheet the dock already opens. A caret there promises
    *  something the tap does not deliver. */
   showCaret?: boolean
-  /** How far this piece is toward its badge. Renders the same corner chip the
-   *  hub tile shows, so the player recognises it instead of learning it.
+  /** How far this piece is toward its badge. Uses the hub tile's corner chip
+   *  by default and an inline count with a bar in the Learn HUD.
    *
-   *  ⚠️ A FLOATING chip, not more text inside the pill: the pill's own label
+   *  The corner chip floats so the pill's own label
    *  already renders `min-w-0 truncate` in a row competing with the
    *  stars/shield/streak/peones pills, so as those numbers grow the piece NAME
    *  is what gives way. Adding the count inside would hand it to the same
@@ -39,6 +39,8 @@ type Props = {
    *  where "9/8" came from). Optional — the hub tile omits it because its
    *  counter only exists BELOW the gate. */
   progress?: { completed: number; required: number; extra?: number }
+  /** The Learn HUD shows progress inline beside the piece name. */
+  linearProgress?: boolean
 }
 
 /**
@@ -53,11 +55,15 @@ export function PiecePickerTrigger({
   showLabel = false,
   showCaret = showLabel,
   progress,
+  linearProgress = false,
 }: Props) {
   const tPiece = useTranslations('PIECE_LABELS')
   const tRail = useTranslations('PIECE_RAIL_COPY')
   const tProgress = useTranslations('REWARD_PROGRESS_COPY')
   const pieceLabel = tPiece(selectedPiece)
+  const progressPercent = progress && progress.required > 0
+    ? Math.min(100, Math.max(0, (progress.completed / progress.required) * 100))
+    : undefined
   // The chip is aria-hidden, so the count has to reach assistive tech here or
   // not at all. Same shared message the hub tile uses.
   const beyondGate = (progress?.extra ?? 0) > 0
@@ -119,8 +125,8 @@ export function PiecePickerTrigger({
         <span
           className="min-w-0 truncate text-sm font-extrabold"
           style={{
-            color: 'rgba(63, 34, 8, 0.92)',
-            textShadow: '0 1px 0 rgba(255, 245, 215, 0.75)',
+            color: 'var(--exercise-hud-text, rgba(63, 34, 8, 0.92))',
+            textShadow: 'var(--exercise-hud-shadow, 0 1px 0 rgba(255, 245, 215, 0.75))',
           }}
         >
           {pieceLabel}
@@ -135,10 +141,17 @@ export function PiecePickerTrigger({
         <span
           aria-hidden="true"
           data-testid="piece-picker-progress"
-          className="progress-count-chip piece-picker-progress"
+          className={linearProgress ? 'piece-picker-progress-inline' : 'progress-count-chip piece-picker-progress'}
         >
-          {progress.completed}/{progress.required}
-          {beyondGate ? '+' : ''}
+          <span>
+            {progress.completed}/{progress.required}
+            {beyondGate ? '+' : ''}
+          </span>
+          {linearProgress && progressPercent !== undefined && (
+            <span className="piece-picker-progress-track">
+              <span style={{ width: `${progressPercent}%` }} />
+            </span>
+          )}
         </span>
       ) : null}
     </button>

@@ -4116,7 +4116,7 @@ export function ExercisesScreen({
          *  signals "you're playing". The quest tray + board below speak
          *  for themselves; the divider would over-articulate chrome
          *  during gameplay. */}
-        <div className={`exercises-wallpaper-header${IS_LOCAL_LEARN ? " android-screen-header" : ""}`}>
+        <div className={`exercises-wallpaper-header${CHESSCITO_LITE_MODE ? " learn-exercises-header" : ""}${IS_LOCAL_LEARN ? " android-screen-header" : ""}`}>
           <ContextualHeader
             variant="back-control"
             title={tDrawer("title")}

@@ -10088,6 +10088,109 @@ button.hud-resource-chip:active:not(:disabled) {
   opacity: 0.5;
 }
 
+.exercises-wallpaper-screen .learn-stage .action-pin-label {
+  background: transparent;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.learn-stage .exercise-gameplay-hud,
+.learn-exercises-header {
+  --exercise-hud-text: #fff1d6;
+  --exercise-hud-secondary: #ded7ff;
+  --exercise-hud-shadow: 0 1px 3px #09112a;
+}
+
+.learn-stage .exercise-gameplay-hud .candy-tray-pill,
+.learn-exercises-header .candy-tray-pill {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--exercise-hud-text);
+  text-shadow: var(--exercise-hud-shadow);
+}
+
+.learn-stage .exercise-gameplay-hud button:focus-visible,
+.learn-exercises-header .candy-tray-pill:focus-visible {
+  outline: 2px solid #e8d9ff;
+  outline-offset: 1px;
+}
+
+.learn-stage .exercise-gameplay-hud .piece-picker-trigger {
+  justify-content: flex-start;
+  padding-inline: 4px;
+}
+
+.piece-picker-progress-inline {
+  display: flex;
+  flex: 1 1 4rem;
+  align-items: center;
+  gap: 6px;
+  min-width: min-content;
+  margin-inline-start: 3px;
+  color: var(--exercise-hud-text);
+  font-size: 0.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.piece-picker-progress-track {
+  display: block;
+  flex: 1;
+  min-width: 12px;
+  max-width: 6rem;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #7465a6;
+}
+
+.piece-picker-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #e5cbff;
+}
+
+.learn-stage .exercise-gameplay-hud .learn-stage-mission {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  justify-content: stretch;
+  align-content: center;
+  gap: 2px 8px;
+  padding: 3px 4px;
+  text-align: left;
+}
+
+.learn-stage-mission .mission-band-icon {
+  grid-column: 1;
+  grid-row: 1;
+  width: 1.45rem;
+  height: 1.45rem;
+}
+
+.learn-stage-mission .mission-band-title {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--font-game-display);
+  font-size: clamp(1.25rem, 6vw, 1.55rem);
+  line-height: 1.05;
+}
+
+.learn-stage-mission .mission-band-counter {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.learn-stage-mission .mission-band-tail {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  opacity: 1;
+}
+
 /* ── Mini-games Library (`/minigames`) ────────────────────────────────────
    Mobile-first inside the 390px app frame, like every other LEARN surface. */
 .minigames-library {

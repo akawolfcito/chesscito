@@ -674,14 +674,9 @@ export function MissionPanelCandy({
     }
   }, [isDockSheetOpen])
 
-  /* Candy-palette chip class — replaces the legacy var(--surface-c-mid)
-     dark navy background that was leftover from the pre-candy era.
-     Warm cream paper bg + warm-brown text + soft amber border so the
-     header reads as part of the same family as the candy modals,
-     dock sheets, and the toggle pill below. */
   const candyChipTextStyle = {
-    color: 'rgba(63, 34, 8, 0.95)',
-    textShadow: '0 1px 0 rgba(255, 245, 215, 0.65)',
+    color: 'var(--exercise-hud-text, rgba(63, 34, 8, 0.95))',
+    textShadow: 'var(--exercise-hud-shadow, 0 1px 0 rgba(255, 245, 215, 0.65))',
   } as const
 
   // Pivot Challenge is not measured in moves: suppress the optimal-moves chip so
@@ -721,16 +716,8 @@ export function MissionPanelCandy({
         ? tMission('openDetailsCaptureAriaLabel')
         : tMission('openDetailsTargetAriaFormat', { target: targetLabel })
 
-  /* Mission peek — full-width band below the two chips (2026-07-15),
-     compacted to a SLIM strip on Sally's unified-tray pass (same day):
-     the chip row and this band read as ONE quest tray, so the band
-     carries a single text line (~30px) instead of panel weight (~50px)
-     and gives the recovered height back to the board. Full-width keeps
-     the tap target generous despite the reduced height (Fitts: 390px
-     wide beats a 44px pill). Same MissionDetailSheet trigger and tap
-     behavior; Diagonal Run band palette. The E2E hooks
-     (`mission-optimal-moves` testid + data-* attrs, `Open mission
-     details` aria-label) are kept verbatim on the same elements. */
+  // Learn stacks the title and lesson inside the same full-width
+  // MissionDetailSheet trigger. Other modes keep the inline mission band.
   const missionBand = (
     <button
       type="button"
@@ -744,10 +731,10 @@ export function MissionPanelCandy({
           Save-On-Chain's PRIMARY entry is the Leaders footer; this stays a
           secondary hint. */}
       {canSaveOnChain ? <PinStatusMarker status="pending" /> : null}
-      <CandyIcon name="crosshair" className="candy-tray-pill-icon" />
+      <CandyIcon name="crosshair" className="candy-tray-pill-icon mission-band-icon" />
       <span
         key={targetLabel}
-        className={`text-xs font-extrabold leading-tight ${CHESSCITO_LITE_MODE ? "min-w-0 whitespace-normal" : "shrink-0 truncate"}`}
+        className={`mission-band-title text-xs font-extrabold leading-tight ${CHESSCITO_LITE_MODE ? "min-w-0 whitespace-normal" : "shrink-0 truncate"}`}
         style={candyChipTextStyle}
         data-testid={showMoveCounter ? 'mission-optimal-moves' : undefined}
         data-optimal-moves={showMoveCounter ? labyrinthOptimalMoves : undefined}
@@ -771,7 +758,7 @@ export function MissionPanelCandy({
            the icon, and it is the only place "on this board" is stated.
            ⚠️ `aria-hidden` on the digits, or the label would be read twice. */
         <span
-          className="inline-flex shrink-0 items-center gap-0.5 text-xs font-extrabold leading-tight tabular-nums"
+          className="mission-band-counter inline-flex shrink-0 items-center gap-0.5 text-xs font-extrabold leading-tight tabular-nums"
           style={candyChipTextStyle}
           data-testid="sweep-counter"
           data-collected={sweepCounter.collected}
@@ -796,13 +783,11 @@ export function MissionPanelCandy({
           line) so the real-flow E2E keeps reading it from wherever it renders. */}
       {missionTail ? (
         <span
-          className={`text-xs font-semibold leading-tight opacity-90 ${CHESSCITO_LITE_MODE ? "min-w-0 whitespace-normal" : "truncate"}`}
-          style={candyChipTextStyle}
+          className={`mission-band-tail text-xs font-semibold leading-tight opacity-90 ${CHESSCITO_LITE_MODE ? "min-w-0 whitespace-normal" : "truncate"}`}
+          style={{ ...candyChipTextStyle, color: 'var(--exercise-hud-secondary, var(--exercise-hud-text, rgba(63, 34, 8, 0.95)))' }}
           data-testid={missionStatus ? 'dr-band-msg' : 'mission-band-tail'}
         >
-          <span aria-hidden="true" className="mx-1 opacity-50">
-            ·
-          </span>
+          {!CHESSCITO_LITE_MODE && <span aria-hidden="true" className="mx-1 opacity-50">·</span>}
           {missionTail}
         </span>
       ) : null}
@@ -828,7 +813,7 @@ export function MissionPanelCandy({
           (back+PRO belong in chrome; chips belong in game context).
           Keep them visually separated — Z1 floats above, quest tray
           floats below with negative space between. */}
-      <div className="mt-0.5 px-3 py-1.5">
+      <div className="exercise-gameplay-hud mt-0.5 px-3 py-1.5">
         <div className="flex items-center gap-1">
           <div className="flex-1 min-w-0">
             {/* No caret here: in this HUD the chip opens the piece's PATH, not
@@ -842,6 +827,7 @@ export function MissionPanelCandy({
               showLabel
               showCaret={false}
               progress={pieceProgress}
+              linearProgress={CHESSCITO_LITE_MODE}
             />
           </div>
           <div className="shrink-0 min-w-[4.5rem]">

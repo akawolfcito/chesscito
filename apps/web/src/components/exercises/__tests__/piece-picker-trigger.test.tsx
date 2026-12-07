@@ -44,6 +44,22 @@ describe("<PiecePickerTrigger> — progress chip", () => {
     expect(screen.queryByTestId("piece-picker-progress")).toBeNull();
   });
 
+  it("reflects completed levels in the inline Learn progress bar", () => {
+    const { rerender } = render(
+      <PiecePickerTrigger selectedPiece="rook" onClick={vi.fn()} showLabel linearProgress progress={{ completed: 3, required: 8 }} />,
+    );
+    const chip = screen.getByTestId("piece-picker-progress");
+    expect(chip).toHaveTextContent("3/8");
+    expect(chip.querySelector(".piece-picker-progress-track > span")).toHaveStyle({ width: "37.5%" });
+    expect(chip).toHaveAttribute("aria-hidden", "true");
+
+    rerender(
+      <PiecePickerTrigger selectedPiece="rook" onClick={vi.fn()} showLabel linearProgress progress={{ completed: 8, required: 8, extra: 1 }} />,
+    );
+    expect(chip).toHaveTextContent("8/8+");
+    expect(chip.querySelector(".piece-picker-progress-track > span")).toHaveStyle({ width: "100%" });
+  });
+
   it("shares the hub tile's chip class so the two surfaces cannot drift apart", () => {
     render(
       <PiecePickerTrigger
