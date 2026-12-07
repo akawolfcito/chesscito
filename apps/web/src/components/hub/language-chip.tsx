@@ -27,57 +27,20 @@ const LOCALE_META: Record<LocaleKey, { flag: string; code: string }> = {
 
 const LOCALES: readonly LocaleKey[] = ["en", "es"];
 
-export type LanguageChipVariant = "pill" | "bare" | "segmented";
+export type LanguageChipVariant = "pill" | "bare";
 
 export function LanguageChip({ variant = "pill" }: { variant?: LanguageChipVariant } = {}) {
   const t = useTranslations("LANGUAGE_CHIP_COPY");
   const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  // Locale staged by tapping a flag tile; committed by the Apply CTA.
-  // Resets to the active locale every time the card opens.
-  const [selected, setSelected] = useState<LocaleKey>(
-    (locale as LocaleKey) in LOCALE_META ? (locale as LocaleKey) : "en",
-  );
-
   const current = LOCALE_META[(locale as LocaleKey)] ?? LOCALE_META.en;
-
-  function openCard(option?: LocaleKey) {
-    setSelected(option ?? ((locale as LocaleKey) in LOCALE_META ? (locale as LocaleKey) : "en"));
-    setConfirmOpen(true);
-  }
-
-  function handleApply() {
-    setConfirmOpen(false);
-    // No-op when the staged locale matches the active one — avoids a
-    // redundant hard navigation / reload.
-    if (selected === locale) return;
-    router.replace(pathname, { locale: selected });
-  }
 
   return (
     <>
-      {/* Each trigger opens the shared confirmation card. */}
-      {variant === "segmented" ? (
-        <div className="learn-hub-language" role="group" aria-label={t("title")}>
-          {LOCALES.map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-label={t("selectAriaFormat", { language: t(option) })}
-              aria-pressed={option === locale}
-              aria-haspopup="dialog"
-              onClick={() => openCard(option)}
-            >
-              {LOCALE_META[option].code}
-            </button>
-          ))}
-        </div>
-      ) : variant === "bare" ? (
+      {variant === "bare" ? (
         <button
           type="button"
-          onClick={() => openCard()}
+          onClick={() => setConfirmOpen(true)}
           aria-label={t("ariaLabel")}
           data-testid="language-chip"
           className="hub-locale-bare"
@@ -90,7 +53,7 @@ export function LanguageChip({ variant = "pill" }: { variant?: LanguageChipVaria
       ) : (
         <button
           type="button"
-          onClick={() => openCard()}
+          onClick={() => setConfirmOpen(true)}
           aria-label={t("ariaLabel")}
           data-testid="language-chip"
           className="candy-tray-pill hub-hud-pill hub-hud-pill--anchored-left"
@@ -121,42 +84,57 @@ export function LanguageChip({ variant = "pill" }: { variant?: LanguageChipVaria
           portal
         >
           <h2 className="language-modal-title">{t("title")}</h2>
-          <div
-            className="language-tile-row"
-            role="radiogroup"
-            aria-label={t("dialogAriaLabel")}
-          >
-            {LOCALES.map((loc) => {
-              const isSelected = loc === selected;
-              return (
-                <button
-                  key={loc}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  aria-label={t("selectAriaFormat", { language: t(loc) })}
-                  data-testid={`language-tile-${loc}`}
-                  onClick={() => setSelected(loc)}
-                  className={`language-tile${isSelected ? " is-selected" : ""}`}
-                >
-                  <span aria-hidden="true" className="language-tile-flag">
-                    {LOCALE_META[loc].flag}
-                  </span>
-                  <span className="language-tile-name">{t(loc)}</span>
-                </button>
-              );
-            })}
-          </div>
-          <PrincipalButton
-            onClick={handleApply}
-            data-testid="language-chip-confirm"
-            aria-label={t("apply")}
-            className="self-center"
-          >
-            {t("apply")}
-          </PrincipalButton>
+          <LanguagePreferences onApply={() => setConfirmOpen(false)} />
         </VictoryPopupShell>
       ) : null}
+    </>
+  );
+}
+
+export function LanguagePreferences({ onApply }: { onApply: () => void }) {
+  const t = useTranslations("LANGUAGE_CHIP_COPY");
+  const locale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [selected, setSelected] = useState<LocaleKey>(locale === "es" ? "es" : "en");
+
+  function handleApply() {
+    onApply();
+    if (selected !== locale) router.replace(pathname, { locale: selected });
+  }
+
+  return (
+    <>
+      <div className="language-tile-row" role="radiogroup" aria-label={t("title")}>
+        {LOCALES.map((loc) => {
+          const isSelected = loc === selected;
+          return (
+            <button
+              key={loc}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              aria-label={t("selectAriaFormat", { language: t(loc) })}
+              data-testid={`language-tile-${loc}`}
+              onClick={() => setSelected(loc)}
+              className={`language-tile${isSelected ? " is-selected" : ""}`}
+            >
+              <span aria-hidden="true" className="language-tile-flag">
+                {LOCALE_META[loc].flag}
+              </span>
+              <span className="language-tile-name">{t(loc)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <PrincipalButton
+        onClick={handleApply}
+        data-testid="language-chip-confirm"
+        aria-label={t("apply")}
+        className="self-center"
+      >
+        {t("apply")}
+      </PrincipalButton>
     </>
   );
 }

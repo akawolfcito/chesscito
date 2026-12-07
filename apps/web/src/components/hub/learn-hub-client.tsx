@@ -36,7 +36,7 @@ const ProSheet = dynamic(
   { ssr: false },
 );
 import { ProfileSheet } from "@/components/profile/profile-sheet";
-import { SettingsSheetStub } from "@/components/hub/settings-sheet-stub";
+import { LearnSettings } from "@/components/hub/learn-settings";
 import { Sheet, SheetClose, SheetContent } from "@/components/ui/sheet";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
 import { useThemeBackground } from "@/lib/themes/use-theme-background";
@@ -781,7 +781,10 @@ export function LearnHubClient({
             />
           </SheetClose>
           <div className="arena-result-popup-content">
-            <SettingsSheetStub buildSha={process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"} />
+            <LearnSettings
+              buildSha={process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"}
+              onApplyLanguage={() => setSettingsOpen(false)}
+            />
           </div>
         </SheetContent>
       </Sheet>

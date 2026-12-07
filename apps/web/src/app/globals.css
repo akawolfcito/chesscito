@@ -4778,7 +4778,7 @@
 
 
   /* Learn settings inside the shared cream popup artwork. */
-  .settings-stub {
+  .learn-settings-panel {
     display: flex;
     flex-direction: column;
     gap: .75rem;
@@ -4786,7 +4786,7 @@
     font-family: var(--font-game-display);
   }
 
-  .settings-stub-version {
+  .learn-settings-version {
     font-size: .75rem;
     padding: 2px 8px;
     background: rgba(255, 248, 222, .85);
@@ -4795,11 +4795,15 @@
     align-self: center;
   }
 
-  .settings-stub-toggles {
-    display: flex;
-    flex-direction: column;
-    gap: .5rem;
+  .settings-language-heading {
     margin-top: .25rem;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .learn-settings-panel .language-tile-row {
+    margin: 0;
   }
 
   .settings-toggle {
@@ -4816,12 +4820,6 @@
     font-size: .9rem;
     text-align: left;
   }
-
-  .settings-toggle--disabled {
-    opacity: .7;
-    cursor: not-allowed;
-  }
-
 
   /* === profile pending claims === */
   .profile-pending-claims {
@@ -19001,7 +18999,6 @@ button.web-access-link {
   padding-left: 4px;
 }
 
-.learn-hub-redesign .play-hub-access-cluster > .learn-hub-language,
 .learn-hub-redesign .play-hub-access-cluster > .learn-hub-settings {
   padding-left: 2px;
 }
@@ -19013,34 +19010,22 @@ button.web-access-link {
   background: var(--theme-hub-learn-scene-settings) center / 36px no-repeat;
 }
 
-.learn-hub-redesign .learn-hub-language::before,
 .learn-hub-redesign .learn-hub-settings::before {
   content: none;
 }
 
-.learn-hub-language {
-  display: inline-grid;
-  grid-auto-flow: column;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid rgba(158, 197, 255, 0.55);
-  border-radius: 999px;
-  background: rgba(19, 45, 122, 0.76);
-}
-
-.learn-hub-language button {
-  min-width: 30px;
-  min-height: 27px;
+.learn-hub-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   padding-inline: 4px;
-  border-radius: 999px;
-  color: #d4def9;
-  font-size: 0.7rem;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff1d6;
+  font-size: 0.82rem;
   font-weight: 800;
-}
-
-.learn-hub-language button[aria-pressed="true"] {
-  background: linear-gradient(#ffe9b0, #f4c96f);
-  color: #4a2f08;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 .learn-hub-stage {
@@ -19218,7 +19203,7 @@ button.web-access-link {
   text-shadow: 0 2px 0 #693e37, 0 3px 4px #160e3a;
 }
 
-.learn-hub-redesign :is(.learn-hub-exercises-button, .learn-hub-shortcut, .learn-hub-settings, .learn-hub-language button):focus-visible {
+.learn-hub-redesign :is(.learn-hub-exercises-button, .learn-hub-shortcut, .learn-hub-settings, .learn-hub-wallet):focus-visible {
   outline: 2px solid #ffe9aa;
   outline-offset: 2px;
 }

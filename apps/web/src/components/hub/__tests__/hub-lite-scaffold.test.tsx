@@ -131,7 +131,15 @@ describe("<HubLiteScaffold>", () => {
       leaderboard: vi.fn(),
       settings: vi.fn(),
     };
-    render(<HubLiteScaffold {...baseProps({ shortcuts, focusOpen: true })} />);
+    const onConnectTap = vi.fn();
+    render(<HubLiteScaffold {...baseProps({ shortcuts, focusOpen: true, onConnectTap })} />);
+
+    const wallet = screen.getByRole("button", { name: /connect/i });
+    expect(wallet).toHaveClass("learn-hub-wallet");
+    expect(wallet.parentElement).toHaveClass("hub-home-hud-left");
+    expect(screen.queryByTestId("language-chip-stub")).not.toBeInTheDocument();
+    fireEvent.click(wallet);
+    expect(onConnectTap).toHaveBeenCalledOnce();
 
     const nav = within(screen.getByRole("navigation", { name: "Learn shortcuts" }));
     const actions = [

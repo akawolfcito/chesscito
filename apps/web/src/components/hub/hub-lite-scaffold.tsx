@@ -221,10 +221,26 @@ export function HubLiteScaffold({
     />
   );
 
+  const walletButton = !isWalletConnected && onConnectTap ? (
+    <button
+      type="button"
+      onClick={onConnectTap}
+      aria-label={tHud("connectAriaLabel")}
+      className={shortcuts ? "learn-hub-wallet" : "candy-tray-pill hub-hud-pill"}
+    >
+      <CandyIcon
+        name="wallet"
+        className="candy-tray-pill-icon candy-tray-pill-icon--floating"
+      />
+      <span>{tHud("connectLabel")}</span>
+    </button>
+  ) : null;
+
   const header = (
     <header className="hub-lite-hud hub-home-hud">
       <div className="hub-lite-hud-left hub-home-hud-left">
         {identitySlot}
+        {shortcuts && walletButton}
         {/* ⛔ The trophy pill left this row (2026-08-30), exactly as it left
             PLAY's: it is the FIRST thing a newcomer reads and for almost
             everyone it said `0` — a scoreboard of nothing, before they have
@@ -242,31 +258,14 @@ export function HubLiteScaffold({
           />
         ) : null}
       </div>
-      {/* ACCESS cluster — the SAME two-zone header PLAY landed on. The split
-          is semantic, not mechanical: everything here is tappable, so
-          interactivity cannot be what separates the zones. Left says "this is
-          what you have", right says "this is what you can open". Hairline
-          dividers make it read as one deliberate group. */}
+      {/* Learn keeps the wallet and balance together, across from Hub actions. */}
       <div className="hub-lite-hud-right hub-home-hud-right play-hub-access-cluster">
         {/* Account entry (circular avatar chip) is intentionally hidden on
             the Learn hub header — account access lives on /exercises.
             `onAccountTap`/`isPro` stay in the props API for the container
             but are not rendered here. */}
-        {!isWalletConnected && onConnectTap ? (
-          <button
-            type="button"
-            onClick={onConnectTap}
-            aria-label={tHud("connectAriaLabel")}
-            className="candy-tray-pill hub-hud-pill"
-          >
-            <CandyIcon
-              name="wallet"
-              className="candy-tray-pill-icon candy-tray-pill-icon--floating"
-            />
-            <span>{tHud("connectLabel")}</span>
-          </button>
-        ) : null}
-        <LanguageChip variant={shortcuts ? "segmented" : "bare"} />
+        {!shortcuts && walletButton}
+        {!shortcuts && <LanguageChip variant="bare" />}
         {/* Inbox — a SLOT, not the component. `InboxChip` calls `useAccount()`
             and a wagmi hook in this tree throws in every `/dev` probe and
             scaffold test.

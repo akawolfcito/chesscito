@@ -2275,10 +2275,7 @@ const messages = {
   SETTINGS_STUB_COPY: {
     browserTraining: "Entrenar sin billetera",
     title: "Ajustes",
-    comingSoonTooltip: "Próximamente",
     versionChipLabel: "Build {sha}",
-    themeToggleLabel: "Tema",
-    hapticsToggleLabel: "Hápticas",
     languageToggleLabel: "Idioma",
     closeAriaLabel: "Cerrar ajustes",
   },

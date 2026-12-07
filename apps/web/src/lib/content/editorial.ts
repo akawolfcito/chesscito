@@ -3839,10 +3839,7 @@ export const PRO_DROP_COPY = {
 export const SETTINGS_STUB_COPY = {
   browserTraining: "Train without a wallet",
   title: "Settings",
-  comingSoonTooltip: "Coming soon",
   versionChipLabel: "Build {sha}",
-  themeToggleLabel: "Theme",
-  hapticsToggleLabel: "Haptics",
   languageToggleLabel: "Language",
   closeAriaLabel: "Close settings",
 } as const;

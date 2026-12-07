@@ -43,18 +43,6 @@ describe("LanguageChip", () => {
     expect(replaceMock).toHaveBeenCalledWith("/", { locale: "es" });
   });
 
-  it("preselects the tapped language in the Learn segment and waits for Apply", () => {
-    render(<LanguageChip variant="segmented" />);
-    expect(screen.getByRole("button", { name: "Select English" })).toHaveAttribute("aria-pressed", "true");
-
-    fireEvent.click(screen.getByRole("button", { name: "Select Español" }));
-    expect(screen.getByRole("radio", { name: "Select Español" })).toHaveAttribute("aria-checked", "true");
-    expect(replaceMock).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByTestId("language-chip-confirm"));
-    expect(replaceMock).toHaveBeenCalledWith("/", { locale: "es" });
-  });
-
   it("Apply with the active locale selected closes without navigation", () => {
     render(<LanguageChip />);
     fireEvent.click(screen.getByTestId("language-chip"));
