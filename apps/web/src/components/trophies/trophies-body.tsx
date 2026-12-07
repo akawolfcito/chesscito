@@ -48,15 +48,8 @@ function formatTimeMs(ms: number): string {
 }
 
 /**
- * HERO BAND for the trophies surface. Extracted from `TrophiesBody` so it
- * can render OUTSIDE the parent scroll container — the scroll's
- * `overflow-y-auto` collapses overflow-x to `auto` per CSS spec and
- * clips the anchor's `left: -1.25rem` overhang. Rendering the band as
- * a sibling (shrink-0) lets the trofeo-épico character visibly escape
- * the panel's left edge, matching the Badges hero treatment.
- *
- * Consumers should pair this with `<TrophiesBody hideHero />` so the
- * hero is not duplicated.
+ * Compact overview that stays visible above the scrolling collection.
+ * Pair with `<TrophiesBody hideHero />`.
  */
 export function TrophiesHeroBand({ showAchievements = true }: { showAchievements?: boolean } = {}) {
   const t = useTranslations("TROPHY_VITRINE_COPY");
@@ -365,20 +358,6 @@ export function TrophiesBody({
       icon={<CandyIcon name="star" className="h-4 w-4" />}
       title={tAch("sectionTitle")}
     >
-      {(CHESSCITO_LITE_MODE || summary.earnedCount > 0) && (
-        <div className="mb-4 flex items-center justify-center gap-2">
-          <span className="learn-wallpaper-caption text-nano font-black uppercase tracking-[0.18em]">
-            {tAch("progressEyebrow")}
-          </span>
-          <CandyChip variant="warm" tone="subtle">
-            {tAch("sectionDescription", {
-              earned: summary.earnedCount,
-              total: summary.total,
-            })}
-          </CandyChip>
-        </div>
-      )}
-
       {CHESSCITO_LITE_MODE && <WelcomePackageStamp />}
       <AchievementsGrid achievements={summary.list} />
 

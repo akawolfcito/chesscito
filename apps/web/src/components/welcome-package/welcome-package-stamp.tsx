@@ -67,7 +67,7 @@ export function WelcomePackageStamp() {
         document.body,
       )}
 
-      <div className="achievement-tile-grid mb-3" data-testid="welcome-package-stamp">
+      <div className="achievement-tile-grid welcome-package-stamp mb-3" data-testid="welcome-package-stamp" data-pending={welcomePackage.isPending && !welcomePackage.isClaimed ? "true" : undefined}>
         {welcomePackage.isClaimed ? (
           <div className="achievement-tile achievement-tile--earned">
             <div className="achievement-tile-badge-wrap">

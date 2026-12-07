@@ -17,7 +17,7 @@ import { ContextualHeader } from "@/components/ui/contextual-header";
 import { TileIconSlot } from "@/components/ui/tile-icon-slot";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
 import { androidBadgeRequiredCount } from "@/android/curriculum-access";
-import { EXERCISES, isBadgeEarned } from "@/lib/game/exercises";
+import { EXERCISES, badgeRequiredCount, isBadgeEarned } from "@/lib/game/exercises";
 import { parsePieceStars } from "@/lib/exercises/badge-progress";
 import { pieceThemeSlot } from "@/lib/themes/piece-theme-assets";
 import type { PieceId } from "@/lib/game/types";
@@ -34,6 +34,8 @@ type BadgeInfo = {
   state: BadgeState;
   totalStars: number;
   maxStars: number;
+  completed: number;
+  required: number;
 };
 
 function readStarsFromStorage(piece: PieceId): number[] {
@@ -114,12 +116,19 @@ function BadgeCard({
         </p>
 
         {/* Progress bar */}
-        <div className="badge-card-progress-bar-wrap">
-          <div
-            className="badge-card-progress-fill"
-            style={{ width: `${badge.maxStars ? (badge.totalStars / badge.maxStars) * 100 : 0}%` }}
-          />
-        </div>
+        {badge.required > 0 && (
+          <>
+            <p className="badge-card-progress-caption">
+              {t("trialsProgressFormat", { completed: Math.min(badge.completed, badge.required), required: badge.required })}
+            </p>
+            <div className="badge-card-progress-bar-wrap" aria-hidden="true">
+              <div
+                className="badge-card-progress-fill"
+                style={{ width: `${Math.min(100, (badge.completed / badge.required) * 100)}%` }}
+              />
+            </div>
+          </>
+        )}
       </div>
 
       {/* Action area */}
@@ -234,7 +243,7 @@ export function BadgeSheet({
     // Badge gate is COMPLETION, not stars: 80% of the pool with ≥1★ each.
     // totalStars/maxStars stay for the reward-metric display below.
     const completed = stars.filter((s) => s > 0).length;
-    const required = IS_LOCAL_LEARN ? androidBadgeRequiredCount(EXERCISES[piece]) : 0;
+    const required = IS_LOCAL_LEARN ? androidBadgeRequiredCount(EXERCISES[piece]) : badgeRequiredCount(stars.length);
     const earned = IS_LOCAL_LEARN ? required > 0 && completed >= required : isBadgeEarned(completed, stars.length);
     const claimed = IS_LOCAL_LEARN ? earned : Boolean(badgesClaimed[piece]);
 
@@ -243,6 +252,8 @@ export function BadgeSheet({
       state: claimed ? "claimed" : earned ? "claimable" : "locked",
       totalStars,
       maxStars,
+      completed,
+      required,
     };
   });
 
@@ -313,7 +324,7 @@ export function BadgeSheet({
         {/* Sheet header — canonical Z2 envelope. The star-count chip +
          *  progress bar that used to live inside the header now sit
          *  below it as a "stats banner" so the header stays 56–64 px. */}
-        <div className={`shrink-0 border-b border-[rgba(110,65,15,0.30)] ${IS_LOCAL_LEARN
+        <div className={`shrink-0 ${IS_LOCAL_LEARN
           ? "android-screen-header"
           : "-mx-6 -mt-6 pt-[calc(env(safe-area-inset-top)+0.25rem)]"}`}>
           <ContextualHeader
@@ -346,9 +357,7 @@ export function BadgeSheet({
          *  bar) which read as a flat utility row. The hero is the
          *  first thing a visual-first user sees after the header. */}
         <div className="badge-vitrine-hero shrink-0 mt-3">
-          <ThemeAssetPicture slot="hub.avatar" pictureClassName="badge-vitrine-hero-wolf" alt="" aria-hidden="true" draggable={false} />
           <div className="badge-vitrine-hero-content">
-            <p className="badge-vitrine-hero-eyebrow">{t("title")}</p>
             <div className="badge-vitrine-hero-pieces" role="list">
               {PIECES.map((piece) => {
                 const claimed = badges.find((badge) => badge.piece === piece)?.state === "claimed";

@@ -317,7 +317,36 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
   // far-down player (e.g. #1234567) can see their position without an endless
   // scroll. The caller's row is highlighted in-list (see `--own`) AND mirrored
   // in the footer on purpose, so the list no longer mysteriously starts at #3.
-  const competitors = rows;
+  const podium = rows.filter(({ rank }) => rank >= 1 && rank <= 3);
+  const competitors = rows.filter(({ rank }) => rank < 1 || rank > 3);
+
+  const renderCompetitor = (row: (typeof rows)[number]) => {
+    const isOwn = ownRow?.rowId === row.rowId;
+    return (
+      <div
+        key={`${row.rank}-${row.rowId}`}
+        className={`leaderboard-row-compact${isOwn ? " leaderboard-row-compact--own" : ""}`}
+        data-rank={row.rank}
+      >
+        <div className="leaderboard-rank-pill">{row.rank}</div>
+        <div className="leaderboard-competitor-identity">
+          <PlayerIdentityPill
+            variant={row.variant}
+            name={rowName(row, isOwn)}
+            size="sm"
+            className="text-xs font-black"
+          />
+          {row.isVerified && (
+            <CandyIcon name="check" className="inline-block h-3 w-3 text-emerald-400" />
+          )}
+          {row.hasOnchain && (
+            <CandyIcon name="fingerprint" label={t("onchainMarkerAria")} className="inline-block h-3 w-3" />
+          )}
+        </div>
+        <p className="text-sm font-black tabular-nums">{row.score}</p>
+      </div>
+    );
+  };
 
   // Resolve a row's display name from its server-derived variant. The own row
   // is overridden by the user's explicit custom name when set.
@@ -349,7 +378,7 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
         description={t("description")}
         className="mission-shell sheet-bg-leaderboard flex h-[100dvh] flex-col rounded-none border-0 pb-0"
       >
-        <div className="shrink-0 -mx-6 -mt-6 border-b border-[rgba(110,65,15,0.30)] pt-[calc(env(safe-area-inset-top)+0.25rem)]">
+        <div className="shrink-0 -mx-6 -mt-6 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
           <ContextualHeader
             variant="close-control"
             iconSlot={<TileIconSlot slot="exercises.leaderboard-menu" />}
@@ -384,43 +413,18 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
           </div>
         ) : null}
 
-        {/* HERO BAND — overview anchor that mirrors badge + trophy
-         *  vitrines. Golden crown character anchors the cream-amber
-         *  panel; the right column carries the champion summary +
-         *  total players, or an empty hint when the board is fresh.
-         *  2026-05-30: rendered as a sibling OUTSIDE the scroll
-         *  container (mirror Badges + Trophies). The scroll's
-         *  `overflow-y-auto` per CSS spec promotes overflow-x to auto
-         *  and was clipping the anchor's `left: -1.25rem` overhang.
-         *  Hoisting keeps the corona-pro visibly escaping the panel
-         *  + makes the band a persistent overview header that doesn't
-         *  scroll off with the competitors list. */}
+        {/* The overview stays visible above the scrolling podium and list. */}
         <div className="shrink-0 mt-4">
           <div className="leaderboard-vitrine-hero">
             <ThemeAssetPicture slot="exercises.leaderboard-crown" pictureClassName="leaderboard-vitrine-hero-anchor" alt="" aria-hidden="true" draggable={false} />
             <div className="leaderboard-vitrine-hero-content">
               <p className="leaderboard-vitrine-hero-eyebrow">{t("heroEyebrow")}</p>
               {champion ? (
-                <>
-                  <p className="leaderboard-vitrine-hero-stats">
-                    {t("heroChampionLabelFormat", { player: rowName(champion) })}
-                  </p>
-                  {/* The count is the server's POPULATION or nothing at all.
-                      `rows` is the top-10 cut, so a figure taken from it can
-                      never exceed 10 — that is how the hero came to announce
-                      "10 players" to a player whose footer read rank 13.
-                      Not `total + optimisticRow` either: the optimistic entry
-                      is the caller, who is already counted whenever they were
-                      ranked before. */}
-                  <p className="leaderboard-vitrine-hero-sub">
-                    {total === undefined
-                      ? t("heroChampionScoreFormat", { score: champion.score })
-                      : t("heroChampionStatsFormat", {
-                          score: champion.score,
-                          count: total,
-                        })}
-                  </p>
-                </>
+                <p className="leaderboard-vitrine-hero-sub">
+                  {total === undefined
+                    ? t("heroChampionScoreFormat", { score: champion.score })
+                    : t("heroPlayerCount", { count: total })}
+                </p>
               ) : (
                 <>
                   {/* A fresh Monday is not the same emptiness as "nobody has
@@ -520,12 +524,7 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
             </div>
           )}
 
-          {/* Champion duplicate card removed 2026-05-29 — the hero
-              "THE RANKING" band above already surfaces champion +
-              score; the duplicate card was visual noise that ate
-              vertical space without adding new info. */}
-
-          {competitors.length > 0 && (
+          {rows.length > 0 && (
             <div className="flex flex-col gap-2.5">
               {/* The list declares itself a CUT, and only when it is one. With
                   the population honest, "17 players" over ten rows reads as
@@ -541,48 +540,8 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
                   {t("listCutFormat", { shown: BOARD_CUT, total })}
                 </p>
               )}
-              {competitors.map((row) => {
-                const isOwn = !!ownRow && row.rowId === ownRow.rowId;
-                return (
-                <div
-                  key={`${row.rank}-${row.rowId}`}
-                  className={`leaderboard-row-compact ${
-                    isOwn ? "leaderboard-row-compact--own"
-                    : row.rank === 1 ? "leaderboard-row-compact--top1"
-                    : row.rank === 2 ? "leaderboard-row-compact--top2"
-                    : row.rank === 3 ? "leaderboard-row-compact--top3"
-                    : ""
-                  }`}
-                >
-                  <div className="leaderboard-rank-pill">
-                    {row.rank}
-                  </div>
-                  <div className="flex flex-1 min-width-0 items-center gap-1.5">
-                    <PlayerIdentityPill
-                      variant={row.variant}
-                      name={rowName(row, isOwn)}
-                      size="sm"
-                      className="text-xs font-black text-[rgba(63,34,8,0.90)]"
-                    />
-                    {row.isVerified && (
-                      <CandyIcon name="check" className="inline-block h-3 w-3 text-emerald-600" />
-                    )}
-                    {row.hasOnchain && (
-                      // QA 2026-06-11: on-chain seal — this player has at least
-                      // one score written through the Scoreboard contract.
-                      <CandyIcon
-                        name="fingerprint"
-                        label={t("onchainMarkerAria")}
-                        className="inline-block h-3 w-3 opacity-80"
-                      />
-                    )}
-                  </div>
-                  <p className="text-sm font-black tabular-nums text-[rgba(63,34,8,0.95)]">
-                    {row.score}
-                  </p>
-                </div>
-                );
-              })}
+              {podium.length > 0 && <div className="leaderboard-podium">{podium.map(renderCompetitor)}</div>}
+              {competitors.map(renderCompetitor)}
             </div>
           )}
 

@@ -401,7 +401,7 @@ export const THEMES: Record<string, ThemeDefinition> = {
       "hub.avatar": {
         default: "/art/scene-rooted/avatar-chesscito",
         pro: "/art/hub/chesscito-avatar-new-light",
-        usedIn: ["Hub — KingdomAnchor avatar", "Exercises — avatar", "↳ components/exercises/badge-sheet.tsx"],
+        usedIn: ["Hub — KingdomAnchor avatar", "↳ components/kingdom/kingdom-anchor.tsx"],
       },
       "hub.enter-arena": { pro: { mode: "inherit" },
         default: "/art/hub/enter-arena",

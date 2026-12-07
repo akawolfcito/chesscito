@@ -180,22 +180,24 @@ describe("LeaderboardSheet — on-chain marker + own rank (QA 2026-06-11)", () =
     expect(row3?.querySelector('img[alt="Saved on Celo"]')).toBeNull();
   });
 
-  // Founder 2026-06-16: the list is the FULL board. #1 used to be lifted into
-  // the banner only, so the list mysteriously started at #2/#3. It must now
-  // also appear as a row in the list.
-  it("renders the champion (#1) as a row in the full list, not just the banner", async () => {
+  it("displays the top three together and keeps the remaining competitors in the list", async () => {
     accountState.address = undefined as unknown as string;
     accountState.isConnected = false;
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ rows, player: null }),
+      json: async () => ({
+        rows: [...rows, { ...rows[1], rank: 4, rowId: "id_d", variant: { ...rows[1].variant, number: 44 } }],
+        player: null,
+      }),
     }) as unknown as typeof fetch;
 
     render(<LeaderboardSheet open onOpenChange={() => {}} showTrigger={false} />);
 
     await waitFor(() => {
       const champRow = screen.getByText("Golden King #1").closest(".leaderboard-row-compact");
-      expect(champRow).not.toBeNull();
+      const podium = champRow?.closest(".leaderboard-podium");
+      expect(podium?.querySelectorAll("[data-rank]")).toHaveLength(3);
+      expect(screen.getByText("Blue Rook #44").closest(".leaderboard-podium")).toBeNull();
     });
   });
 

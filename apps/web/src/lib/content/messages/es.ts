@@ -1504,6 +1504,7 @@ const messages = {
     lockedShort: "Bloqueada",
     claim: "Obtener",
     starsProgressFormat: "{collected} de {total} estrellas",
+    trialsProgressFormat: "{completed}/{required} retos",
     androidFirstStepHint: "Entrena con la Torre para conseguir tu primera insignia.",
     firstStepHint: "Domina la Torre, reclama tu primer coleccionable digital.",
     heroPiecesLabel: "PIEZAS",
@@ -1627,6 +1628,7 @@ const messages = {
     heroEyebrow: "EL RANKING",
     heroChampionLabelFormat: "Campeón: {player}",
     heroChampionStatsFormat: "{score} pts · {count} jugadores",
+    heroPlayerCount: "{count} jugadores",
     /** "pts" es la misma abreviatura en los dos idiomas: acá no hay nada que
      *  traducir, y la clave existe igual para que la línea pueda omitir el
      *  conteo cuando no se conoce la población. */

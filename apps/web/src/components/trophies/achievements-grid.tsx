@@ -136,7 +136,7 @@ function AchievementTile({
           <div className="achievement-tile-icon-wrap">
             <CandyIcon
               name={icon}
-              className={`h-10 w-10 ${earned ? "text-amber-500 drop-shadow-[0_0_8px_rgba(245,158,11,0.45)]" : "text-[rgba(63,34,8,0.30)] grayscale opacity-70"}`}
+              className={`h-10 w-10 ${earned ? "text-amber-500 drop-shadow-[0_0_8px_rgba(245,158,11,0.45)]" : "grayscale opacity-70"}`}
             />
           </div>
         )}
@@ -159,11 +159,11 @@ function AchievementTile({
       {/* Bottom state: progress bar, earned chip, or locked chip */}
       {!earned && progress ? (
         <div className="mt-2 w-full">
-          <div className="mb-1 flex items-center justify-between px-0.5 text-nano font-black text-[rgba(63,34,8,0.75)]">
+          <div className="mb-1 flex items-center justify-between px-0.5 text-nano font-black text-[#e3dbf0]">
             <span>{t("progressEyebrow")}</span>
             <span>{progress.current}/{progress.goal}</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[rgba(63,34,8,0.06)]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
             <div
               className="h-full rounded-full bg-amber-500 transition-all duration-500"
               style={{ width: `${(progress.current / progress.goal) * 100}%` }}

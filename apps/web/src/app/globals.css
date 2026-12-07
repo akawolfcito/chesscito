@@ -14304,8 +14304,8 @@ button.hud-resource-chip:active:not(:disabled) {
    * radius). The piece silhouettes already read as discrete objects;
    * the frame around them squashed the natural aspect and added
    * redundant chrome. The wrap stays as a layout slot only. */
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14495,7 +14495,7 @@ button.hud-resource-chip:active:not(:disabled) {
 
 .achievement-tile-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -14505,35 +14505,35 @@ button.hud-resource-chip:active:not(:disabled) {
   align-items: center;
   padding: 14px 10px 12px;
   border-radius: 20px;
-  background: #f5e9cb;
-  border: 1.5px solid rgba(255, 255, 255, 0.60);
-  box-shadow: inset 0 1px 0 rgba(255, 245, 215, 0.60);
+  background: #15234f;
+  border: 1.5px solid rgb(255 241 214 / 28%);
+  box-shadow: inset 0 1px 0 rgb(255 241 214 / 12%);
   text-align: center;
   transition: all 0.2s ease-out;
 }
 
 /* Earned: warm golden border + soft glow */
 .achievement-tile--earned {
-  background: #ffedba;
+  background: #202c5d;
   border-color: rgba(251, 191, 36, 0.55);
   box-shadow:
-    inset 0 1px 0 rgba(255, 245, 215, 0.75),
+    inset 0 1px 0 rgb(255 245 215 / 15%),
     0 0 0 1px rgba(251, 191, 36, 0.18),
     0 2px 10px rgba(245, 158, 11, 0.18);
 }
 
 /* Locked: muted */
 .achievement-tile--locked {
-  background: #eee2c2;
-  border-color: rgba(255, 255, 255, 0.38);
+  background: #101b42;
+  border-color: rgb(219 211 247 / 27%);
 }
 
 /* Pending (WP reward unclaimed): amber pulse border */
 .achievement-tile--pending {
-  background: #fff3d5;
+  background: linear-gradient(135deg, #293970, #15234f);
   border-color: rgba(251, 191, 36, 0.45);
   box-shadow:
-    inset 0 1px 0 rgba(255, 245, 215, 0.65),
+    inset 0 1px 0 rgb(255 245 215 / 14%),
     0 0 0 1px rgba(251, 191, 36, 0.15);
 }
 
@@ -14604,21 +14604,21 @@ button.hud-resource-chip:active:not(:disabled) {
   font-family: var(--font-game-action, system-ui, sans-serif);
   font-size: 0.72rem;
   font-weight: 900;
-  color: rgba(63, 34, 8, 0.95);
+  color: #fff1d6;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   line-height: 1.1;
 }
 
 .achievement-tile--locked .achievement-tile-title {
-  color: rgba(63, 34, 8, 0.80);
+  color: #eae2f5;
 }
 
 .achievement-tile-objective {
   margin-top: 3px;
   font-size: 0.62rem;
   font-weight: 600;
-  color: rgba(63, 34, 8, 0.65);
+  color: #e3dbf0;
   line-height: 1.2;
 }
 
@@ -14963,58 +14963,15 @@ button.hud-resource-chip:active:not(:disabled) {
   }
 }
 
-/* ────────────────────────────────────────────────────────────────────
- * Badge Vitrine HERO BAND
- * Sally + Wolfcito 2026-05-25 — visual-presence pass for the Badges
- * sheet. Replaces the flat stats banner (chip + bare progress bar)
- * with a warm cream-amber panel anchored by the wolf wizard character
- * + a glance-able preview row of the 6 pieces + unified counters.
- * Pattern is intended to propagate to Trophies + Leaderboard sheets.
- * ─────────────────────────────────────────────────────────────────── */
-.badge-vitrine-hero {
-  position: relative;
+/* Summary panels and collectible displays on the collection wallpaper. */
+:is(.badge-vitrine-hero, .trophy-vitrine-hero, .leaderboard-vitrine-hero) {
   display: flex;
-  align-items: stretch;
-  gap: 0.625rem;
-  padding: 0.875rem 1rem 0.875rem 6.75rem;
-  /* Panel must be at least as tall as the absolute-positioned anchor
-   * (7.75rem). Without this, surfaces with shorter content (Leaderboard
-   * has 3 lines, no progress bar) render a panel shorter than the
-   * character, and the parent scroll container clips the anchor's
-   * top half. min-height keeps the silhouette fully visible regardless
-   * of inner content length. */
-  min-height: 7.75rem;
-  border-radius: 1.25rem;
-  background: linear-gradient(160deg, #fff5d7, #f4d987);
-  border: 1px solid rgba(180, 120, 35, 0.55);
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 245, 215, 0.55),
-    0 6px 14px -8px rgba(110, 65, 15, 0.35);
-  overflow: visible;
-}
-
-.badge-vitrine-hero-wolf {
-  position: absolute;
-  /* Wolf intentionally overflows the panel on the left + bottom so the
-   * character reads as a "guide" peering into the vitrine, not a sticker
-   * boxed inside. Negative offsets push the silhouette past the border;
-   * `overflow: visible` on the parent keeps the spill visible. */
-  left: -1.25rem;
-  bottom: 0;
-  width: 7.75rem;
-  height: 7.75rem;
-  pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgba(110, 65, 15, 0.40));
-}
-
-.badge-vitrine-hero-wolf img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  /* 2026-05-29 — flip horizontally so the wizard wolf faces RIGHT
-   * (into the badges) rather than LEFT (away from the panel
-   * content). Reads as a guide presenting the badges. */
-  transform: scaleX(-1);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 16px;
+  border: 1px solid rgb(255 225 153 / 38%);
+  background: linear-gradient(135deg, #24346e, #111b42 72%);
 }
 
 .badge-vitrine-hero-content {
@@ -15025,18 +14982,10 @@ button.hud-resource-chip:active:not(:disabled) {
   min-width: 0;
 }
 
-.badge-vitrine-hero-eyebrow {
-  font-size: 0.65rem;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(110, 65, 15, 0.70);
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
-}
-
 .badge-vitrine-hero-pieces {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 38px));
+  justify-content: space-between;
   gap: 0.25rem;
   align-items: center;
 }
@@ -15044,7 +14993,7 @@ button.hud-resource-chip:active:not(:disabled) {
 .badge-vitrine-hero-piece {
   display: block;
   aspect-ratio: 1 / 1;
-  opacity: 0.32;
+  opacity: 0.55;
   filter: grayscale(0.85);
   transition: opacity 200ms, filter 200ms;
 }
@@ -15063,12 +15012,12 @@ button.hud-resource-chip:active:not(:disabled) {
 .badge-vitrine-hero-stats {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 0.375rem;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: rgba(63, 34, 8, 0.95);
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
+  color: #fff1d6;
 }
 
 .badge-vitrine-hero-stats-sep {
@@ -15076,16 +15025,15 @@ button.hud-resource-chip:active:not(:disabled) {
 }
 
 .badge-vitrine-hero-stats-star {
-  color: rgba(180, 83, 9, 0.95);
+  color: #ffdc8d;
 }
 
 .badge-vitrine-hero-progress {
-  height: 0.5rem;
+  height: 4px;
   width: 100%;
   overflow: hidden;
   border-radius: 9999px;
-  background: rgba(110, 65, 15, 0.18);
-  box-shadow: inset 0 1px 0 rgba(110, 65, 15, 0.10);
+  background: rgb(255 255 255 / 21%);
 }
 
 .badge-vitrine-hero-progress-fill {
@@ -15095,39 +15043,11 @@ button.hud-resource-chip:active:not(:disabled) {
   transition: width 1000ms;
 }
 
-/* ────────────────────────────────────────────────────────────────────
- * Trophy Vitrine HERO BAND
- * Sister of .badge-vitrine-hero — same warm cream-amber panel pattern
- * but anchored by the gold-trophy character (trofeo-épico) and tuned
- * to the Trophies surface (victories + achievements progress).
- * ─────────────────────────────────────────────────────────────────── */
-.trophy-vitrine-hero {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 0.625rem;
-  padding: 0.875rem 1rem 0.875rem 6.75rem;
-  min-height: 7.75rem;
-  border-radius: 1.25rem;
-  background: linear-gradient(160deg, #fff5d7, #f4d987);
-  border: 1px solid rgba(180, 120, 35, 0.55);
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 245, 215, 0.55),
-    0 6px 14px -8px rgba(110, 65, 15, 0.35);
-  overflow: visible;
-}
-
 .trophy-vitrine-hero-anchor {
-  position: absolute;
-  /* Trophy intentionally overflows the panel on the left + bottom-aligns
-   * so the gold cup reads as a vitrine display piece resting on the
-   * panel edge, not boxed inside. */
-  left: -1.25rem;
-  bottom: 0;
-  width: 7.75rem;
-  height: 7.75rem;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 58px;
   pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgba(110, 65, 15, 0.40));
 }
 
 .trophy-vitrine-hero-anchor img {
@@ -15146,26 +15066,25 @@ button.hud-resource-chip:active:not(:disabled) {
 
 .trophy-vitrine-hero-eyebrow {
   font-size: 0.65rem;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+  font-weight: 800;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: rgba(110, 65, 15, 0.70);
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
+  color: #f6d894;
 }
 
 .trophy-vitrine-hero-stats {
   display: flex;
   align-items: baseline;
-  gap: 0.375rem;
-  font-size: 0.85rem;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.67rem;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  color: rgba(63, 34, 8, 0.95);
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
+  letter-spacing: 0.02em;
+  color: #fff1d6;
 }
 
 .trophy-vitrine-hero-stats-victory {
-  color: rgba(126, 34, 206, 0.95);
+  color: #e2d6ff;
 }
 
 .trophy-vitrine-hero-stats-sep {
@@ -15174,23 +15093,22 @@ button.hud-resource-chip:active:not(:disabled) {
 }
 
 .trophy-vitrine-hero-stats-ach {
-  color: rgba(180, 83, 9, 0.95);
+  color: #ffdc8d;
 }
 
 .trophy-vitrine-hero-sub {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: rgba(63, 34, 8, 0.75);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #e3dbf0;
   line-height: 1.25;
 }
 
 .trophy-vitrine-hero-progress {
-  height: 0.5rem;
+  height: 4px;
   width: 100%;
   overflow: hidden;
   border-radius: 9999px;
-  background: rgba(110, 65, 15, 0.18);
-  box-shadow: inset 0 1px 0 rgba(110, 65, 15, 0.10);
+  background: rgb(255 255 255 / 21%);
 }
 
 .trophy-vitrine-hero-progress-fill {
@@ -15203,40 +15121,11 @@ button.hud-resource-chip:active:not(:disabled) {
   transition: width 1000ms;
 }
 
-/* ────────────────────────────────────────────────────────────────────
- * Leaderboard Vitrine HERO BAND
- * Third surface in the visual-presence pattern initiated for Badges.
- * Crown character (corona-pro) anchors the cream-amber panel; right
- * column carries champion identity + total-player count. No progress
- * bar — leaderboard isn't a "fill" metric; the value is the rank.
- * ─────────────────────────────────────────────────────────────────── */
-.leaderboard-vitrine-hero {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 0.625rem;
-  padding: 0.875rem 1rem 0.875rem 6.75rem;
-  min-height: 7.75rem;
-  border-radius: 1.25rem;
-  background: linear-gradient(160deg, #fff5d7, #f4d987);
-  border: 1px solid rgba(180, 120, 35, 0.55);
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 245, 215, 0.55),
-    0 6px 14px -8px rgba(110, 65, 15, 0.35);
-  overflow: visible;
-}
-
 .leaderboard-vitrine-hero-anchor {
-  position: absolute;
-  /* Crown overflows on the left + bottom-aligns. Same composition rule
-   * used for the badge wolf and the trophy cup so the three vitrines
-   * share an identical visual rhythm. */
-  left: -1.25rem;
-  bottom: 0;
-  width: 7.75rem;
-  height: 7.75rem;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 44px;
   pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgba(110, 65, 15, 0.40));
 }
 
 .leaderboard-vitrine-hero-anchor img {
@@ -15256,11 +15145,10 @@ button.hud-resource-chip:active:not(:disabled) {
 
 .leaderboard-vitrine-hero-eyebrow {
   font-size: 0.65rem;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+  font-weight: 800;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: rgba(110, 65, 15, 0.70);
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
+  color: #f6d894;
 }
 
 /* Tells the player the list below is a cut ("TOP 10 OF 17"), so the hero's
@@ -15281,20 +15169,19 @@ button.hud-resource-chip:active:not(:disabled) {
   font-size: 0.95rem;
   font-weight: 900;
   letter-spacing: 0.01em;
-  color: rgba(180, 83, 9, 0.95);
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
   /* Wallet hex strings + "Champion:" prefix can run long — let the
    * stats line truncate cleanly instead of wrapping into 3 lines and
    * blowing up the panel height. */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: #fff1d6;
 }
 
 .leaderboard-vitrine-hero-sub {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: rgba(63, 34, 8, 0.75);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #e3dbf0;
   line-height: 1.25;
 }
 
@@ -15304,12 +15191,105 @@ button.hud-resource-chip:active:not(:disabled) {
   --page-section-shadow: 0 1px 3px #09112a;
 }
 
+.badge-card-progress-caption {
+  color: #eee5fb;
+  font-size: 0.67rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.welcome-package-stamp[data-pending] > button {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 2px 12px;
+  grid-column: 1 / -1;
+  text-align: start;
+  border-color: #f2c76e;
+}
+
+.welcome-package-stamp[data-pending] .achievement-tile-badge-wrap {
+  width: 60px;
+  height: 60px;
+  grid-row: span 2;
+  margin: 0;
+}
+
+.welcome-package-stamp[data-pending] .achievement-tile-badge-img {
+  width: 100%;
+  height: 100%;
+}
+
 .sheet-bg-leaderboard .leaderboard-row-compact:not(.leaderboard-row-compact--identity) {
-  background: #f5e9cb;
+  background: #15234f;
+  border-color: rgb(255 241 214 / 25%);
+  color: #fff1d6;
+}
+
+.sheet-bg-leaderboard .leaderboard-row-compact:not(.leaderboard-row-compact--identity) .leaderboard-rank-pill {
+  color: #f6d894;
 }
 
 .sheet-bg-leaderboard .leaderboard-row-compact--own:not(.leaderboard-row-compact--identity) {
-  background: #dce9fa;
+  background: #233b71;
+}
+
+.leaderboard-competitor-identity {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.leaderboard-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+
+.leaderboard-podium .leaderboard-row-compact {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 144px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.leaderboard-podium [data-rank="1"] {
+  min-height: 158px;
+}
+
+.sheet-bg-leaderboard .leaderboard-podium [data-rank="1"] {
+  background: linear-gradient(#324471, #172452);
+  border-color: #e6b558;
+}
+
+.leaderboard-podium:has([data-rank="3"]) [data-rank="2"] {
+  order: -1;
+}
+
+.leaderboard-podium .leaderboard-competitor-identity {
+  flex: 0 1 auto;
+  max-width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.leaderboard-podium .player-identity-pill {
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.leaderboard-podium .player-identity-pill-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .sheet-bg-leaderboard .leaderboard-list-cut-label {
@@ -19205,7 +19185,7 @@ button.web-access-link {
 .learn-hub-exercises {
   width: min(78%, 18rem);
   /* The frame is 224 units tall. Reserve about 70% of that below it. */
-  aspect-ratio: 620 / 381;
+  aspect-ratio: 620 / 301;
 }
 
 .learn-hub-exercises-button {

@@ -439,6 +439,7 @@ export const BADGE_SHEET_COPY = {
   lockedShort: "Locked",
   claim: "Claim",
   starsProgressFormat: "{collected} of {total} stars",
+  trialsProgressFormat: "{completed}/{required} trials",
   /** Onboarding hint shown above the badge grid when the user has zero
    *  stars collected. Lead with the reward (collectible for life), not
    *  the action — the audience scans and skips jargon. */
@@ -707,6 +708,7 @@ export const LEADERBOARD_SHEET_COPY = {
   heroEyebrow: "THE RANKING",
   heroChampionLabelFormat: "Champion: {player}",
   heroChampionStatsFormat: "{score} pts · {count} players",
+  heroPlayerCount: "{count} players",
   /** Same line WITHOUT the player count, for when the population is unknown:
    *  the legacy endpoint shape does not carry one, and a failed count must not
    *  be papered over with the size of the top-10 cut (which is what made the
