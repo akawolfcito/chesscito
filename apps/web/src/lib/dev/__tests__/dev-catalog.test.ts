@@ -67,7 +67,9 @@ function mountedComponents(id: string): string[] {
   const source = routeSource(id);
   const found = new Set<string>();
   for (const hit of source.matchAll(/from "@\/components\/([^"]+)"/g)) {
-    if (!hit[1].startsWith("dev/") && hit[1] !== "wallet-provider") {
+    // Theme primitives are rendering infrastructure, like the wallet provider:
+    // counting them would list ~88 files as the "blast radius" of any fixture.
+    if (!hit[1].startsWith("dev/") && !hit[1].startsWith("themes/") && hit[1] !== "wallet-provider") {
       found.add(hit[1]);
     }
   }

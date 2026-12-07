@@ -314,6 +314,21 @@ export const DEV_SCREENS: readonly DevSurface[] = [
 
   // ── payments ───────────────────────────────────────────────────────────
   {
+    id: "cosmetic-shop",
+    title: "Cosmetic shop",
+    group: "payments",
+    blurb: "Board styles inside the Shop sheet, in memory. Takes ?scenario=<state>.",
+    param: "scenario",
+    options: ["purchase", "insufficient", "unavailable", "placeholder"],
+    mounts: ["exercises/shop-sheet"],
+    consumers: [
+      "app/[locale]/arena/page.tsx",
+      "components/exercises/exercises-screen.tsx",
+      "components/hub/learn-hub-client.tsx",
+      "components/hub/play-hub-client.tsx",
+    ],
+  },
+  {
     id: "season-pass-celebration",
     title: "Season pass celebration",
     group: "payments",
@@ -418,6 +433,7 @@ export const DEV_SCREENS: readonly DevSurface[] = [
       "components/progression/unlock-overlay.tsx",
       "components/mini-arena/mini-arena-result-ceremony.tsx",
       "components/hub/language-chip.tsx",
+      "components/exercises/android-hint-button.tsx",
     ],
   },
 
