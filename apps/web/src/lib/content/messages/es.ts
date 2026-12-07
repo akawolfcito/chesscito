@@ -395,7 +395,7 @@ const messages = {
     tips: "CONSEJOS",
     yourSessions: "Diario",
     pastSessions: "Sesiones anteriores",
-    yourProgress: "TU PROGRESO",
+    yourProgress: "Tu progreso",
     gamesAnalyzed: "Partidas analizadas: {count}",
     highestDifficulty: "Dificultad máxima: {difficulty}",
     currentStreak: "Racha actual: {wins} victorias",

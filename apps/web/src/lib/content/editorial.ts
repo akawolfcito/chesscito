@@ -2069,7 +2069,7 @@ export const COACH_COPY = {
   tips: "TIPS",
   yourSessions: "Journal",
   pastSessions: "Past Sessions",
-  yourProgress: "YOUR PROGRESS",
+  yourProgress: "Your progress",
   gamesAnalyzed: (n: number) => `Games analyzed: ${n}`,
   highestDifficulty: (d: string) => `Highest difficulty: ${d}`,
   currentStreak: (n: number) => `Current streak: ${n} wins`,

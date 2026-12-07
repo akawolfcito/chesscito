@@ -13486,25 +13486,19 @@ button.hud-resource-chip:active:not(:disabled) {
 }
 
 /* ── Older reviews list ─── */
+/* Dark scene (2026-12-07): rows sit on the scene as dividers, no frosted box. */
 .tj-older-list {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  overflow: hidden;
 }
 
 .tj-older-list-header {
-  font-size: 0.65rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: rgba(110, 65, 15, 0.58);
-  padding: 8px 12px 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #e9dfca;
+  text-shadow: 0 1px 3px #09112a;
+  padding: 8px 4px 4px;
 }
 
 .tj-older-row {
@@ -13513,36 +13507,35 @@ button.hud-resource-chip:active:not(:disabled) {
   justify-content: space-between;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 4px;
   cursor: pointer;
   transition: background 100ms ease;
-  border-top: 1px solid rgba(255, 255, 255, 0.30);
+  border-bottom: 1px solid rgb(255 241 214 / 14%);
+}
+
+.tj-older-row:last-child {
+  border-bottom: 0;
 }
 
 .tj-older-row:active {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgb(255 241 214 / 8%);
 }
 
 .tj-older-row-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: rgba(63, 34, 8, 0.82);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff1d6;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 .tj-older-row-open {
   font-size: 0.7rem;
-  color: rgba(110, 65, 15, 0.55);
+  color: #e9dfca;
 }
 
 /* ── Progress card ─── */
 .tj-progress-card {
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  box-shadow: inset 0 1px 0 rgba(255, 245, 215, 0.55);
+  padding: 4px;
 }
 
 .tj-progress-card-header {
@@ -13552,14 +13545,13 @@ button.hud-resource-chip:active:not(:disabled) {
 }
 
 .tj-progress-card-title {
-  font-size: 0.65rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: rgba(110, 65, 15, 0.72);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff1d6;
+  text-shadow: 0 1px 3px #09112a;
 }
 
-/* Stat blocks inside the progress card */
+/* Stat blocks: the one soft plate on the scene. */
 .tj-stat-block {
   display: flex;
   flex-direction: column;
@@ -13568,8 +13560,8 @@ button.hud-resource-chip:active:not(:disabled) {
   min-width: 56px;
   padding: 8px 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.30);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgb(9 17 42 / 42%);
+  border: 1px solid transparent;
   text-align: center;
 }
 
@@ -13577,17 +13569,15 @@ button.hud-resource-chip:active:not(:disabled) {
   font-family: var(--font-game-action, system-ui, sans-serif);
   font-size: 1rem;
   font-weight: 900;
-  color: rgba(63, 34, 8, 0.92);
+  color: #fff1d6;
   line-height: 1;
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
+  text-shadow: 0 1px 3px #09112a;
 }
 
 .tj-stat-label {
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: rgba(110, 65, 15, 0.65);
+  color: #e9dfca;
   margin-top: 3px;
 }
 

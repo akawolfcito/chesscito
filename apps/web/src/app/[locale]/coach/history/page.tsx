@@ -29,16 +29,16 @@ type HistoryEntry = CoachAnalysisRecord & { game: GameRecord };
  * /coach/[gameId] viewer instead of mounting <CoachPanel> inline.
  * Spec §9.2.
  */
-function PageHeader({ onBack }: { onBack: () => void }) {
+function PageHeader({ onClose }: { onClose: () => void }) {
   const t = useTranslations("COACH_COPY");
   return (
     <header>
       <ContextualHeader
-        variant="back-control"
+        variant="close-control"
         iconSlot={<TileIconSlot slot="hub.training" />}
         title={t("yourSessions")}
         subtitle={t("historyBannerSubtitle")}
-        back={{ onClick: onBack, label: t("backLabel") }}
+        close={{ onClick: onClose, label: t("backLabel") }}
       />
     </header>
   );
@@ -61,7 +61,7 @@ export default function CoachHistoryPage() {
       // and the button has to open it. Without the button we'd have traded a
       // paywall for a dead end (red team P0, 2026-07-13).
       <div className="tj-root">
-        <PageHeader onBack={() => router.push("/")} />
+        <PageHeader onClose={() => router.push("/")} />
         <p className="tj-no-wallet-text">{t("connectWalletForHistory")}</p>
         <PrincipalButton
           size="medium"
@@ -99,7 +99,7 @@ export default function CoachHistoryPage() {
 
   return (
     <div className="tj-root">
-      <PageHeader onBack={() => router.push("/")} />
+      <PageHeader onClose={() => router.push("/")} />
       <div className="tj-content">
         {/* Review F6 (2026-06-13): a PLAY shortcut so the Journal is a fluid
             jumping-off point — especially after a 0-move game now lands here
