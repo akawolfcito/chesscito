@@ -352,7 +352,7 @@ export function HubScaffold({
               />
               {onCoachTap ? (
                 <HubActionTile
-                  iconSlot="hub.training"
+                  iconSlot="hub.scene-coach"
                   label={tRail("coachLabel")}
                   ariaLabel={tHud("coachAriaLabel")}
                   onClick={onCoachTap}

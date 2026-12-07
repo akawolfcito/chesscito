@@ -41,10 +41,6 @@ export function PlayHubFixture({ variant }: { variant: PlayHubVariant }) {
   return (
     <PlayHubScaffold
       isWalletConnected={connected}
-      // PRO implies a connected wallet in production, so the fixture never
-      // renders one without the other — a baseline of an unreachable state is a
-      // baseline that lies.
-      pro={variant === "pro" ? { active: true, daysRemaining: 12 } : { active: false }}
       peones={connected ? PEONES_SETTLED : { kind: "guest" }}
       /* The envelope follows the wallet, exactly as `InboxChip` does in
          production (`if (!address) return null`) — so the guest shot has no
@@ -64,9 +60,11 @@ export function PlayHubFixture({ variant }: { variant: PlayHubVariant }) {
       }
       onPeonesRefetch={noop}
       onConnectTap={noop}
-      onProTap={noop}
       onCoachTap={noop}
       onShopTap={noop}
+      onBadgesTap={noop}
+      onTrophiesTap={noop}
+      onLeadersTap={noop}
       onArenaPress={noop}
     />
   );

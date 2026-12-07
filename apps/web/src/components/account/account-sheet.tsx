@@ -255,7 +255,7 @@ export function AccountSheet({
                   className="account-tile"
                 >
                   <span className="account-tile-icon">
-                    <ThemeAssetPicture slot="hub.training" alt="" aria-hidden="true" draggable={false} />
+                    <ThemeAssetPicture slot="hub.scene-coach" alt="" aria-hidden="true" draggable={false} />
                   </span>
                   <span className="account-tile-label">{t("coachRowLabel")}</span>
                   {COACH_AI_ENABLED && (

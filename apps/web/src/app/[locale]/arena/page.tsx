@@ -1200,7 +1200,7 @@ function ArenaPageInner() {
     if (arenaScaffoldEnabled) {
       return (
         <div
-          className="arena-select-route flex h-[100dvh] min-h-0 flex-col items-center overflow-hidden arena-bg"
+          className="arena-select-route arena-wallpaper flex h-[100dvh] min-h-0 flex-col items-center overflow-hidden arena-bg"
           data-testid="arena-difficulty-selector"
         >
           <ArenaSelectScaffold
@@ -1279,7 +1279,7 @@ function ArenaPageInner() {
             className="arena-select-dock-shell shrink-0 relative z-[60] pointer-events-auto"
             style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
-            <PersistentDock />
+            {!isPlayMode() && <PersistentDock />}
             {isPlayMode() ? (
               <PlayBadgesSheet
                 open={activeDockTab === "badge"}
@@ -1351,7 +1351,7 @@ function ArenaPageInner() {
     }
 
     return (
-      <div className="flex min-h-[100dvh] flex-col arena-bg" data-testid="arena-difficulty-selector">
+      <div className="flex min-h-[100dvh] flex-col arena-bg arena-wallpaper" data-testid="arena-difficulty-selector">
         <div className="flex flex-1 flex-col items-center justify-center">
           {(
             <ArenaEntryPanel
@@ -1390,7 +1390,7 @@ function ArenaPageInner() {
           className="shrink-0 relative z-[60] pointer-events-auto"
           style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
         >
-          <PersistentDock />
+          {!isPlayMode() && <PersistentDock />}
           {isPlayMode() ? (
             <PlayBadgesSheet
               open={activeDockTab === "badge"}
@@ -1544,7 +1544,7 @@ function ArenaPageInner() {
 
   // Playing + end states
   return (
-    <div className="flex h-[100dvh] flex-col items-center arena-bg">
+    <div className="flex h-[100dvh] flex-col items-center arena-bg arena-wallpaper">
       <div className="flex w-full max-w-[var(--app-max-width,390px)] flex-1 flex-col min-h-0">
         <ArenaHud
           onBack={handleBack}

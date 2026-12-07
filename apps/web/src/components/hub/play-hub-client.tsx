@@ -36,6 +36,18 @@ const PurchaseConfirmSheet = dynamic(
     ),
   { ssr: false },
 );
+const PlayBadgesSheet = dynamic(
+  () => import("@/components/play/play-badges-sheet").then((module) => module.PlayBadgesSheet),
+  { ssr: false },
+);
+const PlayLeadersSheet = dynamic(
+  () => import("@/components/play/play-leaders-sheet").then((module) => module.PlayLeadersSheet),
+  { ssr: false },
+);
+const TrophiesSheet = dynamic(
+  () => import("@/components/exercises/trophies-sheet").then((module) => module.TrophiesSheet),
+  { ssr: false },
+);
 
 export function PlayHubClient({
   initialSheet,
@@ -56,6 +68,7 @@ export function PlayHubClient({
   const initialSheetOpenedRef = useRef(false);
   const pro = proDisplayState(entitlement);
   const [dailyProgress, setDailyProgress] = useState<DailyProgress | null>(null);
+  const [collection, setCollection] = useState<"badges" | "trophies" | "leaders" | null>(null);
 
   useEffect(() => {
     const refresh = () => setDailyProgress(getDailyProgress());
@@ -68,6 +81,7 @@ export function PlayHubClient({
     initialSheetOpenedRef.current = true;
     if (initialSheet === "pro") proSheet.openSheet();
     if (initialSheet === "shop") shopSheet.openSheet();
+    if (initialSheet === "badges") setCollection("badges");
     if (initialSheet === "trophies") router.push("/trophies");
   }, [initialSheet, proSheet, router, shopSheet]);
 
@@ -80,11 +94,14 @@ export function PlayHubClient({
     router.push("/arena?fresh=1");
   }, [router]);
 
+  function closeCollection(open: boolean) {
+    if (!open) setCollection(null);
+  }
+
   return (
     <>
       <PlayHubScaffold
         isWalletConnected={isConnected}
-        pro={pro}
         peones={peones.state}
         dailySlot={<HubDailyTile variant="corner-icon" />}
         inboxSlot={isInboxEnabled() ? <InboxChip /> : undefined}
@@ -92,10 +109,6 @@ export function PlayHubClient({
         onConnectTap={() => {
           track("play_hub_connect_tap");
           connectWallet();
-        }}
-        onProTap={() => {
-          track("play_hub_pro_tap", { pro_active: pro.active });
-          proSheet.openSheet();
         }}
         onCoachTap={() => {
           // The Coach opens the room instead of selling the door. The journal
@@ -111,11 +124,17 @@ export function PlayHubClient({
           track("play_hub_shop_tap", { wallet_connected: Boolean(address) });
           shopSheet.openSheet();
         }}
+        onBadgesTap={() => setCollection("badges")}
+        onTrophiesTap={() => setCollection("trophies")}
+        onLeadersTap={() => setCollection("leaders")}
         onArenaPress={handleArenaPress}
       />
       <ProSheet {...proSheet.sheetProps} />
       <ShopSheet {...shopSheet.sheetProps} />
       <PurchaseConfirmSheet {...shopSheet.confirmProps} />
+      <PlayBadgesSheet open={collection === "badges"} onOpenChange={closeCollection} />
+      <TrophiesSheet open={collection === "trophies"} onOpenChange={closeCollection} showTrigger={false} />
+      <PlayLeadersSheet open={collection === "leaders"} onOpenChange={closeCollection} />
     </>
   );
 }

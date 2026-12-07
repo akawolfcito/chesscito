@@ -134,6 +134,8 @@ export type ThemeAssetKey =
   | "hub.learn-scene.badges"
   | "hub.learn-scene.shop"
   | "hub.learn-scene.focus"
+  | "hub.scene-coach"
+  | "hub.play-scene.play"
   | "hub.minigame.rook-rail"
   | "hub.minigame.pivot-run"
   | "hub.minigame.n-queens"
@@ -475,7 +477,7 @@ export const THEMES: Record<string, ThemeDefinition> = {
       },
       "hub.learn-scene.title": {
         default: "/art/learn-hub-scene/title",
-        usedIn: ["Learn Hub — Chesscito wordmark", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn and Play Hubs — Chesscito wordmark", "↳ components/hub/hub-lite-scaffold.tsx", "↳ components/hub/play-hub-scaffold.tsx"],
       },
       "hub.learn-scene.exercises": {
         default: "/art/learn-hub-scene/exercises",
@@ -491,31 +493,39 @@ export const THEMES: Record<string, ThemeDefinition> = {
       },
       "hub.learn-scene.labyrinths": {
         default: "/art/learn-hub-scene/labyrinths",
-        usedIn: ["Learn Hub — Labyrinths shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn Hub — Labyrinths shortcut", "↳ components/hub/hub-scene-shortcut.tsx"],
       },
       "hub.learn-scene.minigames": {
         default: "/art/learn-hub-scene/minigames",
-        usedIn: ["Learn Hub — Mini Games shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn Hub — Mini Games shortcut", "↳ components/hub/hub-scene-shortcut.tsx"],
       },
       "hub.learn-scene.leaderboard": {
         default: "/art/learn-hub-scene/leaderboard",
-        usedIn: ["Learn Hub — Leaders shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn and Play Hubs — Leaders shortcut", "↳ components/hub/hub-scene-shortcut.tsx"],
       },
       "hub.learn-scene.trophies": {
         default: "/art/learn-hub-scene/trophies",
-        usedIn: ["Learn Hub — Trophies shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn and Play Hubs — Trophies shortcut", "↳ components/hub/hub-scene-shortcut.tsx"],
       },
       "hub.learn-scene.badges": {
         default: "/art/learn-hub-scene/badges",
-        usedIn: ["Learn Hub — Badges shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn and Play Hubs — Badges shortcut", "↳ components/hub/hub-scene-shortcut.tsx"],
       },
       "hub.learn-scene.shop": {
         default: "/art/learn-hub-scene/shop",
-        usedIn: ["Learn Hub — Shop shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn and Play Hubs — Shop shortcut", "↳ components/hub/hub-scene-shortcut.tsx"],
       },
       "hub.learn-scene.focus": {
         default: "/art/learn-hub-scene/focus",
-        usedIn: ["Learn Hub — Focus shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+        usedIn: ["Learn Hub — Focus shortcut", "↳ components/hub/hub-scene-shortcut.tsx"],
+      },
+      "hub.scene-coach": {
+        default: "/art/learn-hub-scene/coach",
+        usedIn: ["Coach shortcut — Play Hub, Full Hub and Account", "↳ components/hub/hub-scene-shortcut.tsx", "↳ components/hub/hub-scaffold.tsx", "↳ components/account/account-sheet.tsx"],
+      },
+      "hub.play-scene.play": {
+        default: "/art/play-hub-scene/play",
+        usedIn: ["Play Hub — Duel button", "↳ components/hub/play-hub-scaffold.tsx"],
       },
       "hub.minigame.rook-rail": {
         /* ⛔ ITS OWN PATH, NOT A PIECE SPRITE. The mechanic icons first landed
@@ -1111,7 +1121,7 @@ export const THEMES: Record<string, ThemeDefinition> = {
       "hub.cta-principal": { default: "/art/hub/cta-principal", usedIn: ["Hub — principal CTA"] },
       "hub.mate-icon": { default: "/art/hub/mate-icon", usedIn: ["Hub — mate icon", "↳ components/mini-arena/mini-arena-sheet.tsx"] },
       "hub.invite-icon": { default: "/art/hub-new/invite-icon", usedIn: ["Hub — invite icon", "↳ app/api/og/invite/route.tsx (OG invite card)"] },
-      "hub.bg": { default: "/art/redesign/bg/bg-new-hub", usedIn: ["Hub — background", "↳ app/[locale]/page.tsx"] },
+      "hub.bg": { default: "/art/redesign/bg/bg-new-hub", usedIn: ["Play and Full Hubs — background", "↳ app/[locale]/page.tsx", "↳ components/themes/theme-css-variables.tsx"] },
       "hub.btn-stone-bg": { default: "/art/redesign/banners/btn-stone-bg", usedIn: ["Hub — stone button background", "↳ components/kingdom/primary-play-cta.tsx"] },
       "hub.focus-passport-streak": { default: "/art/focus-passport/panel-streak", usedIn: ["Hub — focus passport streak panel", "↳ components/hub/focus-passport.tsx (panel-streak frame)"] },
       // exercises additions
@@ -1392,16 +1402,11 @@ const LEARN_SLOT_KEYS: readonly ThemeAssetKey[] = [
   "hub.learn-entry",
   "hub.learn-scene.background",
   "hub.learn-scene.avatar",
-  "hub.learn-scene.title",
   "hub.learn-scene.exercises",
   "hub.learn-scene.gift",
   "hub.learn-scene.settings",
   "hub.learn-scene.labyrinths",
   "hub.learn-scene.minigames",
-  "hub.learn-scene.leaderboard",
-  "hub.learn-scene.trophies",
-  "hub.learn-scene.badges",
-  "hub.learn-scene.shop",
   "hub.learn-scene.focus",
   "hub.minigame.rook-rail",
   "hub.minigame.pivot-run",
@@ -1413,6 +1418,7 @@ const LEARN_SLOT_KEYS: readonly ThemeAssetKey[] = [
 
 const PLAY_SLOT_KEYS: readonly ThemeAssetKey[] = [
   "bg.login-play",
+  "hub.play-scene.play",
   "hub.arena-warmup",
   "hub.quick-match-benefit",
   "hub.coach-review-benefit",
@@ -1453,6 +1459,12 @@ const PLAY_SLOT_KEYS: readonly ThemeAssetKey[] = [
 ];
 
 const SHARED_SLOT_KEYS: readonly ThemeAssetKey[] = [
+  "hub.learn-scene.title",
+  "hub.learn-scene.leaderboard",
+  "hub.learn-scene.trophies",
+  "hub.learn-scene.badges",
+  "hub.learn-scene.shop",
+  "hub.scene-coach",
   "shared.check",
   "shared.chevron-down",
   "shared.coach",

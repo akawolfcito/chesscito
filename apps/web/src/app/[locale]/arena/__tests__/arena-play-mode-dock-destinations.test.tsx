@@ -118,7 +118,7 @@ vi.mock("@/components/arena/coach-preview-card", () => ({ CoachPreviewCard: () =
 vi.mock("@/components/arena/arena-action-bar", () => ({ ArenaActionBar: () => null }));
 vi.mock("@/components/arena/promotion-overlay", () => ({ PromotionOverlay: () => null }));
 vi.mock("@/components/arena/arena-end-state", () => ({ ArenaEndState: () => null }));
-vi.mock("@/components/exercises/persistent-dock", () => ({ PersistentDock: () => null }));
+vi.mock("@/components/exercises/persistent-dock", () => ({ PersistentDock: () => <div data-testid="arena-dock" /> }));
 
 // The components under test for this task — stub to identifiable markers
 // so the assertions can tell which branch of the ternary rendered.
@@ -221,6 +221,7 @@ describe("arena/page — Play mode dock destinations", () => {
 
     expect(screen.getByTestId("mock-play-badges-sheet")).toBeInTheDocument();
     expect(screen.getByTestId("mock-play-leaders-sheet")).toBeInTheDocument();
+    expect(screen.queryByTestId("arena-dock")).not.toBeInTheDocument();
     expect(screen.queryByTestId("mock-badge-sheet")).not.toBeInTheDocument();
     expect(screen.queryByTestId("mock-leaderboard-sheet")).not.toBeInTheDocument();
   });
@@ -236,6 +237,7 @@ describe("arena/page — Play mode dock destinations", () => {
 
     expect(screen.getByTestId("mock-play-badges-sheet")).toBeInTheDocument();
     expect(screen.getByTestId("mock-play-leaders-sheet")).toBeInTheDocument();
+    expect(screen.queryByTestId("arena-dock")).not.toBeInTheDocument();
     expect(screen.queryByTestId("mock-badge-sheet")).not.toBeInTheDocument();
     expect(screen.queryByTestId("mock-leaderboard-sheet")).not.toBeInTheDocument();
   });

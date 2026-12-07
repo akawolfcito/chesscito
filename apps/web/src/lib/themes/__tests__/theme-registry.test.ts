@@ -288,7 +288,8 @@ describe("theme-registry", () => {
       // the two coming-soon engines get theirs now so shipping one later does
       // not need a registry change.
       // The Learn home scene registers 13 independently editable images.
-      learn: 57,
+      // Five scene assets are now used by both hubs.
+      learn: 52,
       // +2 over the original 21: arena.rival-mara and shop.pro, both
       // formerly uncataloged "exceptions". +1: coach.share-trophy, the
       // dedicated Match Review share icon (2026-07-22), split off shared.trophy-epic.
@@ -301,7 +302,8 @@ describe("theme-registry", () => {
       // 35 (2026-08-15): + los SEIS arena.duel-lobby-{en,es}-*, el espacio de la
       // pantalla de espera del duelo. Sin `default` a proposito: hasta que
       // haya un archivo cargado la pantalla muestra el tablero.
-      play: 38,
+      // The Play scene has its own Duel button art.
+      play: 39,
       // 3 reclassified off `unknown` (they always had a consumer — in the
       // sibling app) + 15 newly cataloged carousel slots + 3 brand/social
       // files the landing layout declares as metadata (OG card, apple-icon,
@@ -329,7 +331,8 @@ describe("theme-registry", () => {
       // +1: shared.tour-help, the replay affordance used by both Hub modes.
       // Eleven additional shared CandyIcon assets are editable in the builder.
       // Modular Android dock texture shares the same authoring registry.
-      shared: 91,
+      // Five Learn scene assets plus the new shared Coach button.
+      shared: 97,
       "full-legacy": 29,
       "dev-only": 0,
       unknown: 4,

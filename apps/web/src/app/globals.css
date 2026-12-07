@@ -10054,6 +10054,7 @@ button.hud-resource-chip:active:not(:disabled) {
 :is(
   .minigames-library-header,
   .exercises-wallpaper-header,
+  .arena-wallpaper,
   .trophies-candy-page,
   .sheet-bg-hub,
   .sheet-bg-badges,
@@ -10063,7 +10064,7 @@ button.hud-resource-chip:active:not(:disabled) {
 ) [data-component="contextual-header"] {
   --contextual-header-title: #fff1d6;
   --contextual-header-subtitle: #e9dfca;
-  background: linear-gradient(180deg, rgb(9 17 42 / 86%), rgb(9 17 42 / 72%));
+  --contextual-header-shadow: 0 1px 3px #09112a;
 }
 
 .learn-wallpaper-caption {
@@ -10330,21 +10331,61 @@ button.hud-resource-chip:active:not(:disabled) {
   padding: 0px 0px 50px;
 }
 
-/* Play deployment Hub: competitive-only composition. Training rails, Daily,
-   Tactics and mastery progression are intentionally absent from this tree. */
-/* Flat vertical stack — adopts the LEARN/LITE hub's single distribution
-   (`.hub-lite-scaffold`): direct children flow top→down with one rhythm
-   instead of the old two-tier `space-between` + centered `.play-hub-body`
-   wrapper (which read as a detached, "patched" block). The base
-   `.hub-scaffold` keeps the forest background; only distribution changes. */
 .play-hub-scaffold {
+  --learn-shortcut-size: clamp(3.5rem, min(21vw, 10dvh), 5.125rem);
+
   justify-content: flex-start;
   align-items: center;
-  gap: 6px;
-  /* Base `.hub-scaffold` ships 0 horizontal padding — restore the 14px
-     inset LEARN uses so every zone shares one gutter. */
-  padding-left: 14px;
-  padding-right: 14px;
+  padding-inline: 8px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  background-position: center top;
+}
+
+.play-hub-scaffold.hub-home-scaffold::after {
+  content: none;
+}
+
+.play-hub-scene {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  flex: 1;
+  justify-items: center;
+  width: 100%;
+}
+
+.play-hub-brand {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.play-hub-shortcuts {
+  align-self: start;
+}
+
+.play-hub-scene-duel {
+  display: grid;
+  justify-items: center;
+  width: clamp(5.5rem, min(31vw, 17dvh), 8.75rem);
+  padding: 0;
+  color: #fff1d6;
+  font-family: var(--font-game-display);
+  font-size: 1.2rem;
+  line-height: 1.1;
+  font-weight: 800;
+  text-shadow: 0 2px 3px #09112a, 0 0 6px #09112a;
+}
+
+.play-hub-scene-duel img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.play-hub-scene :is(.play-hub-scene-duel, .learn-hub-shortcut):focus-visible {
+  outline: 2px solid #ffe9aa;
+  outline-offset: 2px;
 }
 
 /* Header sits flush to the scaffold's 14px gutter (LEARN grammar). The
@@ -11662,6 +11703,41 @@ button.hud-resource-chip:active:not(:disabled) {
   width: 100%;
   max-width: var(--app-max-width);
   margin: 0 auto;
+}
+
+.arena-wallpaper {
+  background: #152554 var(--playhub-game-bg) center top / cover no-repeat;
+}
+
+.arena-wallpaper::before {
+  content: none;
+}
+
+.arena-wallpaper .arena-scaffold {
+  background: transparent;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  color: #fff1d6;
+}
+
+.arena-wallpaper .arena-scaffold-rival-header {
+  color: #fff1d6;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.arena-wallpaper .arena-scaffold-color-toggle,
+.arena-wallpaper .arena-scaffold-footer .mission-ribbon--arena {
+  background: rgb(9 17 42 / 78%);
+  color: #fff1d6;
+  text-shadow: none;
+}
+
+.arena-wallpaper .arena-scaffold-color-toggle {
+  border-color: rgb(255 241 214 / 30%);
+  box-shadow: none;
+}
+
+.arena-wallpaper .arena-scaffold-color-pill:not([aria-pressed="true"]) {
+  color: #e9dfca;
 }
 
 .arena-scaffold-hud {
@@ -18942,19 +19018,6 @@ button.web-access-link {
 .learn-hub-shortcut span {
   position: absolute;
   inset: auto 3% 9%;
-}
-
-.learn-hub-shortcut[data-art="shop"] {
-  background-position: center top;
-  background-size: auto 79%;
-}
-
-.learn-hub-shortcut[data-art="shop"] span {
-  border: 1px solid #e4a94e;
-  border-radius: 999px;
-  background: #211b58;
-  bottom: 3%;
-  padding: 3px 0;
 }
 
 .learn-hub-shortcut[aria-expanded="true"] {

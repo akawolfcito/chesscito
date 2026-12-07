@@ -48,13 +48,12 @@ vi.mock("@/components/hub/hub-daily-tile", () => ({
 }));
 vi.mock("@/components/hub/play-hub-scaffold", () => ({
   PlayHubScaffold: (props: {
-    pro: { active: boolean };
     dailySlot: React.ReactNode;
     onArenaPress: () => void;
     onCoachTap: () => void;
     onShopTap: () => void;
   }) => (
-    <div data-testid="play-hub" data-pro={props.pro.active}>
+    <div data-testid="play-hub">
       {props.dailySlot}
       <button onClick={props.onArenaPress}>arena</button>
       <button onClick={props.onCoachTap}>coach</button>
@@ -99,22 +98,6 @@ describe("PlayHubClient", () => {
     render(<PlayHubClient />);
     expect(screen.queryByText(/^victories:/)).not.toBeInTheDocument();
     expect(screen.getByTestId("client-daily")).toBeInTheDocument();
-  });
-
-  it("updates the Hub CTA state when the shared entitlement hydrates", () => {
-    const view = render(<PlayHubClient />);
-    expect(screen.getByTestId("play-hub")).toHaveAttribute("data-pro", "false");
-
-    entitlementMock.mockReturnValue({
-      status: "active",
-      active: true,
-      loading: false,
-      cachedPro: true,
-      expiresAt: Date.now() + 7 * 86_400_000,
-    });
-    view.rerender(<PlayHubClient />);
-
-    expect(screen.getByTestId("play-hub")).toHaveAttribute("data-pro", "true");
   });
 
   it("uses Arena as its navigation CTA and never routes to exercises", async () => {

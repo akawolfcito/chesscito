@@ -3,19 +3,16 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AppModeSwitch } from "@/components/hub/app-mode-switch";
-import { HubActionTile } from "@/components/hub/hub-action-tile";
+import { HubSceneShortcut } from "@/components/hub/hub-scene-shortcut";
 import { LanguageChip } from "@/components/hub/language-chip";
 import { PeonesBalanceChipView } from "@/components/peones/peones-balance-chip";
 import { CandyIcon } from "@/components/redesign/candy-icon";
 import { hapticTap } from "@/lib/haptics";
 import type { PeonesBalanceState } from "@/lib/peones/use-peones-balance";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
-import { isProEnabled } from "@/lib/feature-flags";
-import type { ProDisplayState } from "@/lib/pro/use-is-pro-active";
 
 type PlayHubScaffoldProps = {
   isWalletConnected: boolean;
-  pro: ProDisplayState;
   /** Peones balance, READ BY THE CALLER. The chip used to fetch it itself, which
    *  put a wagmi hook inside this tree and made the scaffold impossible to mount
    *  in a `/dev` probe — so the PLAY hub had zero visual coverage. */
@@ -29,52 +26,31 @@ type PlayHubScaffoldProps = {
   inboxSlot?: ReactNode;
   onPeonesRefetch: () => void;
   onConnectTap: () => void;
-  onProTap: () => void;
   onCoachTap: () => void;
   onShopTap: () => void;
+  onBadgesTap: () => void;
+  onTrophiesTap: () => void;
+  onLeadersTap: () => void;
   onArenaPress: () => void;
 };
 
-/**
- * Standalone primary CTA on the PLAY hub — now the ONLY way to start a match.
- *
- * Turned OFF on 2026-07-26 (`b7840ab4`, "PLAY PATH now owns the Arena entry")
- * without a measurement of the effect. Turned back ON on 2026-08-29 with one:
- * of the 5.643 people who complete the hub tour, **35,4% never start a match**,
- * and 2.321 of the 5.957 who reach this hub (39%) never start one either.
- * With the CTA off, the heaviest object on the screen was the $1.99 PRO
- * banner and the entry to the game was a 64px tile in the floor rail.
- * docs/audits/2026-08-28-core-loop-diagnostic.md §D.
- *
- * ⚠️ This is a hardcoded constant, NOT a feature flag: no env, no config, no
- * remote kill-switch. Flipping it needs a deploy. It is kept as a constant
- * only so the disabled branch stays compile-checked.
- */
-const SHOW_STANDALONE_PLAY_CHESS_CTA = true;
-// Keep commerce components available for a future product review.
-const SHOW_SHOP_AND_PRO_SHORTCUTS = false;
-
-/** Play Kingdom home. Mirrors the LEARN/LITE hub's visual system (unified
- *  vocabulary): floating HUD + Kingdom portal + mode switch + Kingdom hero
- *  panel + PLAY PATH square-tile grid.
- *
- *  Pure presentational — caller owns navigation + on-chain state. That claim is
- *  now true: it used to render a Peones chip that read the wallet on its own. */
 export function PlayHubScaffold({
   isWalletConnected,
-  pro,
   peones,
   dailySlot,
   inboxSlot,
   onPeonesRefetch,
   onConnectTap,
-  onProTap,
   onCoachTap,
   onShopTap,
+  onBadgesTap,
+  onTrophiesTap,
+  onLeadersTap,
   onArenaPress,
 }: PlayHubScaffoldProps) {
   const tHud = useTranslations("HUD_COPY");
   const tPlay = useTranslations("PLAY_HUB_COPY");
+  const tShortcuts = useTranslations("HUB_LITE_COPY");
 
   return (
     <section
@@ -84,20 +60,6 @@ export function PlayHubScaffold({
       <header className="hub-scaffold-hud">
         <div className="hub-scaffold-hud-top hub-home-hud">
           <div className="hub-scaffold-hud-left hub-home-hud-left">
-            {/* ⛔ The trophy pill used to open this row (2026-08-30, removed).
-                It is the FIRST thing a newcomer reads on the PLAY home, and for
-                almost everyone it read `0` — a scoreboard of nothing, shown
-                before the first match. 434 of 443 wallets play a single day, so
-                "0 victories" is not a rare state, it is the common one.
-
-                ⚠️ It briefly moved to the floor rail and was removed from there
-                too (2026-08-30, sprint change proposal): a `0` says the same
-                thing 700px lower down. `/trophies` is reached from the arena's
-                TrophiesSheet — at the moment of the reward, which is the only
-                moment it has anything to show. */}
-            {/* Peones balance + recharge — same universal economy chip as the
-                LEARN header. The chip hides itself on a `guest` balance; the
-                wallet gate here keeps it out of the tree entirely. */}
             {isWalletConnected ? (
               <PeonesBalanceChipView
                 state={peones}
@@ -115,9 +77,6 @@ export function PlayHubScaffold({
               "this is what you can open". Hairline dividers make the grouping
               deliberate, so it reads as a system instead of as leftovers. */}
           <div className="hub-scaffold-hud-right hub-home-hud-right play-hub-access-cluster">
-            {/* Account entry intentionally omitted here (founder 2026-07-07).
-                PRO intentionally stays in the lower Explore shortcut: PLAY has
-                one purchase/status doorway, not a duplicate header chip. */}
             {!isWalletConnected ? (
               <button
                 type="button"
@@ -151,117 +110,50 @@ export function PlayHubScaffold({
         </div>
       </header>
 
-      {/* Flat sibling stack — mirrors the LEARN/LITE hub's DOM so both hubs
-          share ONE distribution: header · mascot · panel · CTA · shortcuts flow
-          as direct children of <main> (no intermediate centered body wrapper). */}
-
-      {/* Title + avatar reuse the EXACT LEARN/LITE mascot (wordmark banner +
-          circular gold-ring wizard) so the two hubs share one identity.
-          Avatar flips to the PRO variant in lockstep with `pro.active`. */}
-      <div className="hub-lite-mascot play-hub-mascot">
-        {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
-        <ThemeAssetPicture slot="brand.title" pictureClassName="hub-lite-title" alt="Chesscito" sizes="(max-width: 352px) 141px, (max-width: 417px) 40vw, 167px" draggable={false} />
-        {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
-        <ThemeAssetPicture slot="hub.avatar-lite" pictureClassName="hub-lite-avatar" alt="" aria-hidden="true" sizes="(max-width: 337px) 101px, (max-width: 377px) 30vw, 113px" draggable={false} />
-        <AppModeSwitch activeMode="play" />
-      </div>
-
-      {/* ⛔ The Kingdom card used to sit here and is deliberately gone
-          (2026-08-30). The approved direction specified `<KingdomAnchor>` as
-          "a diegetic world render — the home becomes a place". That render now
-          ships as the forest/castle background, but the explanatory card
-          written to stand in for it was never removed: `Quick Match`,
-          `Coach Review` and `Rewards` were LABELS, not controls, and the whole
-          panel was onboarding copy made permanent for a population where 434
-          of 443 wallets play a single day.
-
-          Removing it does not contradict the spec — it completes it. The two
-          things in it that were actually interactive both survive: PRO moved
-          to the floor rail, and the `?` went with the mini-tour.
-
-          ⚠️ Measured before touching anything: the card occupied 186 px at
-          top 279, and there was already a 171 px dead gap between the CTA and
-          the floor rail. Deleting the card WITHOUT moving the CTA down would
-          have grown that gap to ~387 px — the screen would read more
-          unfinished, not less. The CTA reposition below is not cosmetic; it is
-          the other half of this change. */}
-
-      {SHOW_STANDALONE_PLAY_CHESS_CTA ? (
-        /* Temporarily hidden: PLAY PATH now owns the Arena entry. Keeping this
-           compile-checked branch makes restoration a one-value product switch. */
-        <div className="hub-scaffold-cta-row play-hub-cta-row">
-          <button
-            type="button"
-            className="play-chess-cta"
-            data-testid="play-chess-cta"
-            aria-label={tPlay("arenaAriaLabel")}
-            onClick={() => {
-              hapticTap();
-              onArenaPress();
-            }}
-          >
-            {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
-            <ThemeAssetPicture
-              slot="hub.enter-arena"
-              pictureClassName="play-chess-cta-icon"
-              pictureProps={{ "aria-hidden": true }}
-              alt=""
-              draggable={false}
-            />
-            <span>{tPlay("arenaLabel")}</span>
-          </button>
-        </div>
-      ) : null}
-
-      {/* Secondary destinations; commerce shortcuts stay available for reactivation. */}
-      <section className="play-hub-path" aria-label={tPlay("playPathLabel")}>
-        <h2 className="play-hub-path-label">{tPlay("playPathLabel")}</h2>
-        <div className="play-hub-path-grid" aria-label={tPlay("actionsAriaLabel")}>
-          {/* No PRO badge on Coach: the tile no longer guards a paywall. It
-              opens the Journal, which any connected wallet can read. The badge
-              would be announcing a wall that isn't there. */}
-          <HubActionTile
-            className="play-hub-path-tile"
-            iconSlot="hub.training"
-            label={tPlay("coachLabel")}
-            ariaLabel={tHud("coachAriaLabel")}
-            onClick={onCoachTap}
+      <div className="play-hub-scene">
+        <div className="play-hub-brand">
+          <ThemeAssetPicture
+            slot="hub.learn-scene.title"
+            pictureClassName="learn-hub-wordmark"
+            alt="Chesscito"
+            width={510}
+            height={231}
+            draggable={false}
           />
-          {SHOW_SHOP_AND_PRO_SHORTCUTS ? (
-            <>
-              <HubActionTile
-                className="play-hub-path-tile"
-                iconSlot="hub.shop-icon"
-                label={tPlay("shopLabel")}
-                ariaLabel={tPlay("shopAriaLabel")}
-                onClick={onShopTap}
-              />
-              {isProEnabled() && <HubActionTile
-                className="play-hub-path-tile"
-                tourTarget="pro"
-                iconSlot="hub.pro-chip"
-                /* ⚠️ Pinned, not inherited. `hub.pro-chip` ships two sprites and a
-                   paying subscriber must not be shown the purple upsell chip. */
-                iconVariant={pro.active ? "pro" : "default"}
-                label={tHud("proLabel")}
-                ariaLabel={
-                  pro.active
-                    ? tHud("proAriaLabel", { days: pro.daysRemaining })
-                    : tHud("proInactiveAriaLabel")
-                }
-                onClick={onProTap}
-                badge={
-                  pro.active ? (
-                    <span className="play-hub-path-tile-badge" aria-hidden="true">
-                      {tHud("proRemainingFormat", { days: pro.daysRemaining })}
-                    </span>
-                  ) : undefined
-                }
-              />}
-            </>
-          ) : null}
+          <AppModeSwitch activeMode="play" />
         </div>
-      </section>
+
+        <nav className="learn-hub-shortcuts play-hub-shortcuts" aria-label={tPlay("actionsAriaLabel")}>
+          <div className="learn-hub-shortcut-rail">
+            <HubSceneShortcut art="coach" label={tPlay("coachLabel")} ariaLabel={tHud("coachAriaLabel")} onClick={onCoachTap} />
+            <HubSceneShortcut art="leaderboard" label={tShortcuts("leaderboardLink")} onClick={onLeadersTap} />
+          </div>
+          <div className="learn-hub-shortcut-rail">
+            <HubSceneShortcut art="trophies" label={tShortcuts("trophiesLink")} onClick={onTrophiesTap} />
+            <HubSceneShortcut art="badges" label={tShortcuts("badgesLink")} onClick={onBadgesTap} />
+            <HubSceneShortcut art="shop" label={tPlay("shopLabel")} ariaLabel={tPlay("shopAriaLabel")} onClick={onShopTap} />
+          </div>
+        </nav>
+
+        <button
+          type="button"
+          className="play-hub-scene-duel"
+          data-testid="play-chess-cta"
+          aria-label={tPlay("arenaAriaLabel")}
+          onClick={() => {
+            hapticTap();
+            onArenaPress();
+          }}
+        >
+          <ThemeAssetPicture
+            slot="hub.play-scene.play"
+            alt=""
+            sizes="140px"
+            draggable={false}
+          />
+          <span>{tPlay("arenaLabel")}</span>
+        </button>
+      </div>
     </section>
   );
 }

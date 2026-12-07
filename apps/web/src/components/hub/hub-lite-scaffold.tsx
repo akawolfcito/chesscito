@@ -23,19 +23,8 @@ import type {
   SeasonChallengeMeta,
 } from "@/components/hub/use-hub-data";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
-import { useThemeBackground } from "@/lib/themes/use-theme-background";
-import type { ThemeAssetKey } from "@/lib/themes/theme-registry";
+import { HubSceneShortcut } from "@/components/hub/hub-scene-shortcut";
 import { hapticTap } from "@/lib/haptics";
-
-const LEARN_SHORTCUT_ART = {
-  labyrinths: "hub.learn-scene.labyrinths",
-  minigames: "hub.learn-scene.minigames",
-  trophies: "hub.learn-scene.trophies",
-  badges: "hub.learn-scene.badges",
-  shop: "hub.learn-scene.shop",
-  focus: "hub.learn-scene.focus",
-  leaderboard: "hub.learn-scene.leaderboard",
-} as const satisfies Record<string, ThemeAssetKey>;
 
 export type HubLiteScaffoldProps = {
   // ── HUD ──
@@ -335,18 +324,18 @@ export function HubLiteScaffold({
             <div className="learn-hub-avatar" aria-hidden="true" />
             <nav className="learn-hub-shortcuts" aria-label={t("shortcutsLabel")}>
               <div className="learn-hub-shortcut-rail">
-                <LearnHubShortcut art="labyrinths" label={t("labyrinthsLink")} onClick={shortcuts.labyrinths} />
-                <LearnHubShortcut art="minigames" label={t("miniGamesLink")} onClick={shortcuts.minigames} />
+                <HubSceneShortcut art="labyrinths" label={t("labyrinthsLink")} onClick={shortcuts.labyrinths} />
+                <HubSceneShortcut art="minigames" label={t("miniGamesLink")} onClick={shortcuts.minigames} />
                 {shortcuts.leaderboard && (
-                  <LearnHubShortcut art="leaderboard" label={t("leaderboardLink")} onClick={shortcuts.leaderboard} />
+                  <HubSceneShortcut art="leaderboard" label={t("leaderboardLink")} onClick={shortcuts.leaderboard} />
                 )}
               </div>
               <div className="learn-hub-shortcut-rail">
-                <LearnHubShortcut art="trophies" label={t("trophiesLink")} onClick={shortcuts.trophies} />
-                <LearnHubShortcut art="badges" label={t("badgesLink")} onClick={shortcuts.badges} />
-                {shortcuts.shop && <LearnHubShortcut art="shop" label={t("shopLink")} onClick={shortcuts.shop} />}
+                <HubSceneShortcut art="trophies" label={t("trophiesLink")} onClick={shortcuts.trophies} />
+                <HubSceneShortcut art="badges" label={t("badgesLink")} onClick={shortcuts.badges} />
+                {shortcuts.shop && <HubSceneShortcut art="shop" label={t("shopLink")} onClick={shortcuts.shop} />}
                 <div className="learn-hub-focus-anchor">
-                  <LearnHubShortcut
+                  <HubSceneShortcut
                     art="focus"
                     label={t("focusLink")}
                     onClick={shortcuts.focus}
@@ -406,28 +395,5 @@ export function HubLiteScaffold({
       )}
 
     </section>
-  );
-}
-
-function LearnHubShortcut({ art, label, onClick, expanded, controls }: {
-  art: keyof typeof LEARN_SHORTCUT_ART;
-  label: string;
-  onClick: () => void;
-  expanded?: boolean;
-  controls?: string;
-}) {
-  const backgroundImage = useThemeBackground(LEARN_SHORTCUT_ART[art]);
-  return (
-    <button
-      type="button"
-      className="learn-hub-shortcut"
-      data-art={art}
-      style={{ backgroundImage }}
-      onClick={onClick}
-      aria-expanded={expanded}
-      aria-controls={controls}
-    >
-      <span>{label}</span>
-    </button>
   );
 }
