@@ -2067,7 +2067,7 @@ export const COACH_COPY = {
   whatYouDidWell: "WHAT YOU DID WELL",
   takeaways: "TAKEAWAYS",
   tips: "TIPS",
-  yourSessions: "JOURNAL",
+  yourSessions: "Journal",
   pastSessions: "Past Sessions",
   yourProgress: "YOUR PROGRESS",
   gamesAnalyzed: (n: number) => `Games analyzed: ${n}`,

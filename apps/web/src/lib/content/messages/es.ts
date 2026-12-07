@@ -393,7 +393,7 @@ const messages = {
     whatYouDidWell: "LO QUE HICISTE BIEN",
     takeaways: "APRENDIZAJES",
     tips: "CONSEJOS",
-    yourSessions: "DIARIO",
+    yourSessions: "Diario",
     pastSessions: "Sesiones anteriores",
     yourProgress: "TU PROGRESO",
     gamesAnalyzed: "Partidas analizadas: {count}",

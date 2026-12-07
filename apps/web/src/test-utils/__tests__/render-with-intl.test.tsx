@@ -15,7 +15,7 @@ function MissingKeyProbe() {
 describe("renderWithIntl", () => {
   it("resolves an EN bundle key via useTranslations", () => {
     renderWithIntl(<CoachTitleProbe />);
-    expect(screen.getByText("JOURNAL")).toBeInTheDocument();
+    expect(screen.getByText("Journal")).toBeInTheDocument();
   });
 
   it("falls back to the dotted key path on missing translations", () => {
@@ -27,8 +27,8 @@ describe("renderWithIntl", () => {
 
   it("accepts a locale override (ES bundle resolves the translated COACH_COPY key)", () => {
     // COACH_COPY migrated to ES in commit afb12a87+ — ES bundle now
-    // returns the real Spanish copy ("DIARIO") instead of mirroring EN.
+    // returns the real Spanish copy ("Diario") instead of mirroring EN.
     renderWithIntl(<CoachTitleProbe />, { locale: "es" });
-    expect(screen.getByText("DIARIO")).toBeInTheDocument();
+    expect(screen.getByText("Diario")).toBeInTheDocument();
   });
 });

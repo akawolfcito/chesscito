@@ -10052,6 +10052,7 @@ button.hud-resource-chip:active:not(:disabled) {
 :is(
   .minigames-library-header,
   .exercises-wallpaper-header,
+  .tj-root,
   .arena-wallpaper,
   .trophies-candy-page,
   .sheet-bg-hub,
@@ -15291,6 +15292,33 @@ button.hud-resource-chip:active:not(:disabled) {
 .leaderboard-podium .player-identity-pill-name {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* Training Journal (2026-12-07): the last page still on the cream wash. It
+   now shares the sheets' wallpaper with light ink. The session cards shown
+   to a connected player keep their cream plate for now. */
+.tj-root {
+  background-color: #14215a;
+  background-image: var(--theme-exercises-wallpaper);
+  color: #fff1d6;
+}
+
+.tj-no-wallet-text,
+.tj-loading-text,
+.tj-empty-state-body {
+  color: #e9dfca;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.tj-empty-state {
+  border-color: transparent;
+  background: rgb(9 17 42 / 42%);
+  box-shadow: none;
+}
+
+.tj-empty-state-title {
+  color: #fff1d6;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 /* Hall of Fame and the victory list (2026-12-07): same board as Leaders.
