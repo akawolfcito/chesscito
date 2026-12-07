@@ -27,7 +27,7 @@ export function SettingsSheetStub({ buildSha }: Props) {
     process.env.NEXT_PUBLIC_CHESSCITO_LEARN_WEB_ENABLED === "1" && isReady && !isMiniPay;
   return (
     <div className="settings-stub">
-      <h2 className="settings-stub-title">{t("title")}</h2>
+      <h2 className="language-modal-title">{t("title")}</h2>
       <div className="settings-stub-version">
         {t("versionChipLabel", { sha: buildSha })}
       </div>

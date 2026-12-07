@@ -4777,31 +4777,22 @@
   }
 
 
-  /* === settings sheet stub (v1 placeholder) === */
+  /* Learn settings inside the shared cream popup artwork. */
   .settings-stub {
     display: flex;
     flex-direction: column;
     gap: .75rem;
-    padding: 1rem;
-    color: #f5edd8;
+    color: var(--popup-title-color);
     font-family: var(--font-game-display);
-  }
-
-  .settings-stub-title {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 800;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, .4);
   }
 
   .settings-stub-version {
     font-size: .75rem;
     padding: 2px 8px;
-    background: rgba(0, 0, 0, .35);
-    border: 1px solid rgba(244, 217, 122, .4);
+    background: rgba(255, 248, 222, .85);
+    border: 1px solid rgba(180, 120, 35, .45);
     border-radius: 999px;
-    align-self: flex-start;
-    color: #d8cdb8;
+    align-self: center;
   }
 
   .settings-stub-toggles {
@@ -4812,12 +4803,14 @@
   }
 
   .settings-toggle {
+    display: flex;
+    align-items: center;
     min-height: 44px;
     padding: 0 1rem;
     border-radius: 10px;
-    border: 1.5px solid rgba(244, 217, 122, .4);
-    background: rgba(40, 30, 55, .85);
-    color: #d8cdb8;
+    border: 1.5px solid rgba(180, 120, 35, .45);
+    background: linear-gradient(rgba(255, 248, 222, .95), rgba(247, 226, 175, .95));
+    color: inherit;
     font-family: inherit;
     font-weight: 700;
     font-size: .9rem;
@@ -4825,7 +4818,7 @@
   }
 
   .settings-toggle--disabled {
-    opacity: .55;
+    opacity: .7;
     cursor: not-allowed;
   }
 

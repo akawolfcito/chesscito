@@ -60,6 +60,8 @@ const sheetVariants = cva(
         left: "inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
         right:
           "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
+        center:
+          "inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-[340px] max-h-[92dvh] overflow-y-auto overscroll-contain bg-transparent p-0 shadow-none data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       },
     },
     defaultVariants: {

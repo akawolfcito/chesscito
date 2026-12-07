@@ -37,8 +37,9 @@ const ProSheet = dynamic(
 );
 import { ProfileSheet } from "@/components/profile/profile-sheet";
 import { SettingsSheetStub } from "@/components/hub/settings-sheet-stub";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { ContextualHeader } from "@/components/ui/contextual-header";
+import { Sheet, SheetClose, SheetContent } from "@/components/ui/sheet";
+import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
+import { useThemeBackground } from "@/lib/themes/use-theme-background";
 import { useBadgeSheetState } from "@/lib/badges/use-badge-sheet-state";
 import { useShopSheetState } from "@/lib/shop/use-shop-sheet-state";
 import { useClaimQueue } from "@/hooks/use-claim-queue";
@@ -151,6 +152,7 @@ export function LearnHubClient({
   const tHud = useTranslations("HUD_COPY");
   const tScaffold = useTranslations("HUB_SCAFFOLD_COPY");
   const tSettings = useTranslations("SETTINGS_STUB_COPY");
+  const settingsPanelBackground = useThemeBackground("shared.panel-bg");
   const router = useRouter();
   // Read-only hub data (wallet, trophies, stars/shields, Lite
   // passport/content-loop/quota/season) is hydrated by useHubData and
@@ -761,19 +763,26 @@ export function LearnHubClient({
       {!IS_LOCAL_LEARN && <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} />}
       <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
         <SheetContent
-          side="bottom"
+          side="center"
           hideClose
           title={tSettings("title")}
-          className="settings-sheet"
+          className="bg-[length:100%_100%] bg-no-repeat"
+          style={{ backgroundImage: settingsPanelBackground }}
         >
-          <div className="-mx-6 -mt-6 border-b border-[rgba(110,65,15,0.30)] pt-[calc(env(safe-area-inset-top)+0.25rem)]">
-            <ContextualHeader
-              variant="close-control"
-              title={tSettings("title")}
-              close={{ onClick: () => setSettingsOpen(false), label: tSettings("closeAriaLabel") }}
+          <SheetClose
+            className="candy-close-asset-button absolute right-[4%] top-[4%] z-10"
+            aria-label={tSettings("closeAriaLabel")}
+          >
+            <ThemeAssetPicture
+              slot="shared.close"
+              alt=""
+              className="h-10 w-10 object-contain"
+              draggable={false}
             />
+          </SheetClose>
+          <div className="arena-result-popup-content">
+            <SettingsSheetStub buildSha={process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"} />
           </div>
-          <SettingsSheetStub buildSha={process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"} />
         </SheetContent>
       </Sheet>
     </>

@@ -23,6 +23,7 @@ const APP_ROUTE_PREFIXES = [
   "/coach",
   "/challenge",
   "/trophies",
+  "/minigames",
   "/victory",
   "/about",
   "/support",

@@ -22,6 +22,7 @@ describe("isAppRoute", () => {
     expect(isAppRoute("/arena")).toBe(true);
     expect(isAppRoute("/coach")).toBe(true);
     expect(isAppRoute("/trophies")).toBe(true);
+    expect(isAppRoute("/minigames")).toBe(true);
     expect(isAppRoute("/victory")).toBe(true);
   });
 
@@ -86,6 +87,7 @@ describe("isAppRoute", () => {
     expect(isAppRoute("/en/arena")).toBe(true);
     expect(isAppRoute("/es/coach/history")).toBe(true);
     expect(isAppRoute("/en/trophies")).toBe(true);
+    expect(isAppRoute("/es/minigames")).toBe(true);
     expect(isAppRoute("/es/victory/0xabc")).toBe(true);
     expect(isAppRoute("/en/about")).toBe(true);
     expect(isAppRoute("/es/support")).toBe(true);
