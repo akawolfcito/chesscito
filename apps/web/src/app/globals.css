@@ -15293,6 +15293,40 @@ button.hud-resource-chip:active:not(:disabled) {
   overflow-wrap: anywhere;
 }
 
+/* Hall of Fame and the victory list (2026-12-07): same board as Leaders.
+   Rows sit on the scene behind dividers; only the champion keeps a plate. */
+.victory-card-compact {
+  border: 0;
+  border-bottom: 1px solid rgb(255 241 214 / 14%);
+  border-radius: 0;
+  background: none;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.victory-card-compact:active {
+  background: rgb(255 255 255 / 6%);
+}
+
+.victory-card-compact--champion {
+  border: 1px solid #e6b558;
+  border-radius: 16px;
+  background: linear-gradient(#324471, #172452);
+}
+
+.victory-card-medal:not(.is-gold, .is-silver, .is-bronze) {
+  color: #fff1d6;
+  background: rgb(255 241 214 / 10%);
+  box-shadow: inset 0 0 0 1px rgb(255 241 214 / 30%);
+}
+
+.victory-card-compact .victory-card-id {
+  color: #f6d894;
+}
+
+.victory-card-compact .victory-card-medal {
+  text-shadow: none;
+}
+
 .sheet-bg-leaderboard .leaderboard-list-cut-label {
   color: #fff1d6;
   text-shadow: 0 1px 3px #09112a;

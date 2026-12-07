@@ -172,16 +172,16 @@ export function TrophyCard({ entry, variant, featured = false, rank }: Props) {
               variant={playerVariant}
               name={playerName}
               size="sm"
-              className="text-xs text-[rgba(63,34,8,0.60)]"
+              className="text-xs scene-text"
             />
           )}
         </div>
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-nano font-bold uppercase text-[rgba(63,34,8,0.75)]">
+          <span className="flex items-center gap-1 text-xs font-bold scene-text-muted">
             <CandyIcon name="move" className="h-3 w-3 text-amber-600" />
             {entry.totalMoves}
           </span>
-          <span className="flex items-center gap-1 text-nano font-bold uppercase text-[rgba(63,34,8,0.75)]">
+          <span className="flex items-center gap-1 text-xs font-bold scene-text-muted">
             <CandyIcon name="time" className="h-3 w-3 text-amber-600" />
             {formatTimeMs(entry.timeMs)}
           </span>
@@ -189,22 +189,22 @@ export function TrophyCard({ entry, variant, featured = false, rank }: Props) {
       </div>
       
       <div className="flex flex-col items-end gap-1">
-        <span className="text-nano font-bold text-[rgba(63,34,8,0.40)] uppercase tracking-widest">
+        <span className="whitespace-nowrap text-xs font-bold scene-text-muted">
           {formatDate(entry.timestamp)}
         </span>
         {!isHoF && (
           <button
             type="button"
             onClick={() => void handleShare()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(63,34,8,0.08)] transition active:scale-90"
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 transition active:scale-90"
           >
-            <CandyIcon name="share" className="h-3.5 w-3.5 text-[rgba(63,34,8,0.60)]" />
+            <CandyIcon name="share" className="h-3.5 w-3.5 scene-text-muted" />
           </button>
         )}
       </div>
 
       {toast && (
-        <p className="absolute right-14 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700 animate-in fade-in">
+        <p className="absolute right-14 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-300 animate-in fade-in">
           {toast}
         </p>
       )}
