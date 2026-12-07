@@ -2,9 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AppModeSwitch } from "@/components/hub/app-mode-switch";
 import { HubSceneShortcut } from "@/components/hub/hub-scene-shortcut";
-import { LanguageChip } from "@/components/hub/language-chip";
 import { PeonesBalanceChipView } from "@/components/peones/peones-balance-chip";
 import { CandyIcon } from "@/components/redesign/candy-icon";
 import { hapticTap } from "@/lib/haptics";
@@ -32,6 +30,8 @@ type PlayHubScaffoldProps = {
   onTrophiesTap: () => void;
   onLeadersTap: () => void;
   onArenaPress: () => void;
+  /** Opens the settings sheet, which now holds the language picker (as in LEARN). */
+  onSettingsTap: () => void;
 };
 
 export function PlayHubScaffold({
@@ -47,6 +47,7 @@ export function PlayHubScaffold({
   onTrophiesTap,
   onLeadersTap,
   onArenaPress,
+  onSettingsTap,
 }: PlayHubScaffoldProps) {
   const tHud = useTranslations("HUD_COPY");
   const tPlay = useTranslations("PLAY_HUB_COPY");
@@ -59,15 +60,27 @@ export function PlayHubScaffold({
     >
       <header className="hub-scaffold-hud">
         <div className="hub-scaffold-hud-top hub-home-hud">
+          {/* Same header as LEARN (2026-12-07): wallet and balance on the left,
+              the access icons and the settings gear on the right. */}
           <div className="hub-scaffold-hud-left hub-home-hud-left">
-            {isWalletConnected ? (
+            {!isWalletConnected ? (
+              <button
+                type="button"
+                onClick={onConnectTap}
+                aria-label={tHud("connectAriaLabel")}
+                className="learn-hub-wallet"
+              >
+                <CandyIcon name="wallet" className="candy-tray-pill-icon candy-tray-pill-icon--floating" />
+                <span>{tHud("connectLabel")}</span>
+              </button>
+            ) : (
               <PeonesBalanceChipView
                 state={peones}
                 onRefetch={onPeonesRefetch}
                 surface="hub"
                 showRecharge
               />
-            ) : null}
+            )}
           </div>
           {/* ACCESS cluster (founder direction, 2026-08-30).
               The header holds two semantic zones, and the split is SEMANTIC,
@@ -77,18 +90,6 @@ export function PlayHubScaffold({
               "this is what you can open". Hairline dividers make the grouping
               deliberate, so it reads as a system instead of as leftovers. */}
           <div className="hub-scaffold-hud-right hub-home-hud-right play-hub-access-cluster">
-            {!isWalletConnected ? (
-              <button
-                type="button"
-                onClick={onConnectTap}
-                aria-label={tHud("connectAriaLabel")}
-                className="candy-tray-pill hub-hud-pill"
-              >
-                <CandyIcon name="wallet" className="candy-tray-pill-icon candy-tray-pill-icon--floating" />
-                <span>{tHud("connectLabel")}</span>
-              </button>
-            ) : null}
-            <LanguageChip variant="bare" />
             {/* Inbox — 2026-08-29. PLAY never had one: `InboxChip` was mounted
                 only in the LEARN hub, so notifications simply did not reach
                 anyone in PLAY.
@@ -106,6 +107,12 @@ export function PlayHubScaffold({
             <div className="play-hub-daily-anchor" data-tour-target="daily">
               {dailySlot}
             </div>
+            <button
+              type="button"
+              className="learn-hub-settings"
+              aria-label={tShortcuts("settingsLink")}
+              onClick={onSettingsTap}
+            />
           </div>
         </div>
       </header>
@@ -120,7 +127,6 @@ export function PlayHubScaffold({
             height={231}
             draggable={false}
           />
-          <AppModeSwitch activeMode="play" />
         </div>
 
         <nav className="learn-hub-shortcuts play-hub-shortcuts" aria-label={tPlay("actionsAriaLabel")}>

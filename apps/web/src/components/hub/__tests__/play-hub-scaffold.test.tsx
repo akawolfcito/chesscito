@@ -3,11 +3,8 @@ import { renderWithIntl as render } from "@/test-utils/render-with-intl";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PlayHubScaffold } from "../play-hub-scaffold";
-import { PLAY_HUB_COPY } from "@/lib/content/editorial";
+import { HUB_LITE_COPY, HUD_COPY, PLAY_HUB_COPY } from "@/lib/content/editorial";
 
-vi.mock("@/components/hub/app-mode-switch", () => ({
-  AppModeSwitch: () => <div data-testid="mode-switch" />,
-}));
 vi.mock("@/components/hub/language-chip", () => ({ LanguageChip: () => null }));
 vi.mock("@/components/peones/peones-balance-chip", () => ({
   PeonesBalanceChipView: () => <div data-testid="peones-chip" />,
@@ -25,6 +22,7 @@ const props = {
   onTrophiesTap: vi.fn(),
   onLeadersTap: vi.fn(),
   onArenaPress: vi.fn(),
+  onSettingsTap: vi.fn(),
 };
 
 describe("PlayHubScaffold", () => {
@@ -36,7 +34,6 @@ describe("PlayHubScaffold", () => {
     expect(hub).toHaveClass("hub-home-scaffold");
     expect(container.querySelector(".hub-scaffold-hud-top")).toHaveClass("hub-home-hud");
     expect(screen.getByAltText("Chesscito")).toBeInTheDocument();
-    expect(screen.getByTestId("mode-switch")).toBeInTheDocument();
     expect(screen.getByTestId("play-daily")).toBeInTheDocument();
     const shortcuts = screen.getByRole("navigation", { name: PLAY_HUB_COPY.actionsAriaLabel });
     const duel = screen.getByTestId("play-chess-cta");
@@ -69,6 +66,14 @@ describe("PlayHubScaffold", () => {
     const duel = screen.getByRole("button", { name: PLAY_HUB_COPY.arenaAriaLabel });
     await userEvent.click(duel);
     expect(props.onArenaPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("shares the LEARN header: no mode switch, bare Connect, a settings gear", async () => {
+    const { container } = render(<PlayHubScaffold {...props} isWalletConnected={false} />);
+    expect(container.querySelector(".hub-app-mode-switch")).toBeNull();
+    expect(screen.getByRole("button", { name: HUD_COPY.connectAriaLabel })).toHaveClass("learn-hub-wallet");
+    await userEvent.click(screen.getByRole("button", { name: HUB_LITE_COPY.settingsLink }));
+    expect(props.onSettingsTap).toHaveBeenCalledTimes(1);
   });
 
   it("shows Peones only for connected wallets", () => {

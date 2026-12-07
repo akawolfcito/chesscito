@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "@/i18n/navigation";
 import { PlayHubScaffold } from "@/components/hub/play-hub-scaffold";
 import { HubDailyTile } from "@/components/hub/hub-daily-tile";
+import { HubSettingsSheet } from "@/components/hub/hub-settings-sheet";
 import { isInboxEnabled } from "@/lib/feature-flags";
 import { InboxChip } from "@/components/inbox/inbox-chip";
 import { usePlayHubData } from "@/components/hub/use-play-hub-data";
@@ -69,6 +70,7 @@ export function PlayHubClient({
   const pro = proDisplayState(entitlement);
   const [dailyProgress, setDailyProgress] = useState<DailyProgress | null>(null);
   const [collection, setCollection] = useState<"badges" | "trophies" | "leaders" | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     const refresh = () => setDailyProgress(getDailyProgress());
@@ -103,7 +105,7 @@ export function PlayHubClient({
       <PlayHubScaffold
         isWalletConnected={isConnected}
         peones={peones.state}
-        dailySlot={<HubDailyTile variant="corner-icon" />}
+        dailySlot={<HubDailyTile variant="corner-icon" cornerIconSlot="hub.learn-scene.gift" />}
         inboxSlot={isInboxEnabled() ? <InboxChip /> : undefined}
         onPeonesRefetch={() => void peones.refetch()}
         onConnectTap={() => {
@@ -128,6 +130,7 @@ export function PlayHubClient({
         onTrophiesTap={() => setCollection("trophies")}
         onLeadersTap={() => setCollection("leaders")}
         onArenaPress={handleArenaPress}
+        onSettingsTap={() => setSettingsOpen(true)}
       />
       <ProSheet {...proSheet.sheetProps} />
       <ShopSheet {...shopSheet.sheetProps} />
@@ -135,6 +138,7 @@ export function PlayHubClient({
       <PlayBadgesSheet open={collection === "badges"} onOpenChange={closeCollection} />
       <TrophiesSheet open={collection === "trophies"} onOpenChange={closeCollection} showTrigger={false} />
       <PlayLeadersSheet open={collection === "leaders"} onOpenChange={closeCollection} />
+      <HubSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
     </>
   );
 }

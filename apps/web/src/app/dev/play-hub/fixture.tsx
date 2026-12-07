@@ -66,6 +66,7 @@ export function PlayHubFixture({ variant }: { variant: PlayHubVariant }) {
       onTrophiesTap={noop}
       onLeadersTap={noop}
       onArenaPress={noop}
+      onSettingsTap={noop}
     />
   );
 }

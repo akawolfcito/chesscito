@@ -35,11 +35,8 @@ const ProSheet = dynamic(
   () => import("@/components/pro/pro-sheet").then((m) => m.ProSheet),
   { ssr: false },
 );
+import { HubSettingsSheet } from "@/components/hub/hub-settings-sheet";
 import { ProfileSheet } from "@/components/profile/profile-sheet";
-import { LearnSettings } from "@/components/hub/learn-settings";
-import { Sheet, SheetClose, SheetContent } from "@/components/ui/sheet";
-import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
-import { useThemeBackground } from "@/lib/themes/use-theme-background";
 import { useBadgeSheetState } from "@/lib/badges/use-badge-sheet-state";
 import { useShopSheetState } from "@/lib/shop/use-shop-sheet-state";
 import { useClaimQueue } from "@/hooks/use-claim-queue";
@@ -151,8 +148,6 @@ export function LearnHubClient({
   const PrivacyOptions = useHintAuthorization()?.PrivacyOptions;
   const tHud = useTranslations("HUD_COPY");
   const tScaffold = useTranslations("HUB_SCAFFOLD_COPY");
-  const tSettings = useTranslations("SETTINGS_STUB_COPY");
-  const settingsPanelBackground = useThemeBackground("shared.panel-bg");
   const router = useRouter();
   // Read-only hub data (wallet, trophies, stars/shields, Lite
   // passport/content-loop/quota/season) is hydrated by useHubData and
@@ -761,33 +756,7 @@ export function LearnHubClient({
         />
       )}
       {!IS_LOCAL_LEARN && <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} />}
-      <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <SheetContent
-          side="center"
-          hideClose
-          title={tSettings("title")}
-          className="bg-[length:100%_100%] bg-no-repeat"
-          style={{ backgroundImage: settingsPanelBackground }}
-        >
-          <SheetClose
-            className="candy-close-asset-button absolute right-[4%] top-[4%] z-10"
-            aria-label={tSettings("closeAriaLabel")}
-          >
-            <ThemeAssetPicture
-              slot="shared.close"
-              alt=""
-              className="h-10 w-10 object-contain"
-              draggable={false}
-            />
-          </SheetClose>
-          <div className="arena-result-popup-content">
-            <LearnSettings
-              buildSha={process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"}
-              onApplyLanguage={() => setSettingsOpen(false)}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
+      <HubSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
     </>
   );
 }
