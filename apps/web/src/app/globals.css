@@ -10229,10 +10229,8 @@ button.hud-resource-chip:active:not(:disabled) {
   align-items: center;
   gap: 6px;
   margin: 0 0 6px;
-  font-size: 0.68rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.9rem;
+  font-weight: 800;
   text-shadow: 0 1px 3px #09112a;
 }
 
@@ -10265,7 +10263,7 @@ button.hud-resource-chip:active:not(:disabled) {
   align-items: flex-start;
   gap: 7px;
   padding: 12px;
-  border: 1px solid rgb(255 225 153 / 34%);
+  border: 1px solid transparent;
   border-radius: 16px;
   background: radial-gradient(ellipse at top, #273c89, transparent 72%), #101b45;
   text-align: left;
