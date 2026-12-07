@@ -10200,8 +10200,7 @@ button.hud-resource-chip:active:not(:disabled) {
 }
 
 .minigames-library-header {
-  margin: 0 -14px 12px;
-  border-bottom: 1px solid rgb(255 241 214 / 24%);
+  margin: 0 -14px 16px;
 }
 
 .minigames-library-progress {
@@ -10233,83 +10232,105 @@ button.hud-resource-chip:active:not(:disabled) {
   object-fit: contain;
 }
 
-.minigames-library-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.minigames-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.minigames-library-row {
+.minigames-library-grid[data-featured] {
+  grid-template-columns: 1fr;
+}
+
+.minigames-library-card {
+  position: relative;
   display: flex;
   width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  /* 44px is the tap-target floor the rest of the app holds to. */
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid rgba(243, 230, 196, 0.22);
-  border-radius: 12px;
-  background: rgb(9 17 42 / 78%);
+  min-height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid rgb(255 225 153 / 34%);
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top, #273c89, transparent 72%), #101b45;
   text-align: left;
   color: inherit;
 }
 
-.minigames-library-row-icon {
+.minigames-library-grid[data-featured] .minigames-library-card {
+  flex-direction: row;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.minigames-library-card:focus-visible {
+  outline: 2px solid #ffe198;
+  outline-offset: 2px;
+}
+
+.minigames-library-card-icon {
   display: block;
-  width: 24px;
-  height: 26px;
+  width: 64px;
+  height: 64px;
+  align-self: center;
   flex-shrink: 0;
+}
+
+.minigames-library-card-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
-.minigames-library-row-text {
-  display: flex;
+.minigames-library-grid[data-featured] .minigames-library-card-icon {
+  width: 72px;
+  height: 72px;
+}
+
+.minigames-library-card-text {
+  display: grid;
+  gap: 2px;
   min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 1px;
 }
 
-.minigames-library-row-title {
-  font-size: 0.78rem;
+.minigames-library-card-title {
+  font: 700 0.94rem/1.15 var(--font-game-display), system-ui, sans-serif;
+  color: #fff1d6;
+}
+
+.minigames-library-card-engine {
+  color: #f5d692;
+  font-size: 0.6rem;
   font-weight: 800;
-}
-
-/* The game family, quiet and second — the hierarchy a 50px tile has no room
-   for. Together with the title above it, a row says "one challenge, from this
-   family" without a word of explanation. */
-.minigames-library-row-engine {
-  font-size: 0.58rem;
-  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #e1d5bd;
 }
 
-/* ⛔ NOT a button and NOT a lock. There is nothing to do with it today, and a
-   disabled-looking control invites taps that go nowhere. */
+.minigames-library-card-description {
+  color: #e2dbf0;
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+
+.minigames-library-card-done {
+  margin-top: auto;
+  color: #a9edc7;
+  font-size: 0.63rem;
+  font-weight: 700;
+}
+
 .minigames-library-upcoming {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   text-align: center;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: #f3e6c4;
   text-shadow: 0 1px 3px #09112a;
-}
-
-/* A completed row is still a live, tappable row — replay is the point. The
-   marker is a quiet label, never a lock and never a dimmed state. */
-.minigames-library-row-done {
-  flex-shrink: 0;
-  font-size: 0.56rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #e1d5bd;
 }
 
 /* Daily gift corner-icon (P1-B) — gift glyph + streak badge, opens daily sheet.

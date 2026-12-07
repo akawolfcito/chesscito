@@ -134,11 +134,11 @@ export function MiniGamesLibrary({ labyrinthsOnly = false }: { labyrinthsOnly?: 
     router.push(`/exercises?content=${encodeURIComponent(entry.challengeId)}&from=library${labyrinthsOnly ? "&slot=labyrinths" : ""}`);
   };
 
-  const row = (entry: LibraryChallenge) => (
+  const card = (entry: LibraryChallenge) => (
     <li key={entry.challengeId}>
       <button
         type="button"
-        className="minigames-library-row"
+        className="minigames-library-card"
         data-testid={`library-challenge-${entry.challengeId}`}
         data-completed={String(entry.completed)}
         data-engine={entry.engineId}
@@ -146,22 +146,24 @@ export function MiniGamesLibrary({ labyrinthsOnly = false }: { labyrinthsOnly?: 
       >
         <ThemeAssetPicture
           slot={ENGINE_ICON_SLOT[entry.engineId]}
-          pictureClassName="minigames-library-row-icon"
+          pictureClassName="minigames-library-card-icon"
+          sizes="72px"
           alt=""
           aria-hidden="true"
         />
-        {/* The hierarchy the 50px tile has no room for: the CHALLENGE is the
-            line you read, its GAME is the quiet second line under it. */}
-        <span className="minigames-library-row-text">
-          <span className="minigames-library-row-title">
+        <span className="minigames-library-card-text">
+          <span className="minigames-library-card-title">
             {entry.challenge.title ?? entry.challengeId}
           </span>
-          <span className="minigames-library-row-engine">
+          <span className="minigames-library-card-engine">
             {t(`engines.${entry.engineId}` as const)}
+          </span>
+          <span className="minigames-library-card-description">
+            {t(`libraryMechanics.${entry.engineId}` as const)}
           </span>
         </span>
         {entry.completed ? (
-          <span className="minigames-library-row-done">{t("libraryCompleted")}</span>
+          <span className="minigames-library-card-done">{t("libraryCompleted")}</span>
         ) : null}
       </button>
     </li>
@@ -188,7 +190,12 @@ export function MiniGamesLibrary({ labyrinthsOnly = false }: { labyrinthsOnly?: 
           <h2 id="library-heading-today" className="minigames-library-group-title">
             {t("libraryToday")}
           </h2>
-          <ul className="minigames-library-list">{library.today.map(row)}</ul>
+          <ul
+            className="minigames-library-grid"
+            data-featured={labyrinthsOnly && library.today.length === 1 ? "true" : undefined}
+          >
+            {library.today.map(card)}
+          </ul>
         </section>
       ) : null}
 
@@ -201,7 +208,7 @@ export function MiniGamesLibrary({ labyrinthsOnly = false }: { labyrinthsOnly?: 
           <h2 id="library-heading-done" className="minigames-library-group-title">
             {t("libraryDone")}
           </h2>
-          <ul className="minigames-library-list">{library.completed.map(row)}</ul>
+          <ul className="minigames-library-grid">{library.completed.map(card)}</ul>
         </section>
       ) : null}
 

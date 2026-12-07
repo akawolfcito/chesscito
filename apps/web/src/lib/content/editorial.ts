@@ -3711,6 +3711,14 @@ export const MINIGAMES_COPY = {
   labyrinthsTitle: "Labyrinths",
   labyrinthsSubtitle: "Find a path across the board.",
   libraryUpcomingTime: "More challenges unlock at the next refresh in {hours}h.",
+  libraryMechanics: {
+    "rook-rail": "Find a route with the rook.",
+    "pivot-run": "Plan a route along diagonals.",
+    "n-queens": "Place queens so none can attack.",
+    "safe-path": "Reach the goal without being attacked.",
+    "knight-tour": "Visit new squares with the knight.",
+    "promotion-run": "Guide your pawn to promotion.",
+  },
   engines: {
     "rook-rail": "Rook Rail",
     "pivot-run": "Pivot Run",

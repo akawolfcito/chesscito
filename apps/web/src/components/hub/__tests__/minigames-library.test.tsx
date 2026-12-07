@@ -73,6 +73,18 @@ describe("L-1 — today's assigned challenges are playable", () => {
     fireEvent.click(screen.getByTestId(`library-challenge-${target}`));
     expect(pushMock).toHaveBeenCalledWith(`/exercises?content=${target}&from=library`);
   });
+
+  it("features the sole available labyrinth with its mechanic summary", () => {
+    const target = pool.find((entry) => entry.engineId === "rook-rail")!.challengeId;
+    assign([target]);
+    render(<MiniGamesLibrary labyrinthsOnly />);
+
+    const challenge = screen.getByTestId(`library-challenge-${target}`);
+    expect(challenge.closest("ul")).toHaveAttribute("data-featured", "true");
+    expect(challenge).toHaveTextContent("Find a route with the rook.");
+    fireEvent.click(challenge);
+    expect(pushMock).toHaveBeenCalledWith(`/exercises?content=${target}&from=library&slot=labyrinths`);
+  });
 });
 
 describe("L-2 — completed challenges stay replayable", () => {

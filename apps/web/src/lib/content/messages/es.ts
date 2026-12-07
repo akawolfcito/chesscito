@@ -2191,6 +2191,14 @@ const messages = {
     labyrinthsSubtitle: "Encuentra la ruta del tablero.",
     libraryUpcomingTime: "Los próximos desafíos se habilitan con la renovación en {hours} h.",
     // Los nombres de los juegos son nombres de producto: no se traducen.
+    libraryMechanics: {
+      "rook-rail": "Encuentra una ruta con la torre.",
+      "pivot-run": "Planea una ruta en diagonal.",
+      "n-queens": "Coloca las damas sin que se ataquen.",
+      "safe-path": "Llega a la meta sin que te ataquen.",
+      "knight-tour": "Visita nuevas casillas con el caballo.",
+      "promotion-run": "Guía tu peón hasta coronarlo.",
+    },
     engines: { ...en.MINIGAMES_COPY.engines },
   },
   HUB_LITE_COPY: {
