@@ -380,6 +380,39 @@ async function buildFamily(
     };
   }
 
+  if (options?.format === "webp") {
+    // Landing-owned art ships as WebP only; alpha is kept.
+    let webp: Buffer;
+    try {
+      webp = await sharp(canonical.png).webp({ quality: 80, effort: 6 }).toBuffer();
+    } catch (error) {
+      throw new AssetFamilyError(
+        "generation-failed",
+        "the webp could not be generated",
+        { cause: error },
+      );
+    }
+    const member: FamilyMember = {
+      suffix: ".webp",
+      url: `${basename}.webp`,
+      extension: "webp",
+      width: canonical.width,
+      height: canonical.height,
+      buffer: webp,
+    };
+    await validateMember(member, canonical.png, false);
+    return {
+      members: [member],
+      result: {
+        files: [member.url],
+        width: canonical.width,
+        height: canonical.height,
+        responsiveWidths: [],
+        sourceSignature: await normalizedVisualSignature(canonical.png),
+      },
+    };
+  }
+
   const members: FamilyMember[] = [];
 
   try {

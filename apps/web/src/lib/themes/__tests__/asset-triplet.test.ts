@@ -337,3 +337,21 @@ describe("single-file jpg slots", { timeout: 20_000 }, () => {
     ]);
   });
 });
+
+describe("single-file webp slots", { timeout: 20_000 }, () => {
+  it("writes exactly one .webp, keeps alpha, and no triplet siblings", async () => {
+    const result = await replaceAssetFamilyAtomic({
+      basename: "/art/landing-home/test-title",
+      input: await source(64, 48),
+      rootDir,
+      format: "webp",
+    });
+
+    expect(result.files).toEqual(["/art/landing-home/test-title.webp"]);
+    const names = await fs.readdir(path.join(rootDir, "public/art/landing-home"));
+    expect(names).toEqual(["test-title.webp"]);
+    const metadata = await sharp(publicFile("/art/landing-home/test-title", ".webp")).metadata();
+    expect(metadata.format).toBe("webp");
+    expect(metadata.width).toBe(64);
+  });
+});

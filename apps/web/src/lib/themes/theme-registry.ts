@@ -48,7 +48,7 @@ export type AppRoot = "web" | "landing";
 
 /** Extensions a single-file slot may declare. A slot without `format` is a
  *  PNG/WebP/AVIF triplet — the shape ~165 slots have. */
-export type SingleFileFormat = "jpg" | "ico" | "png";
+export type SingleFileFormat = "jpg" | "ico" | "png" | "webp";
 
 export type ThemeAssetEntry = {
   /** Legacy string basenames remain valid. An explicit object can select an
