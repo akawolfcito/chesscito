@@ -11940,6 +11940,8 @@ button.hud-resource-chip:active:not(:disabled) {
      spec, which would clip those badges. Inline padding gives them
      clearance without restructuring the markup. */
   padding-inline: 8px;
+  /* Same overhang upward: the first row (color toggle) needs top clearance too. */
+  padding-top: 8px;
 }
 
 .arena-scaffold-soft-gate-primary,
