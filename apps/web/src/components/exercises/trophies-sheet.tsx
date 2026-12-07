@@ -57,7 +57,7 @@ export function TrophiesSheet({ open, onOpenChange, showTrigger = true }: Trophi
         description={t(CHESSCITO_LITE_MODE ? "pageDescriptionLite" : "pageDescription")}
         className={`mission-shell sheet-bg-hub flex h-[100dvh] flex-col rounded-none border-0 ${IS_LOCAL_LEARN ? "android-navigation-sheet" : "pb-[5rem]"}`}
       >
-        <div className={`shrink-0 border-b border-[rgba(110,65,15,0.30)] ${IS_LOCAL_LEARN
+        <div className={`shrink-0 ${IS_LOCAL_LEARN
           ? "android-screen-header"
           : "-mx-6 -mt-6 pt-[calc(env(safe-area-inset-top)+0.25rem)]"}`}>
           <ContextualHeader

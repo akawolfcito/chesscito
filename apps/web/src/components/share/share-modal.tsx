@@ -152,7 +152,7 @@ export function ShareModal({
             boxShadow: '0 -8px 24px rgba(0, 0, 0, 0.18)',
           }}
         >
-          <div className="border-b border-[rgba(110,65,15,0.30)]">
+          <div>
             <ContextualHeader
               variant="close-control"
               icon="share"

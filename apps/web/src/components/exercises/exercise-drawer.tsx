@@ -305,7 +305,7 @@ export function ExerciseDrawer({
         ) : null}
 
         <div
-          className="absolute inset-x-0 top-0 z-20 border-b border-[rgba(110,65,15,0.25)] pt-[calc(env(safe-area-inset-top)+0.25rem)]"
+          className="absolute inset-x-0 top-0 z-20 pt-[calc(env(safe-area-inset-top)+0.25rem)]"
           style={{
             background: 'rgba(255,248,228,0.42)',
             backdropFilter: 'blur(8px)',

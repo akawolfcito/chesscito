@@ -42,7 +42,7 @@ export function MissionHeaderCandy({
   const t = useTranslations("MISSION_DETAIL_COPY");
   return (
     <>
-      <div className="shrink-0 -mx-6 -mt-6 border-b border-[rgba(110,65,15,0.30)] pt-[calc(env(safe-area-inset-top)+0.25rem)]">
+      <div className="shrink-0 -mx-6 -mt-6 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
         <ContextualHeader
           variant="close-control"
           icon={resolvedIcon}

@@ -47,7 +47,7 @@ export function AchievementDetailSheet({ open, onOpenChange, achievement }: Prop
         {/* Canonical header strip. The earned/locked eyebrow now sits
          *  above the close-control header preserving the original
          *  visual stacking and DOM order. */}
-        <div className="shrink-0 -mx-6 -mt-6 rounded-t-3xl border-b border-[rgba(110,65,15,0.30)] pt-[calc(env(safe-area-inset-top)+0.25rem)]">
+        <div className="shrink-0 -mx-6 -mt-6 rounded-t-3xl pt-[calc(env(safe-area-inset-top)+0.25rem)]">
           <p
             className="text-nano font-bold uppercase tracking-wider px-4 pt-1"
             style={{ color: "rgba(110, 65, 15, 0.55)" }}

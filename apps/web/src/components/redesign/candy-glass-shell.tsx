@@ -64,7 +64,7 @@ export function CandyGlassShell({
       }}
     >
       {(title || onClose) && (
-        <div className="-mx-5 -mt-5 border-b border-[rgba(110,65,15,0.30)]">
+        <div className="-mx-5 -mt-5">
           {onClose ? (
             <ContextualHeader
               variant="close-control"

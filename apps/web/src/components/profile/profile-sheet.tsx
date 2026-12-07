@@ -298,7 +298,7 @@ export function ProfileSheet({ open, onOpenChange }: Props) {
          *  served as visual title) — now a real Z2 strip sits above the
          *  banner so the close affordance lives where the user expects
          *  it across every sheet. */}
-        <div className="shrink-0 -mx-6 -mt-6 border-b border-[rgba(110,65,15,0.30)] pt-[calc(env(safe-area-inset-top)+0.25rem)]">
+        <div className="shrink-0 -mx-6 -mt-6 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
           <ContextualHeader
             variant="close-control"
             iconSlot={<TileIconSlot slot="arena.player-you" />}

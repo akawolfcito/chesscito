@@ -120,7 +120,7 @@ export function AccountSheet({
         // rule (badge/shop/trophies/account). Full-screen sheet, dock overlaid.
         className="sheet-bg-hub rounded-none border-0 h-[100dvh] flex flex-col focus:outline-none focus-visible:outline-none"
       >
-        <div className="-mx-6 -mt-6 shrink-0 border-b border-[rgba(110,65,15,0.30)]">
+        <div className="-mx-6 -mt-6 shrink-0">
           <ContextualHeader
             variant="close-control"
             iconSlot={<TileIconSlot slot="account.account-icon" />}
