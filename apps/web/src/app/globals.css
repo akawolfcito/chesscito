@@ -15308,6 +15308,35 @@ button.hud-resource-chip:active:not(:disabled) {
   text-shadow: 0 1px 3px #09112a;
 }
 
+/* Fewer boxes (2026-12-07): only the podium keeps a frame. The summary and
+   ranks 4+ sit on the scene as one board, read through dividers instead of
+   ten separate cards. */
+.sheet-bg-leaderboard .leaderboard-vitrine-hero {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.sheet-bg-leaderboard .leaderboard-row-compact:not(.leaderboard-row-compact--identity, .leaderboard-podium *) {
+  margin-block: -5px;
+  padding-block: 14px;
+  border: 0;
+  border-bottom: 1px solid rgb(255 241 214 / 14%);
+  border-radius: 0;
+  background: none;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.sheet-bg-leaderboard .leaderboard-row-compact:not(.leaderboard-row-compact--identity, .leaderboard-podium *):last-child {
+  border-bottom: 0;
+}
+
+.sheet-bg-leaderboard .leaderboard-row-compact--own:not(.leaderboard-row-compact--identity, .leaderboard-podium *) {
+  border-radius: 12px;
+  background: rgb(35 59 113 / 70%);
+}
+
 /* ==========================================================================
  * COACH VIEWER — /coach/[gameId] post-game match review surface (Cluster C)
  *
