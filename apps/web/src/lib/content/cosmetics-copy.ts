@@ -18,10 +18,10 @@ export const COSMETIC_SHOP_COPY = {
   price: "{price} Peones",
   balance: "Your balance: {balance} Peones",
   unavailableBalance: "Your balance will be checked before purchase.",
-  loading: "Loading board styles...",
+  loading: "Loading board styles…",
   unavailable: "Board styles are temporarily unavailable. You can keep playing.",
   retry: "Try again",
-  busy: "Please wait...",
+  busy: "Please wait…",
   getPeones: "Get Peones",
   insufficient: "You need more Peones to buy this board.",
   priceChanged: "The price changed. Review the updated price before buying.",
@@ -30,7 +30,7 @@ export const COSMETIC_SHOP_COPY = {
   signatureRejected: "Confirm in your wallet to continue.",
   placeholder: "Local preview artwork",
   salesPaused: "Purchases are currently paused.",
-  notForSale: "Preview only — final artwork pending",
+  notForSale: "Preview only. Final artwork pending.",
 } as const;
 
 export const COSMETIC_SHOP_COPY_ES: Record<keyof typeof COSMETIC_SHOP_COPY, string> = {
@@ -52,10 +52,10 @@ export const COSMETIC_SHOP_COPY_ES: Record<keyof typeof COSMETIC_SHOP_COPY, stri
   price: "{price} Peones",
   balance: "Tu saldo: {balance} Peones",
   unavailableBalance: "Comprobaremos tu saldo antes de la compra.",
-  loading: "Cargando estilos de tablero...",
+  loading: "Cargando estilos de tablero…",
   unavailable: "Los estilos no están disponibles por ahora. Puedes seguir jugando.",
   retry: "Reintentar",
-  busy: "Un momento...",
+  busy: "Un momento…",
   getPeones: "Obtener Peones",
   insufficient: "Necesitas más Peones para comprar este tablero.",
   priceChanged: "El precio cambió. Revisa el nuevo precio antes de comprar.",
@@ -64,5 +64,5 @@ export const COSMETIC_SHOP_COPY_ES: Record<keyof typeof COSMETIC_SHOP_COPY, stri
   signatureRejected: "Confirma en tu wallet para continuar.",
   placeholder: "Arte temporal local",
   salesPaused: "Las compras están pausadas por ahora.",
-  notForSale: "Solo vista previa — arte final pendiente",
+  notForSale: "Solo vista previa. Arte final pendiente.",
 };

@@ -2646,8 +2646,8 @@ const messages = {
     },
     destination: "Mira {square}",
     bonus: {
-      adMark: "BONUS",
-      title: "BONUS",
+      adMark: "EXTRA",
+      title: "EXTRA",
       prompt: "Mira un anuncio para desbloquear este reto. Puedes volver a jugarlo en este dispositivo.",
       open: "{exercise} · Bonus con anuncio",
       unlocked: "{exercise} · Bonus desbloqueado",
