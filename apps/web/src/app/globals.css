@@ -10515,6 +10515,12 @@ button.hud-resource-chip:active:not(:disabled) {
   height: auto;
 }
 
+/* The label rides the button's bottom rim instead of floating below it. */
+.play-hub-scene-duel span {
+  position: relative;
+  margin-top: -1.15em;
+}
+
 .play-hub-scene :is(.play-hub-scene-duel, .learn-hub-shortcut):focus-visible {
   outline: 2px solid #ffe9aa;
   outline-offset: 2px;
