@@ -24,8 +24,8 @@ export function PageSection({ icon, title, description, className = "", children
       <h2
         className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest"
         style={{
-          color: "rgba(110, 65, 15, 0.80)",
-          textShadow: "0 1px 0 rgba(255, 245, 215, 0.55)",
+          color: "var(--page-section-title, rgba(110, 65, 15, 0.80))",
+          textShadow: "var(--page-section-shadow, 0 1px 0 rgba(255, 245, 215, 0.55))",
         }}
       >
         {icon}
@@ -34,7 +34,10 @@ export function PageSection({ icon, title, description, className = "", children
       {description ? (
         <p
           className="mb-3 text-xs"
-          style={{ color: "rgba(110, 65, 15, 0.65)" }}
+          style={{
+            color: "var(--page-section-description, rgba(110, 65, 15, 0.65))",
+            textShadow: "var(--page-section-shadow, none)",
+          }}
         >
           {description}
         </p>

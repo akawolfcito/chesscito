@@ -69,10 +69,12 @@ describe("theme runtime catalog coverage", () => {
     // una edicion del builder. Conectado por ThemeAssetPicture desde
     // inbox-trigger.tsx: initial B 97 -> 98.
     // Includes the eleven shared CandyIcon slots previously using composed paths.
-    expect(report.totalSlots).toBe(205);
+    // The Android modular dock already registers bg.dock-stone-tile.
+    // The Learn scene adds 13 independently editable assets in the resolver.
+    expect(report.totalSlots).toBe(219);
     expect(report.initialCategoryCounts).toEqual({
       A: 2,
-      B: 109,
+      B: 123,
       C: 26,
       D: 38,
       E: 19,
@@ -84,7 +86,7 @@ describe("theme runtime catalog coverage", () => {
     // 180 (2026-08-19): + los siete del rail de LEARN. Los siete estan
     // CONECTADOS al resolver desde el dia uno — HubActionTile los pasa por
     // ThemeAssetPicture — asi que ninguno entra como literal hardcodeado.
-    expect(report.connectedSlots).toBe(192);
+    expect(report.connectedSlots).toBe(206);
     expect(report.excludedSlots).toBe(13);
     expect(
       report.slots.filter(

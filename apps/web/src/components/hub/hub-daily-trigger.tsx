@@ -13,7 +13,7 @@ export type HubDailyTriggerProps = {
   /** Daily tile icon (tile variant only). */
   iconSlot?: ThemeAssetKey;
   iconSrc?: string;
-  cornerIconSrc?: string;
+  cornerIconSlot?: ThemeAssetKey;
   label: string;
   ariaLabel: string;
   onClick: () => void;
@@ -39,7 +39,7 @@ export function HubDailyTrigger({
   variant,
   iconSlot,
   iconSrc,
-  cornerIconSrc,
+  cornerIconSlot,
   label,
   ariaLabel,
   onClick,
@@ -58,22 +58,15 @@ export function HubDailyTrigger({
         disabled={disabled}
         onClick={onClick}
       >
-        {cornerIconSrc ? (
-          <span className="hub-daily-corner-icon" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cornerIconSrc} alt="" width={36} height={36} draggable={false} />
-          </span>
-        ) : (
-          /* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */
-          <ThemeAssetPicture
-            slot="shared.welcome-gift"
-            pictureClassName="hub-daily-corner-icon"
-            alt=""
-            aria-hidden="true"
-            sizes="52px"
-            draggable={false}
-          />
-        )}
+        {/* eslint-disable-next-line jsx-a11y/aria-unsupported-elements */}
+        <ThemeAssetPicture
+          slot={cornerIconSlot ?? "shared.welcome-gift"}
+          pictureClassName="hub-daily-corner-icon"
+          alt=""
+          aria-hidden="true"
+          sizes="52px"
+          draggable={false}
+        />
         {completed ? (
           <span
             className="reward-tile-notif-streak hub-daily-corner-complete"

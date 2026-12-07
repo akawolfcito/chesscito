@@ -489,7 +489,7 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
 
           {error && (
             <div className="flex flex-col items-center gap-4 py-10">
-              <p className="text-sm font-bold text-rose-800">
+              <p className="learn-wallpaper-caption text-sm font-bold">
                 {error}
               </p>
               <button
@@ -497,7 +497,7 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
                 // Scoped to the tab that failed: retrying the weekly board must
                 // not go and refetch all-time.
                 onClick={() => fetchWindow(active, true)}
-                className="flex h-11 items-center justify-center px-6 rounded-xl bg-rose-600/10 text-xs font-black uppercase tracking-wider transition active:scale-95 text-rose-800"
+                className="flex h-11 items-center justify-center px-6 rounded-xl bg-rose-100 text-xs font-black uppercase tracking-wider transition active:scale-95 text-rose-900"
               >
                 {t("retry")}
               </button>
@@ -509,7 +509,7 @@ export function LeaderboardSheet({ open, onOpenChange, showTrigger = true, refre
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 opacity-30">
                 <CandyIcon name="crown" className="h-8 w-8" />
               </div>
-              <p className="text-sm font-medium opacity-60 leading-relaxed px-8">
+              <p className="learn-wallpaper-caption text-sm font-medium leading-relaxed px-8">
                 {t("empty")}
               </p>
               <Link href="/arena?fresh=1" onClick={() => onOpenChange(false)}>

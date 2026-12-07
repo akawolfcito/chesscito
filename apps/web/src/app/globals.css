@@ -10050,6 +10050,43 @@ button.hud-resource-chip:active:not(:disabled) {
   text-shadow: 0 1px 3px rgba(6, 17, 7, 0.9);
 }
 
+/* Keep text readable over the replaceable Exercises wallpaper. */
+:is(
+  .minigames-library-header,
+  .exercises-wallpaper-header,
+  .trophies-candy-page,
+  .sheet-bg-hub,
+  .sheet-bg-badges,
+  .sheet-bg-shop,
+  .sheet-bg-leaderboard,
+  .sheet-bg-danger
+) [data-component="contextual-header"] {
+  --contextual-header-title: #fff1d6;
+  --contextual-header-subtitle: #e9dfca;
+  background: linear-gradient(180deg, rgb(9 17 42 / 86%), rgb(9 17 42 / 72%));
+}
+
+.learn-wallpaper-caption {
+  color: #fff1d6;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.exercises-wallpaper-screen .action-pin-label {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgb(9 17 42 / 78%);
+  color: #fff1d6;
+  text-shadow: none;
+}
+
+.exercises-wallpaper-screen .action-pin--muted {
+  opacity: 1;
+}
+
+.exercises-wallpaper-screen .action-pin--muted .action-pin-submit-pedestal {
+  opacity: 0.5;
+}
+
 /* ── Mini-games Library (`/minigames`) ────────────────────────────────────
    Mobile-first inside the 390px app frame, like every other LEARN surface. */
 .minigames-library {
@@ -10062,13 +10099,13 @@ button.hud-resource-chip:active:not(:disabled) {
 
 .minigames-library-header {
   margin: 0 -14px 12px;
-  border-bottom: 1px solid rgba(110, 65, 15, 0.30);
+  border-bottom: 1px solid rgb(255 241 214 / 24%);
 }
 
 .minigames-library-progress {
   font-size: 0.62rem;
   font-weight: 700;
-  opacity: 0.72;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 .minigames-library-group {
@@ -10084,7 +10121,7 @@ button.hud-resource-chip:active:not(:disabled) {
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.86;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 .minigames-library-group-icon {
@@ -10114,7 +10151,7 @@ button.hud-resource-chip:active:not(:disabled) {
   padding: 8px 12px;
   border: 1px solid rgba(243, 230, 196, 0.22);
   border-radius: 12px;
-  background: rgba(6, 17, 7, 0.4);
+  background: rgb(9 17 42 / 78%);
   text-align: left;
   color: inherit;
 }
@@ -10148,7 +10185,7 @@ button.hud-resource-chip:active:not(:disabled) {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  opacity: 0.58;
+  color: #e1d5bd;
 }
 
 /* ⛔ NOT a button and NOT a lock. There is nothing to do with it today, and a
@@ -10159,7 +10196,7 @@ button.hud-resource-chip:active:not(:disabled) {
   font-size: 0.62rem;
   font-weight: 700;
   color: #f3e6c4;
-  opacity: 0.5;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 /* A completed row is still a live, tappable row — replay is the point. The
@@ -10170,7 +10207,7 @@ button.hud-resource-chip:active:not(:disabled) {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  opacity: 0.6;
+  color: #e1d5bd;
 }
 
 /* Daily gift corner-icon (P1-B) — gift glyph + streak badge, opens daily sheet.
@@ -14241,7 +14278,7 @@ button.hud-resource-chip:active:not(:disabled) {
  * green rhythm of the leaderboard rows / achievement tiles. */
 .trophy-empty-card {
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.44);
+  background: #f5e9cb;
   border: 1px solid rgba(255, 255, 255, 0.62);
   box-shadow: 0 2px 8px rgba(63, 34, 8, 0.12);
 }
@@ -14274,7 +14311,7 @@ button.hud-resource-chip:active:not(:disabled) {
   align-items: center;
   padding: 14px 10px 12px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.40);
+  background: #f5e9cb;
   border: 1.5px solid rgba(255, 255, 255, 0.60);
   box-shadow: inset 0 1px 0 rgba(255, 245, 215, 0.60);
   text-align: center;
@@ -14283,7 +14320,7 @@ button.hud-resource-chip:active:not(:disabled) {
 
 /* Earned: warm golden border + soft glow */
 .achievement-tile--earned {
-  background: rgba(255, 224, 102, 0.18);
+  background: #ffedba;
   border-color: rgba(251, 191, 36, 0.55);
   box-shadow:
     inset 0 1px 0 rgba(255, 245, 215, 0.75),
@@ -14293,13 +14330,13 @@ button.hud-resource-chip:active:not(:disabled) {
 
 /* Locked: muted */
 .achievement-tile--locked {
-  background: rgba(255, 255, 255, 0.22);
+  background: #eee2c2;
   border-color: rgba(255, 255, 255, 0.38);
 }
 
 /* Pending (WP reward unclaimed): amber pulse border */
 .achievement-tile--pending {
-  background: rgba(255, 248, 220, 0.35);
+  background: #fff3d5;
   border-color: rgba(251, 191, 36, 0.45);
   box-shadow:
     inset 0 1px 0 rgba(255, 245, 215, 0.65),
@@ -14380,7 +14417,7 @@ button.hud-resource-chip:active:not(:disabled) {
 }
 
 .achievement-tile--locked .achievement-tile-title {
-  color: rgba(63, 34, 8, 0.55);
+  color: rgba(63, 34, 8, 0.80);
 }
 
 .achievement-tile-objective {
@@ -14754,7 +14791,7 @@ button.hud-resource-chip:active:not(:disabled) {
    * of inner content length. */
   min-height: 7.75rem;
   border-radius: 1.25rem;
-  background: linear-gradient(160deg, rgba(255, 245, 215, 0.95) 0%, rgba(252, 211, 77, 0.55) 100%);
+  background: linear-gradient(160deg, #fff5d7, #f4d987);
   border: 1px solid rgba(180, 120, 35, 0.55);
   box-shadow:
     inset 0 0 0 2px rgba(255, 245, 215, 0.55),
@@ -14878,7 +14915,7 @@ button.hud-resource-chip:active:not(:disabled) {
   padding: 0.875rem 1rem 0.875rem 6.75rem;
   min-height: 7.75rem;
   border-radius: 1.25rem;
-  background: linear-gradient(160deg, rgba(255, 245, 215, 0.95) 0%, rgba(252, 211, 77, 0.55) 100%);
+  background: linear-gradient(160deg, #fff5d7, #f4d987);
   border: 1px solid rgba(180, 120, 35, 0.55);
   box-shadow:
     inset 0 0 0 2px rgba(255, 245, 215, 0.55),
@@ -14987,7 +15024,7 @@ button.hud-resource-chip:active:not(:disabled) {
   padding: 0.875rem 1rem 0.875rem 6.75rem;
   min-height: 7.75rem;
   border-radius: 1.25rem;
-  background: linear-gradient(160deg, rgba(255, 245, 215, 0.95) 0%, rgba(252, 211, 77, 0.55) 100%);
+  background: linear-gradient(160deg, #fff5d7, #f4d987);
   border: 1px solid rgba(180, 120, 35, 0.55);
   box-shadow:
     inset 0 0 0 2px rgba(255, 245, 215, 0.55),
@@ -15065,6 +15102,25 @@ button.hud-resource-chip:active:not(:disabled) {
   font-weight: 700;
   color: rgba(63, 34, 8, 0.75);
   line-height: 1.25;
+}
+
+:is(.trophies-candy-page, .trophies-wallpaper-content) {
+  --page-section-title: #fff1d6;
+  --page-section-description: #e9dfca;
+  --page-section-shadow: 0 1px 3px #09112a;
+}
+
+.sheet-bg-leaderboard .leaderboard-row-compact:not(.leaderboard-row-compact--identity) {
+  background: #f5e9cb;
+}
+
+.sheet-bg-leaderboard .leaderboard-row-compact--own:not(.leaderboard-row-compact--identity) {
+  background: #dce9fa;
+}
+
+.sheet-bg-leaderboard .leaderboard-list-cut-label {
+  color: #fff1d6;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 /* ==========================================================================
@@ -18779,7 +18835,7 @@ button.web-access-link {
   width: 44px;
   height: 44px;
   flex: 0 0 auto;
-  background: url("/art/learn-hub-scene/settings.webp") center / 36px no-repeat;
+  background: var(--theme-hub-learn-scene-settings) center / 36px no-repeat;
 }
 
 .learn-hub-redesign .learn-hub-language::before,
@@ -18821,7 +18877,7 @@ button.web-access-link {
   width: calc(100% + 28px);
   min-height: 100dvh;
   padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
-  background: #131c43 url("/art/learn-hub-scene/background.webp?v=2") center top / cover no-repeat;
+  background: #131c43 var(--theme-hub-learn-scene-background) center top / cover no-repeat;
 }
 
 .learn-hub-stage > .hub-lite-hud {
@@ -18842,6 +18898,11 @@ button.web-access-link {
 
 .learn-hub-wordmark {
   width: min(58%, 13rem);
+}
+
+.learn-hub-wordmark img {
+  display: block;
+  width: 100%;
   height: auto;
 }
 
@@ -18851,7 +18912,7 @@ button.web-access-link {
   z-index: -1;
   width: 89%;
   height: 74%;
-  background: url("/art/learn-hub-scene/avatar.webp") left bottom / contain no-repeat;
+  background: var(--theme-hub-learn-scene-avatar) left bottom / contain no-repeat;
   pointer-events: none;
 }
 
@@ -18986,7 +19047,7 @@ button.web-access-link {
   place-items: center;
   padding: 2% 10% 0;
   border-radius: 2rem;
-  background: url("/art/learn-hub-scene/exercises.webp?v=2") center / contain no-repeat;
+  background: var(--theme-hub-learn-scene-exercises) center / contain no-repeat;
   color: #ffe9c6;
   font-family: var(--font-game-display);
   font-size: clamp(1.2rem, 6.6vw, 1.65rem);

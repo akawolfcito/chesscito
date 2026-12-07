@@ -402,8 +402,7 @@ export function BadgeSheet({
          *  the moment they earn their first star. */}
         {totalCollectedStars === 0 ? (
           <p
-            className="shrink-0 mt-3 text-center text-sm font-bold leading-snug"
-            style={{ color: "rgba(63, 34, 8, 0.85)" }}
+            className="learn-wallpaper-caption shrink-0 mt-3 text-center text-sm font-bold leading-snug"
           >
             {t(IS_LOCAL_LEARN ? "androidFirstStepHint" : "firstStepHint")}
           </p>

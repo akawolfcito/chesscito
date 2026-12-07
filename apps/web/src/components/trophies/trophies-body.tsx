@@ -367,7 +367,7 @@ export function TrophiesBody({
     >
       {(CHESSCITO_LITE_MODE || summary.earnedCount > 0) && (
         <div className="mb-4 flex items-center justify-center gap-2">
-          <span className="text-nano font-black uppercase tracking-[0.18em] opacity-30">
+          <span className="learn-wallpaper-caption text-nano font-black uppercase tracking-[0.18em]">
             {tAch("progressEyebrow")}
           </span>
           <CandyChip variant="warm" tone="subtle">
@@ -383,7 +383,7 @@ export function TrophiesBody({
       <AchievementsGrid achievements={summary.list} />
 
       {!CHESSCITO_LITE_MODE && summary.earnedCount === 0 && (
-        <p className="mt-6 text-center text-xs font-bold uppercase tracking-widest opacity-40">
+        <p className="learn-wallpaper-caption mt-6 text-center text-xs font-bold uppercase tracking-widest">
           {tAch("emptyHint")}
         </p>
       )}
@@ -418,7 +418,7 @@ export function TrophiesBody({
   ).filter((section): section is NonNullable<typeof section> => section !== null);
 
   return (
-    <div className="flex flex-col gap-10 pb-10">
+    <div className="trophies-wallpaper-content flex flex-col gap-10 pb-10">
       {/* HERO BAND — overview anchor that mirrors the Badges vitrine
        *  pattern. Trofeo-épico character anchors the warm cream-amber
        *  panel; the right column carries the glance-able stats (victory

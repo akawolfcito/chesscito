@@ -89,10 +89,10 @@ function Section({
   return (
     <section>
       <div className="mb-4 flex items-center justify-between px-1">
-        <h3 className="text-nano font-black uppercase tracking-[0.2em] text-[rgba(63,34,8,0.40)]">
+        <h3 className="learn-wallpaper-caption text-nano font-black uppercase tracking-[0.2em]">
           {label}
         </h3>
-        <span className="text-nano font-black text-[rgba(63,34,8,0.30)]">
+        <span className="learn-wallpaper-caption text-nano font-black">
           {achievements.length} {t("itemsLabel")}
         </span>
       </div>
@@ -159,7 +159,7 @@ function AchievementTile({
       {/* Bottom state: progress bar, earned chip, or locked chip */}
       {!earned && progress ? (
         <div className="mt-2 w-full">
-          <div className="mb-1 flex items-center justify-between px-0.5 text-nano font-black text-[rgba(63,34,8,0.50)]">
+          <div className="mb-1 flex items-center justify-between px-0.5 text-nano font-black text-[rgba(63,34,8,0.75)]">
             <span>{t("progressEyebrow")}</span>
             <span>{progress.current}/{progress.goal}</span>
           </div>

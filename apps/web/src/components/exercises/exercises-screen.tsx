@@ -4106,7 +4106,7 @@ export function ExercisesScreen({
           <p className="text-xs text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{tSplash("subtitle")}</p>
         </div>
       )}
-      <div className={`mission-shell relative mx-auto flex h-[100dvh] w-full max-w-[var(--app-max-width)] flex-col px-0 py-0 sm:px-0${IS_LOCAL_LEARN ? " android-exercises-screen" : ""}`}>
+      <div className={`exercises-wallpaper-screen mission-shell relative mx-auto flex h-[100dvh] w-full max-w-[var(--app-max-width)] flex-col px-0 py-0 sm:px-0${IS_LOCAL_LEARN ? " android-exercises-screen" : ""}`}>
         {/* Header — canonical <ContextualHeader back-control> envelope
          *  (52–64 px). Title = "Exercises"; PRO chip in the trailing
          *  slot.
@@ -4116,7 +4116,7 @@ export function ExercisesScreen({
          *  signals "you're playing". The quest tray + board below speak
          *  for themselves; the divider would over-articulate chrome
          *  during gameplay. */}
-        <div className={IS_LOCAL_LEARN ? "android-screen-header" : undefined}>
+        <div className={`exercises-wallpaper-header${IS_LOCAL_LEARN ? " android-screen-header" : ""}`}>
           <ContextualHeader
             variant="back-control"
             title={tDrawer("title")}

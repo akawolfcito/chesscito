@@ -564,7 +564,7 @@ export function LearnHubClient({
           dailySlot={
             <HubDailyTile
               variant="corner-icon"
-              cornerIconSrc="/art/learn-hub-scene/gift.webp"
+              cornerIconSlot="hub.learn-scene.gift"
               open={dailyOpen}
               onOpenChange={setDailyOpen}
             />

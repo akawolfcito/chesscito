@@ -287,7 +287,8 @@ describe("theme-registry", () => {
       // destination so swapping an icon is a builder edit, never a code edit;
       // the two coming-soon engines get theirs now so shipping one later does
       // not need a registry change.
-      learn: 44,
+      // The Learn home scene registers 13 independently editable images.
+      learn: 57,
       // +2 over the original 21: arena.rival-mara and shop.pro, both
       // formerly uncataloged "exceptions". +1: coach.share-trophy, the
       // dedicated Match Review share icon (2026-07-22), split off shared.trophy-epic.

@@ -280,9 +280,9 @@ const HEADER_CLASS = cn(
 );
 
 const TITLE_CLASS =
-  "truncate text-base font-semibold text-[rgba(110,65,15,0.95)]";
+  "truncate text-base font-semibold text-[color:var(--contextual-header-title,rgba(110,65,15,0.95))]";
 const SUBTITLE_CLASS =
-  "truncate text-xs font-medium text-[rgba(110,65,15,0.65)]";
+  "truncate text-xs font-medium text-[color:var(--contextual-header-subtitle,rgba(110,65,15,0.65))]";
 
 /** Inline title icon — sits LEFT of the title text at h-5 w-5 with
  *  `gap-2`. Rule lives in the consumer surface (sheets mandate it, pages

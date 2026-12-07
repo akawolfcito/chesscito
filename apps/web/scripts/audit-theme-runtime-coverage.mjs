@@ -559,12 +559,14 @@ if (CHECK_MODE) {
   // cambiar sin tocar codigo. Conectado por ThemeAssetPicture desde
   // inbox-trigger.tsx.
   // +11 shared CandyIcon slots: composed paths now resolve through the catalog.
-  const expectedInitial = { A: 2, B: 109, C: 26, D: 38, E: 19, F: 11, G: 0 };
+  // +1 bg.dock-stone-tile for the Android modular dock.
+  // The Learn scene adds 13 independently editable, resolver-connected assets.
+  const expectedInitial = { A: 2, B: 123, C: 26, D: 38, E: 19, F: 11, G: 0 };
   const initialCountsMatch = Object.entries(expectedInitial).every(
     ([category, count]) => initialCategoryCounts[category] === count,
   );
   if (
-    inventory.length !== 205 ||
+    inventory.length !== 219 ||
     !initialCountsMatch ||
     activeFailures.length > 0 ||
     unexpectedLiterals.length > 0 ||

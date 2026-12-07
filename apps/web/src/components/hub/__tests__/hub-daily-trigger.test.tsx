@@ -67,7 +67,7 @@ describe("<HubDailyTrigger>", () => {
       <HubDailyTrigger
         variant="corner-icon"
         {...BASE}
-        cornerIconSrc="/art/learn-hub-scene/gift.webp"
+        cornerIconSlot="hub.learn-scene.gift"
         completed
         disabled
         onClick={onClick}
@@ -75,7 +75,8 @@ describe("<HubDailyTrigger>", () => {
     );
     const btn = screen.getByTestId("hub-daily-corner-icon");
     expect(btn).toBeDisabled();
-    expect(btn.querySelector("img")).toHaveAttribute("src", "/art/learn-hub-scene/gift.webp");
+    expect(btn.querySelector("[data-theme-slot]")).toHaveAttribute("data-theme-slot", "hub.learn-scene.gift");
+    expect(btn.querySelector("img")).toHaveAttribute("src", "/art/learn-hub-scene/gift.png");
     expect(btn).toHaveAttribute("data-state", "completed");
     expect(screen.getByTestId("hub-daily-complete-check")).toHaveTextContent("✓");
     expect(screen.queryByTestId("test-badge")).toBeNull();

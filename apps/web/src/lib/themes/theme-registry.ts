@@ -121,6 +121,19 @@ export type ThemeAssetKey =
    * mini-game icons are an open ART REQUEST; when they arrive, only the
    * `default` paths below change. */
   | "hub.learn-entry"
+  | "hub.learn-scene.background"
+  | "hub.learn-scene.avatar"
+  | "hub.learn-scene.title"
+  | "hub.learn-scene.exercises"
+  | "hub.learn-scene.gift"
+  | "hub.learn-scene.settings"
+  | "hub.learn-scene.labyrinths"
+  | "hub.learn-scene.minigames"
+  | "hub.learn-scene.leaderboard"
+  | "hub.learn-scene.trophies"
+  | "hub.learn-scene.badges"
+  | "hub.learn-scene.shop"
+  | "hub.learn-scene.focus"
   | "hub.minigame.rook-rail"
   | "hub.minigame.pivot-run"
   | "hub.minigame.n-queens"
@@ -451,6 +464,58 @@ export const THEMES: Record<string, ThemeDefinition> = {
            changed — which is exactly what the slot was added for. */
         default: "/art/hub/train-pieces",
         usedIn: ["Learn Hub — Exercises shortcut tile · LearnPathEntry · route: /", "↳ components/hub/learn-path-entry.tsx"],
+      },
+      "hub.learn-scene.background": {
+        default: "/art/learn-hub-scene/background",
+        usedIn: ["Learn Hub — Background", "↳ components/themes/theme-css-variables.tsx"],
+      },
+      "hub.learn-scene.avatar": {
+        default: "/art/learn-hub-scene/avatar",
+        usedIn: ["Learn Hub — Wizard avatar", "↳ components/themes/theme-css-variables.tsx"],
+      },
+      "hub.learn-scene.title": {
+        default: "/art/learn-hub-scene/title",
+        usedIn: ["Learn Hub — Chesscito wordmark", "↳ components/hub/hub-lite-scaffold.tsx"],
+      },
+      "hub.learn-scene.exercises": {
+        default: "/art/learn-hub-scene/exercises",
+        usedIn: ["Learn Hub — Exercises banner", "↳ components/themes/theme-css-variables.tsx"],
+      },
+      "hub.learn-scene.gift": {
+        default: "/art/learn-hub-scene/gift",
+        usedIn: ["Learn Hub — Daily gift in the header", "↳ components/hub/hub-daily-trigger.tsx"],
+      },
+      "hub.learn-scene.settings": {
+        default: "/art/learn-hub-scene/settings",
+        usedIn: ["Learn Hub — Settings in the header", "↳ components/themes/theme-css-variables.tsx"],
+      },
+      "hub.learn-scene.labyrinths": {
+        default: "/art/learn-hub-scene/labyrinths",
+        usedIn: ["Learn Hub — Labyrinths shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+      },
+      "hub.learn-scene.minigames": {
+        default: "/art/learn-hub-scene/minigames",
+        usedIn: ["Learn Hub — Mini Games shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+      },
+      "hub.learn-scene.leaderboard": {
+        default: "/art/learn-hub-scene/leaderboard",
+        usedIn: ["Learn Hub — Leaders shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+      },
+      "hub.learn-scene.trophies": {
+        default: "/art/learn-hub-scene/trophies",
+        usedIn: ["Learn Hub — Trophies shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+      },
+      "hub.learn-scene.badges": {
+        default: "/art/learn-hub-scene/badges",
+        usedIn: ["Learn Hub — Badges shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+      },
+      "hub.learn-scene.shop": {
+        default: "/art/learn-hub-scene/shop",
+        usedIn: ["Learn Hub — Shop shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
+      },
+      "hub.learn-scene.focus": {
+        default: "/art/learn-hub-scene/focus",
+        usedIn: ["Learn Hub — Focus shortcut", "↳ components/hub/hub-lite-scaffold.tsx"],
       },
       "hub.minigame.rook-rail": {
         /* ⛔ ITS OWN PATH, NOT A PIECE SPRITE. The mechanic icons first landed
@@ -1325,6 +1390,19 @@ const LEARN_SLOT_KEYS: readonly ThemeAssetKey[] = [
   "welcome.achievement-7day",
   "welcome.focus-stamp",
   "hub.learn-entry",
+  "hub.learn-scene.background",
+  "hub.learn-scene.avatar",
+  "hub.learn-scene.title",
+  "hub.learn-scene.exercises",
+  "hub.learn-scene.gift",
+  "hub.learn-scene.settings",
+  "hub.learn-scene.labyrinths",
+  "hub.learn-scene.minigames",
+  "hub.learn-scene.leaderboard",
+  "hub.learn-scene.trophies",
+  "hub.learn-scene.badges",
+  "hub.learn-scene.shop",
+  "hub.learn-scene.focus",
   "hub.minigame.rook-rail",
   "hub.minigame.pivot-run",
   "hub.minigame.n-queens",

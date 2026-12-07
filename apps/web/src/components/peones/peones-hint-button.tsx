@@ -133,7 +133,7 @@ export function PeonesHintButton({
   if (!isConnected || !address) {
     return (
       <div
-        className="action-pin action-pin--pin flex flex-col items-center gap-1 opacity-50"
+        className="action-pin action-pin--pin action-pin--muted flex flex-col items-center gap-1 opacity-50"
         role="status"
         aria-label={t("guest")}
         data-testid="peones-hint-button"
@@ -161,7 +161,7 @@ export function PeonesHintButton({
   if (firstStep == null || (progressive && progressivePosition == null)) {
     return (
       <div
-        className="action-pin action-pin--pin flex flex-col items-center gap-1 opacity-50"
+        className="action-pin action-pin--pin action-pin--muted flex flex-col items-center gap-1 opacity-50"
         role="status"
         aria-label={t("unavailable")}
         data-testid="peones-hint-button"

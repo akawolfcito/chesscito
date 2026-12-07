@@ -348,8 +348,7 @@ export function ShopSheet({
           {open ? <CosmeticShopSection /> : null}
           {items.length === 0 && (
             <p
-              className="text-center text-sm"
-              style={{ color: "rgba(110, 65, 15, 0.70)" }}
+              className="learn-wallpaper-caption text-center text-sm"
             >
               {t("empty")}
             </p>
