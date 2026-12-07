@@ -379,3 +379,19 @@ describe("DailyTacticSheet — real reward (Sprint 3 commit E)", () => {
     expect(screen.queryByTestId("daily-reward-connected")).not.toBeInTheDocument();
   });
 });
+
+describe("DailyTacticSheet — text on the dark scene", () => {
+  // The sheet sits on `sheet-bg-hub` (dark). Cream-era brown ink is unreadable there.
+  const CREAM_INK = /63,\s*34,\s*8|110,\s*65,\s*15/;
+  // A `var(--x,rgba(...))` fallback is overridden by the dark-scene scope, so it is not ink.
+  const ink = (v: string | null) => (v ?? "").replace(/var\(--[\w-]+,rgba\([^)]*\)\)/g, "");
+
+  it("uses no cream-era brown ink while solving", () => {
+    renderSheet({ isConnected: true });
+    const sheet = screen.getByTestId("daily-tactic-sheet");
+    const offenders = [sheet, ...sheet.querySelectorAll("*")].filter(
+      (el) => CREAM_INK.test(ink(el.getAttribute("style"))) || CREAM_INK.test(ink(el.getAttribute("class"))),
+    );
+    expect(offenders.map((el) => el.outerHTML.slice(0, 80))).toEqual([]);
+  });
+});

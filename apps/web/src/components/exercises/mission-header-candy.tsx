@@ -54,14 +54,9 @@ export function MissionHeaderCandy({
       </div>
 
       {objective && (
-        <div className="shrink-0 mt-3 rounded-xl border border-[rgba(255,255,255,0.45)] bg-white/15 p-2 px-3 shadow-sm">
-          <p
-            className="text-[0.85rem] font-extrabold leading-tight"
-            style={{ color: "rgba(63, 34, 8, 0.92)" }}
-          >
-            {objective}
-          </p>
-        </div>
+        <p className="shrink-0 mt-3 px-1 text-[0.9rem] font-extrabold leading-tight scene-text">
+          {objective}
+        </p>
       )}
     </>
   );

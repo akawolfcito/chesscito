@@ -194,8 +194,7 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
         </div>
 
         <div
-          className="shrink-0 px-5 pb-4 pt-2 text-center"
-          style={{ color: "rgba(63, 34, 8, 0.95)" }}
+          className="shrink-0 px-5 pb-4 pt-2 text-center scene-text"
         >
           {status === "solved" ? (
             <div
@@ -286,15 +285,14 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
                 <button
                   type="button"
                   onClick={handleShareOpen}
-                  className="mt-1 text-xs font-bold underline underline-offset-2"
-                  style={{ color: "rgba(110, 65, 15, 0.70)" }}
+                  className="mt-1 text-xs font-bold underline underline-offset-2 scene-text-muted"
                 >
                   {tShare("shareResult")}
                 </button>
               )}
             </div>
           ) : showHint ? (
-            <div className="rounded-xl border border-[rgba(110,65,15,0.20)] bg-[rgba(110,65,15,0.05)] p-3 text-xs leading-tight shadow-inner">
+            <div className="rounded-xl border border-white/15 bg-[#09112a]/40 p-3 text-xs leading-tight shadow-inner">
               <span className="font-extrabold uppercase opacity-60 block mb-1">{tDaily("hint")}</span>
               {dailyCopy.hint}
             </div>
@@ -307,8 +305,7 @@ export function DailyTacticSheet({ open, onOpenChange, puzzleData, onSolve, onFa
                 <button
                   type="button"
                   onClick={handleShareOpen}
-                  className="text-xs font-semibold underline underline-offset-2"
-                  style={{ color: "rgba(110, 65, 15, 0.50)" }}
+                  className="text-xs font-semibold underline underline-offset-2 scene-text-muted"
                 >
                   {tShare("shareChallenge")}
                 </button>

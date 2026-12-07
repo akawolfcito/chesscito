@@ -10065,6 +10065,17 @@ button.hud-resource-chip:active:not(:disabled) {
   --contextual-header-shadow: 0 1px 3px #09112a;
 }
 
+/* Text set straight on the dark scene (no plate behind it). */
+.scene-text {
+  color: #fff1d6;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.scene-text-muted {
+  color: #e9dfca;
+  text-shadow: 0 1px 3px #09112a;
+}
+
 .learn-wallpaper-caption {
   color: #fff1d6;
   text-shadow: 0 1px 3px #09112a;
