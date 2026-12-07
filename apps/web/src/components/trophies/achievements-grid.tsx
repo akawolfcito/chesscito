@@ -89,7 +89,7 @@ function Section({
   return (
     <section>
       <div className="mb-4 flex items-center justify-between px-1">
-        <h3 className="learn-wallpaper-caption text-nano font-black uppercase tracking-[0.2em]">
+        <h3 className="learn-wallpaper-caption text-sm font-extrabold">
           {label}
         </h3>
         <span className="learn-wallpaper-caption text-nano font-black">

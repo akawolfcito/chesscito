@@ -83,11 +83,11 @@ describe("TrophiesBody — Lite without victories contract", () => {
     expect(screen.getByText("7-Day Focus")).toBeInTheDocument();
   });
 
-  it("shows '0/4 ACHIEVEMENTS' in the hero band when there is no daily progress", () => {
+  it("shows '0/4 achievements' in the hero band when there is no daily progress", () => {
     render(<TrophiesBody />);
     // Exact string match avoids collision with the '0/3' progress bar inside
     // the three-day-rhythm tile (progress.current/progress.goal).
-    expect(screen.getByText("0/4 ACHIEVEMENTS")).toBeInTheDocument();
+    expect(screen.getByText("0/4 achievements")).toBeInTheDocument();
   });
 
   it("does NOT render the legacy 'Trophies are offline' fallback", () => {
@@ -104,35 +104,35 @@ describe("TrophiesHeroBand — Lite hero achievement count", () => {
     mockProgress = { streak: 0, lastCompletedDate: null, totalCompleted: 0 };
   });
 
-  it("shows '0/4 ACHIEVEMENTS' when no daily progress", async () => {
+  it("shows '0/4 achievements' when no daily progress", async () => {
     render(<TrophiesHeroBand />);
     // Use findByText to let the getDailyProgress useEffect flush.
-    expect(await screen.findByText("0/4 ACHIEVEMENTS")).toBeInTheDocument();
+    expect(await screen.findByText("0/4 achievements")).toBeInTheDocument();
   });
 
-  it("shows '1/4 ACHIEVEMENTS' when totalCompleted=1 (first day done)", async () => {
+  it("shows '1/4 achievements' when totalCompleted=1 (first day done)", async () => {
     mockProgress = { streak: 1, lastCompletedDate: null, totalCompleted: 1 };
     render(<TrophiesHeroBand />);
-    expect(await screen.findByText("1/4 ACHIEVEMENTS")).toBeInTheDocument();
-    expect(screen.getByText("1 SESSIONS")).toBeInTheDocument();
+    expect(await screen.findByText("1/4 achievements")).toBeInTheDocument();
+    expect(screen.getByText("1 sessions")).toBeInTheDocument();
   });
 
-  it("shows '2/4 ACHIEVEMENTS' when streak=3 (first + rhythm done)", async () => {
+  it("shows '2/4 achievements' when streak=3 (first + rhythm done)", async () => {
     mockProgress = { streak: 3, lastCompletedDate: null, totalCompleted: 3 };
     render(<TrophiesHeroBand />);
-    expect(await screen.findByText("2/4 ACHIEVEMENTS")).toBeInTheDocument();
+    expect(await screen.findByText("2/4 achievements")).toBeInTheDocument();
   });
 
-  it("shows '3/4 ACHIEVEMENTS' when streak=7 (first + rhythm + week done, great session not tracked here)", async () => {
+  it("shows '3/4 achievements' when streak=7 (first + rhythm + week done, great session not tracked here)", async () => {
     mockProgress = { streak: 7, lastCompletedDate: null, totalCompleted: 7 };
     render(<TrophiesHeroBand />);
-    expect(await screen.findByText("3/4 ACHIEVEMENTS")).toBeInTheDocument();
+    expect(await screen.findByText("3/4 achievements")).toBeInTheDocument();
   });
 
   it("uses the Lite hero copy from the Spanish bundle", async () => {
     render(<TrophiesHeroBand />, { locale: "es" });
-    expect(await screen.findByText("TU PROGRESO")).toBeInTheDocument();
-    expect(screen.getByText("0/4 LOGROS")).toBeInTheDocument();
+    expect(await screen.findByText("Tu progreso")).toBeInTheDocument();
+    expect(screen.getByText("0/4 logros")).toBeInTheDocument();
     expect(screen.getByText("Completa sesiones diarias de enfoque para avanzar.")).toBeInTheDocument();
   });
 });

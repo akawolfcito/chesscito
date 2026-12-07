@@ -362,7 +362,7 @@ export function TrophiesBody({
       <AchievementsGrid achievements={summary.list} />
 
       {!CHESSCITO_LITE_MODE && summary.earnedCount === 0 && (
-        <p className="learn-wallpaper-caption mt-6 text-center text-xs font-bold uppercase tracking-widest">
+        <p className="learn-wallpaper-caption mt-6 text-center text-sm font-bold">
           {tAch("emptyHint")}
         </p>
       )}

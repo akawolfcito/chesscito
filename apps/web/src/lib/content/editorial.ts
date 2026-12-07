@@ -446,7 +446,7 @@ export const BADGE_SHEET_COPY = {
   androidFirstStepHint: "Train the Rook to earn your first badge.",
   firstStepHint: "Master the Rook. Claim your first training badge.",
   /** HERO BAND piece counter label — short, fits beside the slash count. */
-  heroPiecesLabel: "PIECES",
+  heroPiecesLabel: "pieces",
 } as const;
 
 export const TUTORIAL_COPY = {
@@ -705,7 +705,7 @@ export const LEADERBOARD_SHEET_COPY = {
   topCompetitors: "Top Competitors",
   closeAriaLabel: "Close leaders",
   /** HERO BAND labels — overview anchor at the top of the sheet. */
-  heroEyebrow: "THE RANKING",
+  heroEyebrow: "The ranking",
   heroChampionLabelFormat: "Champion: {player}",
   heroChampionStatsFormat: "{score} pts · {count} players",
   heroPlayerCount: "{count} players",
@@ -1094,14 +1094,14 @@ export const TROPHY_VITRINE_COPY = {
   firstVictoryHeadline: "Every victory, yours forever.",
   firstVictorySub: "Win a match and earn a digital collectible. Yours for life.",
   /** HERO BAND labels — overview anchor at the top of the sheet. */
-  heroEyebrow: "YOUR VITRINE",
-  heroVictoriesLabel: "VICTORIES",
-  heroAchievementsLabel: "ACHIEVEMENTS",
+  heroEyebrow: "Your vitrine",
+  heroVictoriesLabel: "victories",
+  heroAchievementsLabel: "achievements",
   heroBestLabelFormat: "Your best: {moves} moves · {time}",
   heroEmptyHint: "Your first victory awaits.",
   /** Lite-mode hero band overrides — training/focus vocabulary. */
-  heroEyebrowLite: "YOUR PROGRESS",
-  heroVictoriesLabelLite: "SESSIONS",
+  heroEyebrowLite: "Your progress",
+  heroVictoriesLabelLite: "sessions",
   heroEmptyHintLite: "Complete daily focus sessions to build your progress.",
   noGlobalVictories: "No victories recorded yet",
   loadError: "Could not load victories",
@@ -1155,8 +1155,8 @@ export const ACHIEVEMENTS_COPY = {
   /** Goal callout under the progress bar in the detail sheet. */
   goalLabel: "Goal",
   detailCloseLabel: "Close",
-  progressEyebrow: "PROGRESS",
-  itemsLabel: "ITEMS",
+  progressEyebrow: "Progress",
+  itemsLabel: "items",
   closeAchievementLabel: "Close achievement",
   items: {
     "first-victory": {
