@@ -126,9 +126,9 @@ export function ArenaSelectScaffold({
       <header className="arena-scaffold-hud">
         {onBack ? (
           <ContextualHeader
-            variant="back-control"
+            variant="close-control"
             title={arenaTitle}
-            back={{ onClick: onBack, label: t('backToHubAria') }}
+            close={{ onClick: onBack, label: t('backToHubAria') }}
           />
         ) : (
           <ContextualHeader variant="title" title={arenaTitle} />

@@ -477,11 +477,11 @@ export function CoachGameClient({ gameRecord, walletAddress }: Props) {
   return (
     <>
       <ContextualHeader
-        variant="back-control"
+        variant="close-control"
         iconSlot={<TileIconSlot slot="hub.training" />}
         title={t("title")}
         subtitle={headerSubtitle}
-        back={{ onClick: handleBack, label: t("backLabel") }}
+        close={{ onClick: handleBack, label: t("backLabel") }}
       />
 
       <div className="coach-viewer">

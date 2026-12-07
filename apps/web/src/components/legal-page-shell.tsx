@@ -33,10 +33,10 @@ export function LegalPageShell({
           style={{ borderColor: "var(--paper-divider)" }}
         >
           <ContextualHeader
-            variant="back-control"
+            variant="close-control"
             title={title}
             subtitle={subtitle}
-            back={{ onClick: () => router.push(backHref), label: t("back") }}
+            close={{ onClick: () => router.push(backHref), label: t("back") }}
           />
         </header>
         <div

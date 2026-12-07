@@ -87,9 +87,9 @@ export function ArenaEntryPanel({
         <div className="-mx-2">
           {onBack ? (
             <ContextualHeader
-              variant="back-control"
+              variant="close-control"
               title={t('title')}
-              back={{ onClick: onBack, label: t('backToHubAria') }}
+              close={{ onClick: onBack, label: t('backToHubAria') }}
             />
           ) : (
             <ContextualHeader variant="title" title={t('title')} />
