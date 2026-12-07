@@ -15332,6 +15332,35 @@ button.hud-resource-chip:active:not(:disabled) {
   border-bottom: 0;
 }
 
+/* Badges (2026-12-07): the hero stays the one framed surface. Cards lose
+   their outline and keep a soft plate for legibility; a locked card already
+   says so with its grey piece, status line and empty bar, so its chip shrinks
+   to a lock icon (the word stays in the DOM for assistive tech). */
+.badge-card {
+  border-color: transparent;
+  background: rgb(9 17 42 / 42%);
+}
+
+.badge-card--owned {
+  border-color: rgb(16 185 129 / 52%);
+}
+
+.badge-card--locked .badge-card-action > * {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 0;
+  opacity: 0.75;
+}
+
+.badge-card--locked .badge-card-action svg {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  color: #f6d894;
+}
+
 .sheet-bg-leaderboard .leaderboard-row-compact--own:not(.leaderboard-row-compact--identity, .leaderboard-podium *) {
   border-radius: 12px;
   background: rgb(35 59 113 / 70%);
