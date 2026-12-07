@@ -14086,22 +14086,19 @@ button.hud-resource-chip:active:not(:disabled) {
   gap: 12px;
   padding: 12px 14px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgb(9 17 42 / 78%);
+  border: 1px solid rgb(255 241 214 / 30%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: all 0.2s ease-out;
 }
 
 .badge-card--locked {
-  opacity: 0.8;
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.20);
+  border-color: rgb(255 241 214 / 20%);
 }
 
 .badge-card--owned {
-  background: rgba(255, 255, 255, 0.20);
-  border-color: rgba(16, 185, 129, 0.25);
+  border-color: rgb(16 185 129 / 52%);
 }
 
 .badge-card-icon-wrap {
@@ -14142,20 +14139,19 @@ button.hud-resource-chip:active:not(:disabled) {
   font-family: var(--font-game-action, system-ui, sans-serif);
   font-size: 0.9rem;
   font-weight: 900;
-  color: rgba(63, 34, 8, 0.95);
-  text-shadow: 0 1px 0 rgba(255, 245, 215, 0.50);
+  color: #fff1d6;
 }
 
 .badge-card-status-text {
   font-size: 0.7rem;
   font-weight: 700;
-  color: rgba(110, 65, 15, 0.60);
+  color: #e9dfca;
 }
 
 .badge-card-progress-bar-wrap {
   height: 4px;
   width: 100%;
-  background: rgba(110, 65, 15, 0.12);
+  background: rgb(255 241 214 / 22%);
   border-radius: 99px;
   overflow: hidden;
   margin-top: 4px;
