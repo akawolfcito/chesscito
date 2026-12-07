@@ -339,6 +339,12 @@ export type ThemeAssetKey =
   | "landing.season-pass-icon"
   | "landing.pro-icon"
   | "landing.pricing-bg"
+  // Single-screen homepage (2026-12), WebP only.
+  | "landing.home-background"
+  | "landing.home-title"
+  | "landing.home-avatar"
+  | "landing.home-mode-learn"
+  | "landing.home-mode-play"
   | "coach.play"
   | "account.account-icon"
   | "shared.panel-frame"
@@ -1180,6 +1186,14 @@ export const THEMES: Record<string, ThemeDefinition> = {
       // a copy is invisible to a replace, so the page would have kept the old
       // wordmark forever after someone swapped it in the builder.
       "landing.pricing-bg": { root: "landing", default: "/art/pricing/bg-pricing", usedIn: ["Landing — /pricing page background", "↳ apps/landing · src/app/pricing/page.tsx"] },
+      // Single-screen homepage (2026-12). The landing ships these as WebP only,
+      // so each is a single-file slot. learn/play are composed in mode-switch.tsx
+      // (`/art/landing-home/${mode}.webp`), so no literal exists for them.
+      "landing.home-background": { root: "landing", format: "webp", default: "/art/landing-home/background", usedIn: ["Landing â homepage background", "â³ apps/landing Â· components/onboarding/onboarding-entry.tsx"] },
+      "landing.home-title": { root: "landing", format: "webp", default: "/art/landing-home/title", usedIn: ["Landing â homepage title art", "â³ apps/landing Â· components/onboarding/onboarding-entry.tsx"] },
+      "landing.home-avatar": { root: "landing", format: "webp", default: "/art/landing-home/avatar", usedIn: ["Landing â homepage wizard", "â³ apps/landing Â· components/onboarding/onboarding-entry.tsx"] },
+      "landing.home-mode-learn": { root: "landing", format: "webp", default: "/art/landing-home/learn", usedIn: ["Landing â homepage Learn door", "â³ apps/landing Â· components/onboarding/mode-switch.tsx"] },
+      "landing.home-mode-play": { root: "landing", format: "webp", default: "/art/landing-home/play", usedIn: ["Landing â homepage Play door", "â³ apps/landing Â· components/onboarding/mode-switch.tsx"] },
       // Brand icons — apps/landing/public, single files rather than triplets.
       // The two below are DERIVED from brand.favicon: replacing that slot
       // regenerates them and the upload API refuses a direct write, so they
@@ -1626,6 +1640,12 @@ export const LANDING_SLOT_KEYS = [
   "landing.pro-icon",
   // The public pricing page (2026-08-27).
   "landing.pricing-bg",
+  // The single-screen homepage (2026-12), WebP only.
+  "landing.home-background",
+  "landing.home-title",
+  "landing.home-avatar",
+  "landing.home-mode-learn",
+  "landing.home-mode-play",
   // Brand/social files owned by apps/landing. Their consumer is that app's
   // layout metadata, which is invisible from inside apps/web.
   "landing.og-image",

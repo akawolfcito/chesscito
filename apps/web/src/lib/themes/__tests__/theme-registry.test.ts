@@ -321,7 +321,9 @@ describe("theme-registry", () => {
       // slot that page needed — its wordmark reuses landing.slide1-title and
       // its three medallion pieces are mirrored from apps/web, because both
       // had shipped as uncataloged copies no replace could ever reach.
-      landing: 20,
+      // +5 (2026-12-07): the single-screen homepage art (background, title,
+      // avatar, the Learn and Play doors), WebP-only single-file slots.
+      landing: 25,
       // +1: shared.close-candy, the CandyIcon close art.
       // +1: board.blocker.stone, the exercise obstacle art (2026-07-23),
       // classified with the board.piece.* slots.
