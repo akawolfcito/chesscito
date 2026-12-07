@@ -14482,9 +14482,9 @@ button.hud-resource-chip:active:not(:disabled) {
  * green rhythm of the leaderboard rows / achievement tiles. */
 .trophy-empty-card {
   border-radius: 18px;
-  background: #f5e9cb;
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  box-shadow: 0 2px 8px rgba(63, 34, 8, 0.12);
+  background: rgb(9 17 42 / 42%);
+  border: 1px solid transparent;
+  text-shadow: 0 1px 3px #09112a;
 }
 
 .victory-card-id {
@@ -15431,6 +15431,13 @@ button.hud-resource-chip:active:not(:disabled) {
 
 .achievement-tile-state-badge--locked {
   background: rgb(9 17 42 / 70%);
+}
+
+/* The icon sits on the tile like the medal art does, not in a box of its own. */
+.achievement-tile-icon-wrap,
+.achievement-tile--locked .achievement-tile-icon-wrap {
+  border-color: transparent;
+  background: none;
 }
 
 /* PageSection is shared with cream pages; only on Trophies does its heading

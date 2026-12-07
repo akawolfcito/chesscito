@@ -264,13 +264,13 @@ export function TrophiesBody({
         <div className="trophy-empty-card flex flex-col items-center gap-4 p-6 text-center">
           <div
             className="flex h-14 w-14 items-center justify-center rounded-full"
-            style={{ background: "rgba(110, 65, 15, 0.18)" }}
+            style={{ background: "rgba(255, 241, 214, 0.12)" }}
           >
             <CandyIcon name="wallet" className="h-7 w-7" />
           </div>
           <p
             className="text-sm font-semibold leading-relaxed px-4"
-            style={{ color: "rgba(63, 34, 8, 0.85)" }}
+            style={{ color: "#fff1d6" }}
           >
             {t("connectWallet")}
           </p>
@@ -297,13 +297,13 @@ export function TrophiesBody({
           <div className="flex flex-col items-center gap-1.5 px-2">
             <p
               className="text-base font-extrabold leading-tight"
-              style={{ color: "rgba(63, 34, 8, 0.95)" }}
+              style={{ color: "#fff1d6" }}
             >
               {t(CHESSCITO_LITE_MODE ? "firstVictoryHeadlineLite" : "firstVictoryHeadline")}
             </p>
             <p
               className="text-sm font-semibold leading-relaxed"
-              style={{ color: "rgba(63, 34, 8, 0.75)" }}
+              style={{ color: "#e9dfca" }}
             >
               {t(CHESSCITO_LITE_MODE ? "firstVictorySubLite" : "firstVictorySub")}
             </p>
@@ -331,7 +331,7 @@ export function TrophiesBody({
                 <Link
                   href="/coach/history"
                   className="text-sm font-semibold underline decoration-dotted underline-offset-4"
-                  style={{ color: "rgba(63, 34, 8, 0.78)" }}
+                  style={{ color: "#e9dfca" }}
                 >
                   {t("saveLaterFromHistoryLink")}
                 </Link>

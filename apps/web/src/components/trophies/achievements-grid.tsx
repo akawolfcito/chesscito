@@ -177,11 +177,8 @@ function AchievementTile({
           </CandyChip>
         </div>
       ) : (
-        <div className="mt-2">
-          <CandyChip variant="warm" tone="subtle">
-            {t("lockedLabel")}
-          </CandyChip>
-        </div>
+        // The corner lock already shows the state; this keeps it for assistive tech.
+        <span className="sr-only">{t("lockedLabel")}</span>
       )}
     </button>
   );
