@@ -15361,6 +15361,26 @@ button.hud-resource-chip:active:not(:disabled) {
   color: #f6d894;
 }
 
+/* Trophies (2026-12-07): the progress summary reads like the Exercises HUD,
+   on the scene. Locked tiles drop their outline (the grey medal and lock
+   already say "not yet"); earned and pending keep theirs, which carry meaning. */
+.trophy-vitrine-hero {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  text-shadow: 0 1px 3px #09112a;
+}
+
+.achievement-tile--locked {
+  border-color: transparent;
+  background: rgb(9 17 42 / 42%);
+  box-shadow: none;
+}
+
+.achievement-tile-state-badge--locked {
+  background: rgb(9 17 42 / 70%);
+}
+
 .sheet-bg-leaderboard .leaderboard-row-compact--own:not(.leaderboard-row-compact--identity, .leaderboard-podium *) {
   border-radius: 12px;
   background: rgb(35 59 113 / 70%);
