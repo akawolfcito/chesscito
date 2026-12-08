@@ -4671,10 +4671,6 @@ export function ExercisesScreen({
               setAccountSheetOpen(false);
               router.push("/exercises");
             }}
-            onOpenShop={() => {
-              setAccountSheetOpen(false);
-              setStoreOpen(true);
-            }}
             onDisconnect={() => {
               setAccountSheetOpen(false);
               signOut();

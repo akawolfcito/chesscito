@@ -16,9 +16,8 @@ import { deriveAvatarVariant, formatNickname } from "@/lib/identity/identity-lit
 import { useNicknameTokens } from "@/lib/identity/use-nickname-tokens";
 import { useMiniPay } from "@/hooks/use-minipay";
 import { useShieldsCount } from "@/lib/shop/use-shields-count";
-import { useFounderStatus } from "@/lib/founder/use-founder-status";
 import { daysRemaining } from "@/lib/pro/days-remaining";
-import { CHESSCITO_LITE_MODE, isFounderBadgeEnabled, isProEnabled } from "@/lib/feature-flags";
+import { CHESSCITO_LITE_MODE, isProEnabled } from "@/lib/feature-flags";
 import { COACH_AI_ENABLED } from "@/lib/coach/availability";
 
 function networkName(chainId: number | undefined, unknownLabel: string) {
@@ -46,15 +45,11 @@ export type AccountSheetProps = {
   /** 2026-05-30: open the surface where shields fire (exercises retry).
    *  Lets the user verify "yes, this is where my shields get spent". */
   onOpenShieldsHelp: () => void;
-  /** 2026-05-30: open the Shop sheet — used by the Founder row when
-   *  the user does not yet own the badge. Owned-state row stays
-   *  decorative (status pill only). */
-  onOpenShop: () => void;
   onDisconnect: () => void;
 };
 
 /** Account / identity sheet — wallet, network, Manage PRO, Coach, Shields,
- *  Founder badge, language, disconnect + About link. Extracted from
+ *  language, disconnect + About link. Extracted from
  *  exercises-screen (2026-07-07) so play + arena can mount the SAME sheet
  *  in-mode. Presentational leaf: the caller owns every handler + the data
  *  (address, PRO status, coach credits). Lite-only rows self-gate on
@@ -71,7 +66,6 @@ export function AccountSheet({
   onManagePro,
   onOpenCoach,
   onOpenShieldsHelp,
-  onOpenShop,
   onDisconnect,
 }: AccountSheetProps) {
   const t = useTranslations("ACCOUNT_SHEET_COPY");
@@ -79,11 +73,9 @@ export function AccountSheet({
   const tAbout = useTranslations("ABOUT_LINK_COPY");
   const proDaysLeft = proActive ? daysRemaining(proExpiresAt, Date.now()) : null;
   const [copied, setCopied] = useState(false);
-  // 2026-05-30 (shop oscuridad fix): live inventory reads for the
-  // Streak Shields + Founder Badge rows. Both hooks are SSR-safe and
-  // re-render on storage changes (shields) / fetch completion (founder).
+  // 2026-05-30 (shop oscuridad fix): live inventory read for the Streak
+  // Shields row. SSR-safe; re-renders on storage changes.
   const shieldsCount = useShieldsCount();
-  const founderOwned = useFounderStatus();
   // 2026-07-17: inside MiniPay the app has exactly one address and no way to
   // swap it — copying it and disconnecting are both dead controls there. The
   // hook reports isMiniPay:false until its effect runs, so gate on isReady:
@@ -285,25 +277,6 @@ export function AccountSheet({
                 {shieldsCount > 0
                   ? t("shieldsStatusAvailable", { count: shieldsCount })
                   : t("shieldsStatusEmpty")}
-              </span>
-            </button>
-            )}
-
-            {isFounderBadgeEnabled() && (
-            <button
-              type="button"
-              onClick={founderOwned ? () => onOpenChange(false) : onOpenShop}
-              className="account-tile"
-            >
-              <span className="account-tile-icon">
-                <ThemeAssetPicture slot="account.founder" alt="" aria-hidden="true" draggable={false} />
-              </span>
-              <span className="account-tile-label">{t("founderRowLabel")}</span>
-              <span
-                className="account-status-pill"
-                data-tone={founderOwned ? "active" : "inactive"}
-              >
-                {founderOwned ? t("founderStatusOwned") : t("founderStatusNotYet")}
               </span>
             </button>
             )}

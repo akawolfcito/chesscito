@@ -72,7 +72,6 @@ const ALL_ROUTES: RateLimitRoute[] = [
   "peones-earn",
   "peones-spend",
   "welcome-pack-status",
-  "founder-status",
   "shields-me",
   "coach-credits",
   "coach-history",

@@ -100,7 +100,6 @@ export type RateLimitRoute =
   | "cosmetics-read"
   | "cosmetics-write"
   | "welcome-pack-status"
-  | "founder-status"
   | "shields-me"
   | "coach-credits"
   | "coach-history"
@@ -173,7 +172,6 @@ const RATE_LIMIT_ENDPOINTS: Record<RateLimitRoute, string> = {
   "cosmetics-read": "/api/cosmetics/catalog",
   "cosmetics-write": "/api/cosmetics/purchase",
   "welcome-pack-status": "/api/welcome-pack/status",
-  "founder-status": "/api/founder-status",
   "shields-me": "/api/shields/me",
   "coach-credits": "/api/coach/credits",
   "coach-history": "/api/coach/history",

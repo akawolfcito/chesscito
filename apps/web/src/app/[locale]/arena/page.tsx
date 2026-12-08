@@ -1335,10 +1335,6 @@ function ArenaPageInner() {
                   router.push("/coach/history");
                 }}
                 onOpenShieldsHelp={() => setAccountSheetOpen(false)}
-                onOpenShop={() => {
-                  setAccountSheetOpen(false);
-                  shopSheet.openSheet();
-                }}
                 onDisconnect={() => {
                   setAccountSheetOpen(false);
                   signOut();

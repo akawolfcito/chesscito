@@ -12,7 +12,6 @@ import { displayNameStorageKey } from "@/hooks/use-display-name";
 const useMiniPay = vi.hoisted(() => vi.fn());
 
 vi.mock("@/hooks/use-minipay", () => ({ useMiniPay }));
-vi.mock("@/lib/founder/use-founder-status", () => ({ useFounderStatus: () => false }));
 vi.mock("@/lib/shop/use-shields-count", () => ({ useShieldsCount: () => 0 }));
 vi.mock("@/components/peones/chesito-card", () => ({ ChesitoCard: () => null }));
 
@@ -43,7 +42,6 @@ function renderSheet() {
       onManagePro={() => {}}
       onOpenCoach={() => {}}
       onOpenShieldsHelp={() => {}}
-      onOpenShop={() => {}}
       onDisconnect={() => {}}
     />,
   );

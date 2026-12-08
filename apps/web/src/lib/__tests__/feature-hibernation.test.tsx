@@ -36,7 +36,6 @@ vi.mock("viem", async (original) => ({
   createPublicClient: services.createPublicClient,
 }));
 
-import { GET as readFounder } from "@/app/api/founder-status/route";
 import { GET as readInbox, PATCH as patchInbox } from "@/app/api/inbox/route";
 import { GET as readCredits } from "@/app/api/coach/credits/route";
 import { GET as readPro } from "@/app/api/pro/status/route";
@@ -45,8 +44,7 @@ import { POST as analyzeCoach } from "@/app/api/coach/analyze/route";
 import { GET as readCoachJob } from "@/app/api/coach/job/[id]/route";
 import { isProActive } from "@/lib/pro/is-active";
 import { useProStatus } from "@/lib/pro/use-pro-status";
-import { isFounderBadgeEnabled, isInboxEnabled, isProEnabled } from "@/lib/feature-flags";
-import { useFounderStatus } from "@/lib/founder/use-founder-status";
+import { isInboxEnabled, isProEnabled } from "@/lib/feature-flags";
 import { useInbox } from "@/lib/inbox/use-inbox";
 import { useCoachCredits } from "@/lib/coach/use-coach-credits";
 
@@ -58,7 +56,6 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_CHESSCITO_LITE_MODE", "");
   vi.stubEnv("NEXT_PUBLIC_CHESSCITO_MODE", "play");
   vi.stubEnv("NEXT_PUBLIC_INBOX_ENABLED", undefined);
-  vi.stubEnv("NEXT_PUBLIC_FOUNDER_BADGE_ENABLED", undefined);
   vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", undefined);
   account.address = undefined;
   localStorage.clear();
@@ -76,17 +73,12 @@ describe("hibernated features", () => {
       vi.stubEnv("NEXT_PUBLIC_CHESSCITO_MODE", mode);
       const fetch = vi.fn();
       vi.stubGlobal("fetch", fetch);
-      localStorage.setItem(
-        `chesscito:founder-active:${firstWallet}`,
-        JSON.stringify({ active: true, ts: Date.now() }),
-      );
 
       const queryClient = new QueryClient();
       const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       );
       const { result, rerender } = renderHook(() => ({
-        founder: useFounderStatus(),
         inbox: useInbox(account.address),
         coach: useCoachCredits(),
         pro: useProStatus(account.address),
@@ -108,7 +100,6 @@ describe("hibernated features", () => {
       });
 
       expect(fetch).not.toHaveBeenCalled();
-      expect(result.current.founder).toBeNull();
       expect(result.current.pro.status).toBeNull();
       expect(result.current.inbox.state).toEqual({ status: "idle" });
       expect(result.current.coach.isLoading).toBe(false);
@@ -118,7 +109,6 @@ describe("hibernated features", () => {
   it("returns a paused response to old clients before touching any service", async () => {
     const url = `http://localhost/api/hibernation?wallet=${firstWallet}`;
     const requests = [
-      [readFounder(new Request(url)), "founder_paused"],
       [readInbox(new Request(url)), "inbox_paused"],
       [patchInbox(new Request(url, { method: "PATCH", body: "invalid JSON" })), "inbox_paused"],
       [readCredits(new Request(url)), "coach_paused"],
@@ -147,34 +137,27 @@ describe("hibernated features", () => {
 
   it.each(["play", "learn", "full"] as const)("sets the correct defaults in %s mode", (mode) => {
     vi.stubEnv("NEXT_PUBLIC_CHESSCITO_MODE", mode);
-    expect(isFounderBadgeEnabled()).toBe(false);
     expect(isInboxEnabled()).toBe(false);
     expect(isProEnabled()).toBe(false);
-    vi.stubEnv("NEXT_PUBLIC_FOUNDER_BADGE_ENABLED", "true");
     vi.stubEnv("NEXT_PUBLIC_INBOX_ENABLED", "true");
     vi.stubEnv("NEXT_PUBLIC_PRO_ENABLED", "true");
-    expect(isFounderBadgeEnabled()).toBe(mode !== "learn");
     expect(isInboxEnabled()).toBe(true);
     expect(isProEnabled()).toBe(true);
   });
 
-  it("loads Founder and Inbox again when enabled", async () => {
-    vi.stubEnv("NEXT_PUBLIC_FOUNDER_BADGE_ENABLED", "true");
+  it("loads Inbox again when enabled", async () => {
     vi.stubEnv("NEXT_PUBLIC_INBOX_ENABLED", "true");
     account.address = firstWallet;
     const fetch = vi.fn(async (url: string) => Response.json(
-      url.startsWith("/api/inbox") ? { messages: [], unreadCount: 0 } : { ownsFounder: true },
+      { messages: [], unreadCount: 0 },
     ));
     vi.stubGlobal("fetch", fetch);
     const { result } = renderHook(() => ({
-      founder: useFounderStatus(),
       inbox: useInbox(firstWallet),
     }));
 
-    await waitFor(() => expect(result.current.founder).toBe(true));
-    expect(result.current.inbox.state.status).toBe("ok");
+    await waitFor(() => expect(result.current.inbox.state.status).toBe("ok"));
     expect(fetch.mock.calls.map(([url]) => url.split("?")[0])).toEqual([
-      "/api/founder-status",
       "/api/inbox",
     ]);
 

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const walletOne = "0x0000000000000000000000000000000000000001";
 const walletTwo = "0x0000000000000000000000000000000000000002";
-const pausedRoutes = ["/api/founder-status", "/api/inbox", "/api/pro/status", "/api/coach/credits"];
+const pausedRoutes = ["/api/inbox", "/api/pro/status", "/api/coach/credits"];
 const measuredRoutes = [
   ...pausedRoutes,
   "/api/coach/history",
@@ -36,8 +36,6 @@ test("mobile navigation measures feature requests with a simulated MiniPay walle
     if (url.origin !== origin) return route.abort();
     if (!url.pathname.startsWith("/api/")) return route.continue();
     switch (url.pathname) {
-      case "/api/founder-status":
-        return route.fulfill({ json: { ownsFounder: true, since: 1 } });
       case "/api/inbox":
         return route.fulfill({ json: { messages: [], unreadCount: 0 } });
       case "/api/coach/credits":
