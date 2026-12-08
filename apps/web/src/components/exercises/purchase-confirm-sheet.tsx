@@ -45,7 +45,8 @@ const FADE_MS = 300;
  * no-approve Peones/treasury rail as of 2026-07). `selectedItem` is a
  * plain {label, subtitle, icon, price} shape, not hardcoded per-SKU —
  * a new item just needs a catalog entry + SHOP_TILE_ASSETS icon, no
- * changes here. Founder Badge is the one remaining live consumer.
+ * changes here. No catalog item reaches it since the Founder Badge was
+ * retired (2026-12-08); the rail is retired by its own spec.
  *
  * Replaces the earlier Radix bottom-Sheet that mixed cream
  * ContextualHeader with a brown `game-solid` confirm CTA. Now

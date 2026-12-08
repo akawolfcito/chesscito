@@ -72,10 +72,11 @@ describe("theme runtime catalog coverage", () => {
     // The Android modular dock already registers bg.dock-stone-tile.
     // The Learn scene adds 13 independently editable assets in the resolver.
     // Coach and the Play Hub Duel button each have their own slot.
-    expect(report.totalSlots).toBe(221);
+    // 220 (2026-12-08): - account.founder (Founder Badge retired), initial B 125 -> 124.
+    expect(report.totalSlots).toBe(220);
     expect(report.initialCategoryCounts).toEqual({
       A: 2,
-      B: 125,
+      B: 124,
       C: 26,
       D: 38,
       E: 19,
@@ -87,7 +88,8 @@ describe("theme runtime catalog coverage", () => {
     // 180 (2026-08-19): + los siete del rail de LEARN. Los siete estan
     // CONECTADOS al resolver desde el dia uno — HubActionTile los pasa por
     // ThemeAssetPicture — asi que ninguno entra como literal hardcodeado.
-    expect(report.connectedSlots).toBe(208);
+    // 207 (2026-12-08): - account.founder, retired with the Founder Badge.
+    expect(report.connectedSlots).toBe(207);
     expect(report.excludedSlots).toBe(13);
     expect(
       report.slots.filter(

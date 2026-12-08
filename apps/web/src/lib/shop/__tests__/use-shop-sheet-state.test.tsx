@@ -221,223 +221,6 @@ describe("useShopSheetState — open/close", () => {
     act(() => result.current.openSheet());
     expect(result.current.open).toBe(true);
   });
-
-  it("confirmProps.onOpenChange(false) is a no-op while purchasePhase !== idle", async () => {
-    // Set up a purchasable state.
-    const items = makeOnChainItems();
-    setReadContractsState({ catalog: items, balances: makeBalances() });
-
-    // Hold approve hash so purchasePhase locks at "approving".
-    let resolveApprove: (hash: string) => void = () => {};
-    writeContractAsyncMock.mockImplementationOnce(
-      () =>
-        new Promise<string>((resolve) => {
-          resolveApprove = resolve;
-        }),
-    );
-    // First, `publicClient.readContract` returns 0 allowance → triggers approve.
-    usePublicClientMock.mockReturnValue({
-      readContract: vi.fn().mockResolvedValue(0n),
-    });
-
-    const { result } = renderHook(() => useShopSheetState());
-
-    // Pick the Founder Badge item so we hit the approve path.
-    act(() => {
-      result.current.sheetProps.onSelectItem(1n);
-    });
-
-    act(() => {
-      result.current.confirmProps.onConfirm();
-    });
-
-    await waitFor(() => {
-      expect(result.current.confirmProps.purchasePhase).toBe("approving");
-    });
-
-    // Try to dismiss mid-tx — must be ignored.
-    act(() => {
-      result.current.confirmProps.onOpenChange(false);
-    });
-    expect(result.current.confirmProps.open).toBe(true);
-
-    // Drain.
-    resolveApprove("0xapprove");
-    await waitFor(() => {
-      expect(result.current.confirmProps.purchasePhase).toBe("idle");
-    });
-  });
-});
-
-// This suite mocks `waitForReceiptWithTimeout` wholesale (see the vi.mock
-// above), so it cannot observe the helper's new fail-closed behaviour — it can
-// only prove the call site propagates the rejection. The helper's own guarantee
-// is asserted in lib/contracts/__tests__/transaction-helpers.test.ts.
-describe("useShopSheetState — a reverted approve never reaches buyItem", () => {
-  it("aborts the purchase, shows no success, and never fires onPurchaseSuccess", async () => {
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-
-    const onPurchaseSuccess = vi.fn();
-    // Approve broadcasts fine; the chain rejects it.
-    writeContractAsyncMock.mockResolvedValueOnce("0xapprove");
-    waitForReceiptMock.mockRejectedValueOnce(
-      Object.assign(new Error("Transaction reverted on-chain: 0xapprove"), {
-        name: "TransactionRevertedError",
-      }),
-    );
-
-    const { result } = renderHook(() => useShopSheetState({ onPurchaseSuccess }));
-
-    act(() => {
-      result.current.sheetProps.onSelectItem(1n);
-    });
-    act(() => {
-      result.current.confirmProps.onConfirm();
-    });
-
-    await waitFor(() => {
-      expect(result.current.confirmProps.purchasePhase).toBe("idle");
-    });
-
-    // Exactly one write: the approve. `buyItem` was never broadcast.
-    expect(writeContractAsyncMock).toHaveBeenCalledTimes(1);
-    const functionNames = writeContractAsyncMock.mock.calls.map(
-      (call) => (call[0] as { functionName?: string })?.functionName,
-    );
-    expect(functionNames).not.toContain("buyItem");
-
-    expect(result.current.sheetProps.successBanner).toBeNull();
-    expect(onPurchaseSuccess).not.toHaveBeenCalled();
-    expect(hapticSuccessMock).not.toHaveBeenCalled();
-  });
-});
-
-describe("useShopSheetState — handleSelectItem", () => {
-  it("opens confirm sheet with the selected item + payment token", () => {
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-
-    const { result } = renderHook(() => useShopSheetState());
-
-    act(() => {
-      result.current.sheetProps.onSelectItem(1n); // Founder Badge
-    });
-
-    expect(result.current.confirmProps.open).toBe(true);
-    expect(result.current.confirmProps.selectedItem?.itemId).toBe(1n);
-    expect(result.current.confirmProps.paymentTokenSymbol).toBeTruthy();
-  });
-});
-
-describe("useShopSheetState — handleConfirmPurchase guards", () => {
-  it("wrong-chain blocks the purchase", async () => {
-    useChainIdMock.mockReturnValue(99); // not the configured chain
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-
-    const { result } = renderHook(() => useShopSheetState());
-    act(() => result.current.sheetProps.onSelectItem(1n));
-    act(() => result.current.confirmProps.onConfirm());
-
-    await waitFor(() => {
-      // tx never fired
-      expect(writeContractAsyncMock).not.toHaveBeenCalled();
-    });
-    expect(result.current.confirmProps.purchasePhase).toBe("idle");
-    // Sheet stays open so the user can react to the surfaced error.
-    expect(result.current.confirmProps.open).toBe(true);
-  });
-
-  it("missing payment token blocks the purchase", async () => {
-    setReadContractsState({ catalog: makeOnChainItems(), balances: undefined });
-
-    const { result } = renderHook(() => useShopSheetState());
-    act(() => result.current.sheetProps.onSelectItem(1n));
-    act(() => result.current.confirmProps.onConfirm());
-
-    await waitFor(() => {
-      expect(writeContractAsyncMock).not.toHaveBeenCalled();
-    });
-    expect(result.current.confirmProps.paymentTokenSymbol).toBeNull();
-  });
-});
-
-describe("useShopSheetState — error paths", () => {
-  it("user cancellation closes the confirm sheet without surfacing an error", async () => {
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-    usePublicClientMock.mockReturnValue({
-      readContract: vi.fn().mockResolvedValue(10n ** 30n),
-    });
-    writeContractAsyncMock.mockRejectedValueOnce(
-      new Error("User rejected the request"),
-    );
-
-    const { result } = renderHook(() => useShopSheetState());
-    act(() => result.current.sheetProps.onSelectItem(1n));
-    act(() => result.current.confirmProps.onConfirm());
-
-    await waitFor(() => {
-      expect(result.current.confirmProps.open).toBe(false);
-    });
-    expect(trackMock).toHaveBeenCalledWith(
-      "shop_buy_tx",
-      expect.objectContaining({ stage: "cancelled" }),
-    );
-  });
-
-  it("timeout error closes confirm + emits error_kind=timeout", async () => {
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-    usePublicClientMock.mockReturnValue({
-      readContract: vi.fn().mockResolvedValue(10n ** 30n),
-    });
-    writeContractAsyncMock.mockRejectedValueOnce(
-      new Error("Transaction timeout"),
-    );
-
-    const { result } = renderHook(() => useShopSheetState());
-    act(() => result.current.sheetProps.onSelectItem(1n));
-    act(() => result.current.confirmProps.onConfirm());
-
-    await waitFor(() => {
-      expect(result.current.confirmProps.open).toBe(false);
-    });
-    expect(trackMock).toHaveBeenCalledWith(
-      "shop_buy_tx",
-      expect.objectContaining({ stage: "error", error_kind: "timeout" }),
-    );
-  });
-});
-
-describe("useShopSheetState — CELO sibling visibility", () => {
-  it("hides the CELO sibling button inside MiniPay", () => {
-    useMiniPayMock.mockReturnValue({
-      hasProvider: true,
-      isMiniPay: true,
-      isReady: true,
-    });
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-
-    const { result } = renderHook(() => useShopSheetState());
-
-    const founder = result.current.sheetProps.items.find((i) => i.itemId === 1n);
-    expect(founder?.celoSibling).toBeFalsy();
-  });
-
-  it("surfaces CELO sibling on Founder Badge outside MiniPay", () => {
-    useMiniPayMock.mockReturnValue({
-      hasProvider: false,
-      isMiniPay: false,
-      isReady: true,
-    });
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-
-    const { result } = renderHook(() => useShopSheetState());
-
-    const founder = result.current.sheetProps.items.find((i) => i.itemId === 1n);
-    expect(founder?.celoSibling?.itemId).toBe(5n);
-    // The standalone CELO entry is filtered out — the user only sees it
-    // as the secondary CTA on the Founder card.
-    const celoEntry = result.current.sheetProps.items.find((i) => i.itemId === 5n);
-    expect(celoEntry).toBeUndefined();
-  });
 });
 
 describe("useShopSheetState — PRO purchase", () => {
@@ -477,18 +260,6 @@ describe("useShopSheetState — PRO redirects to the rail ProSheet, no approve+b
 
     expect(result.current.sheetProps.open).toBe(false);
   });
-
-  it("Founder Badge (itemId 1n) is unaffected — still opens the confirm sheet normally", () => {
-    setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
-    const onSelectProItem = vi.fn();
-    const { result } = renderHook(() => useShopSheetState({ onSelectProItem }));
-
-    act(() => result.current.sheetProps.onSelectItem(1n));
-
-    expect(onSelectProItem).not.toHaveBeenCalled();
-    expect(result.current.confirmProps.open).toBe(true);
-    expect(result.current.confirmProps.selectedItem?.itemId).toBe(1n);
-  });
 });
 
 it("omits the PRO catalog item even when the contract enables it", () => {
@@ -501,4 +272,12 @@ it("omits the PRO catalog item even when the contract enables it", () => {
   expect(onSelectProItem).not.toHaveBeenCalled();
   expect(result.current.confirmProps.open).toBe(false);
   expect(writeContractAsyncMock).not.toHaveBeenCalled();
+});
+
+it("never lists the retired Founder Badge items (1n/5n), even when the contract enables them", () => {
+  setReadContractsState({ catalog: makeOnChainItems(), balances: makeBalances() });
+  const { result } = renderHook(() => useShopSheetState());
+  const ids = result.current.sheetProps.items.map((item) => item.itemId);
+  expect(ids).not.toContain(1n);
+  expect(ids).not.toContain(5n);
 });

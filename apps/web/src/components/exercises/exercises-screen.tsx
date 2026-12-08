@@ -118,7 +118,6 @@ import { TxProgressSteps } from "@/components/redesign/tx-progress-steps";
 import { canSaveOnChain as deriveCanSaveOnChain } from "@/lib/exercises/save-proof-state";
 import { setSaveOnChainPending } from "@/lib/ui/save-onchain-hint-store";
 import { deriveTxToastState } from "@/lib/exercises/tx-toast-state";
-import { useMiniPay } from "@/hooks/use-minipay";
 import { useSplashLoader } from "@/hooks/use-splash-loader";
 import { useAutoResetTimer } from "@/hooks/use-auto-reset-timer";
 import { badgesAbi } from "@/lib/contracts/badges";
@@ -153,8 +152,6 @@ import { coverageCeilingFor } from "@/lib/scores/attempt-grading";
 import { MAX_SCORE_SAVE_TIME_MS } from "@/lib/scores/save-authorization";
 import { useAttemptOutbox } from "@/lib/scores/use-attempt-outbox";
 import {
-  FOUNDER_BADGE_CELO_ITEM_ID,
-  FOUNDER_BADGE_ITEM_ID,
   PRO_ITEM_ID,
   getAvailableShopItems,
   SHOP_TILE_ASSETS,
@@ -169,7 +166,7 @@ import { ProSheet } from "@/components/pro/pro-sheet";
 import { useProSheetState } from "@/lib/pro/use-pro-sheet-state";
 import { daysRemaining } from "@/lib/pro/days-remaining";
 import { formatWalletShort } from "@/lib/wallet/format";
-import { ACCEPTED_TOKENS, CELO_TOKEN, erc20Abi, normalizePrice } from "@/lib/contracts/tokens";
+import { ACCEPTED_TOKENS, erc20Abi, normalizePrice } from "@/lib/contracts/tokens";
 import { waitForReceiptWithTimeout } from "@/lib/contracts/transaction-helpers";
 import { useOnChainWrite } from "@/lib/exercises/use-onchain-write";
 import { useDoneHold } from "@/lib/exercises/use-done-hold";
@@ -297,11 +294,6 @@ type CatalogItem = {
   configured: boolean;
   enabled: boolean;
   onChainPrice: bigint;
-  /** Set on the Founder Badge entry by displayShopCatalog when the
-   *  CELO route is available — drives the second "Buy with 1 CELO"
-   *  button on the shop card. Always undefined on the underlying
-   *  shopCatalog used for selection lookups. */
-  celoSibling?: { itemId: bigint } | null;
 };
 
 
@@ -514,7 +506,6 @@ export function ExercisesScreen({
   // (and its `.chesscito.com` cookie) alive — see `lib/wallet/wallet-session`.
   const signOut = useWalletSignOut();
   const { switchChain } = useSwitchChain();
-  const { isMiniPay } = useMiniPay();
   const progressiveHints = CHESSCITO_LITE_MODE;
   const tHintBoard = useTranslations("BOARD_HINT_COPY");
   // `isPending` is no longer read: `useOnChainWrite` owns the busy state for
@@ -1185,7 +1176,7 @@ export function ExercisesScreen({
   const isCorrectChain = configuredChainId != null && chainId === configuredChainId;
   const badgesAddress = useMemo(() => getBadgesAddress(chainId), [chainId]);
   const shopAddress = useMemo(() => getShopAddress(chainId), [chainId]);
-  type PaymentToken = (typeof ACCEPTED_TOKENS)[number] | typeof CELO_TOKEN;
+  type PaymentToken = (typeof ACCEPTED_TOKENS)[number];
   const [paymentToken, setPaymentToken] = useState<PaymentToken | null>(null);
   const feeCurrency = useMemo(() => getMiniPayFeeCurrency(chainId), [chainId]);
   const levelId = useMemo(() => getLevelId(selectedPiece), [selectedPiece]);
@@ -1307,38 +1298,17 @@ export function ExercisesScreen({
     [availableShopItems, onChainItems, tShopItem]
   );
 
-  /** What the shop sheet actually renders. The CELO sibling itemId is
-   *  hidden from the card grid and surfaced as an extra "Buy with 1
-   *  CELO" button on the parent Founder Badge card, only when running
-   *  outside MiniPay (which never offers CELO) and only when the
-   *  sibling is configured + enabled on-chain. */
-  const displayShopCatalog = useMemo<CatalogItem[]>(() => {
-    const celoSibling = shopCatalog.find(
-      (item) => item.itemId === FOUNDER_BADGE_CELO_ITEM_ID && item.configured && item.enabled,
-    );
-    const showCeloOnFounder = !isMiniPay && celoSibling != null;
-    return shopCatalog
-      .filter((item) => item.itemId !== FOUNDER_BADGE_CELO_ITEM_ID)
-      .map((item) =>
-        item.itemId === FOUNDER_BADGE_ITEM_ID && showCeloOnFounder
-          ? { ...item, celoSibling: { itemId: FOUNDER_BADGE_CELO_ITEM_ID } }
-          : item,
-      );
-  }, [shopCatalog, isMiniPay]);
+  const displayShopCatalog = shopCatalog;
 
   const selectedItem = useMemo(
     () => shopCatalog.find((item) => item.itemId === selectedItemId) ?? null,
     [selectedItemId, shopCatalog]
   );
 
-  // Balances are read for both stablecoins (default payment for every
-  // shop item) and CELO (only routed to the Founder Badge sibling
-  // itemId 5 outside MiniPay). The CELO entry sits at the tail of the
-  // array so the index math against ACCEPTED_TOKENS stays untouched.
-  const BALANCE_READ_TOKENS = useMemo(() => [...ACCEPTED_TOKENS, CELO_TOKEN], []);
-  const CELO_BALANCE_INDEX = ACCEPTED_TOKENS.length;
+  // Balances are read for the stablecoins only, in ACCEPTED_TOKENS order:
+  // balance N belongs to ACCEPTED_TOKENS[N].
   const { data: tokenBalances } = useReadContracts({
-    contracts: BALANCE_READ_TOKENS.map((t) => ({
+    contracts: ACCEPTED_TOKENS.map((t) => ({
       address: t.address,
       abi: erc20Abi,
       functionName: "balanceOf" as const,
@@ -1359,19 +1329,8 @@ export function ExercisesScreen({
   });
 
   const selectPaymentToken = useCallback(
-    (priceUsd6: bigint, itemId?: bigint) => {
+    (priceUsd6: bigint) => {
       if (!tokenBalances) return null;
-      // The CELO sibling never auto-falls back to a stablecoin — if the
-      // user clicked "Buy with CELO" and they don't have CELO, we want
-      // the flow to surface that explicitly rather than silently route
-      // the purchase elsewhere.
-      if (itemId === FOUNDER_BADGE_CELO_ITEM_ID) {
-        const result = tokenBalances[CELO_BALANCE_INDEX];
-        if (result?.status !== "success") return null;
-        const balance = result.result as bigint;
-        const needed = normalizePrice(priceUsd6, CELO_TOKEN.decimals);
-        return balance >= needed ? CELO_TOKEN : null;
-      }
       for (let i = 0; i < ACCEPTED_TOKENS.length; i++) {
         const t = ACCEPTED_TOKENS[i];
         const result = tokenBalances[i];
@@ -1382,7 +1341,7 @@ export function ExercisesScreen({
       }
       return null;
     },
-    [tokenBalances, CELO_BALANCE_INDEX]
+    [tokenBalances]
   );
 
   // Read hasClaimedBadge for all 6 pieces (batched)
@@ -2843,10 +2802,9 @@ export function ExercisesScreen({
 
     const unitPrice = selectedItem.onChainPrice;
     const normalizedTotal = normalizePrice(unitPrice, paymentToken.decimals);
-    // PRO no longer reaches this handler (redirected to the rail
-    // ProSheet in onSelectItem above) — Founder Badge is the only
-    // remaining approve+buyItem consumer, so the source is constant.
-    const txSource = "shop_founder_badge";
+    // No catalog item reaches this handler since the Founder Badge was
+    // retired (2026-12-08); the rail itself is retired by its own spec.
+    const txSource = "shop_buy_item";
     const itemIdNum = Number(selectedItem.itemId);
 
     setLastError(null);
@@ -5040,7 +4998,6 @@ export function ExercisesScreen({
               // PRO no longer buys through approve+buyItem — redirect to
               // the already-mounted rail-based <ProSheet> (same one the
               // floating PRO chip opens) and skip the confirm sheet.
-              // Founder Badge falls through to the normal path below.
               if (itemId === PRO_ITEM_ID) {
                 setStoreOpen(false);
                 proSheet.openSheet();
@@ -5048,7 +5005,7 @@ export function ExercisesScreen({
               }
               setSelectedItemId(itemId);
               const item = shopCatalog.find((i) => i.itemId === itemId);
-              if (item) setPaymentToken(selectPaymentToken(item.onChainPrice, itemId));
+              if (item) setPaymentToken(selectPaymentToken(item.onChainPrice));
               setStoreOpen(false);
               setConfirmOpen(true);
             }}

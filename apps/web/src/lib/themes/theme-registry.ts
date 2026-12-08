@@ -248,7 +248,6 @@ export type ThemeAssetKey =
   | "account.language-icon"
   | "account.network-icon"
   | "account.wallet-icon"
-  | "account.founder"
   | "account.shield"
   // pro-sheet — the PRO subscription/upsell surface (content shown to everyone
   // who opens it; NOT the PRO variant layer)
@@ -1017,10 +1016,6 @@ export const THEMES: Record<string, ThemeDefinition> = {
         default: "/art/new-assets-chesscito/account/wallet-icon",
         usedIn: ["Account — wallet row", "↳ components/account/account-sheet.tsx"],
       },
-      "account.founder": {
-        default: "/art/shop/founder",
-        usedIn: ["Account — founder badge", "↳ components/account/account-sheet.tsx", "↳ lib/contracts/shop-catalog.ts"],
-      },
       "account.shield": {
         default: "/art/shop/shield",
         usedIn: ["Account — shield", "↳ components/account/account-sheet.tsx"],
@@ -1530,7 +1525,6 @@ const SHARED_SLOT_KEYS: readonly ThemeAssetKey[] = [
   "account.language-icon",
   "account.network-icon",
   "account.wallet-icon",
-  "account.founder",
   "account.shield",
   "pro-sheet.header-icon",
   "pro-sheet.subscription-panel",

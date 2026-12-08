@@ -139,12 +139,6 @@ export function isSeasonPassSalesEnabled(): boolean {
   return process.env.NEXT_PUBLIC_SEASON_PASS_SALES_ENABLED === "true";
 }
 
-/** Founder is paused in every mode by default. Learn has no Founder surface. */
-export function isFounderBadgeEnabled(): boolean {
-  return resolveChesscitoMode() !== "learn" &&
-    process.env.NEXT_PUBLIC_FOUNDER_BADGE_ENABLED === "true";
-}
-
 export function isProEnabled(): boolean {
   return process.env.NEXT_PUBLIC_PRO_ENABLED === "true";
 }

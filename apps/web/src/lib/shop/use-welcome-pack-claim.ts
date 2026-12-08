@@ -15,7 +15,7 @@ import type { WelcomePackTileState } from "@/components/exercises/welcome-pack-t
  *
  * Responsibilities:
  *   - Read `claimed_at` from /api/welcome-pack/status with a 24h
- *     localStorage cache (mirrors useFounderStatus pattern — once
+ *     localStorage cache (once
  *     claimed, the flag never flips back, so aggressive caching is
  *     safe and avoids a cold-load network round trip).
  *   - Build the canonical signed message, ask wagmi to sign it via
@@ -120,7 +120,7 @@ export function useWelcomePackClaim(
   });
 
   // Re-seed from cache when the active wallet changes, then refresh from
-  // the server. Mirror of useFounderStatus — once claimed never reverts,
+  // the server. Once claimed it never reverts,
   // so cache is the source of optimistic truth.
   useEffect(() => {
     if (!walletLower) {

@@ -272,10 +272,6 @@ const messages = {
     shieldsRowSubtitle: "Reintenta ejercicios sin perder la racha.",
     shieldsStatusAvailable: "{count} listos",
     shieldsStatusEmpty: "Ninguno, conseguí",
-    founderRowLabel: "Insignia Founder",
-    founderRowSubtitle: "Reconocimiento como pionero day-one.",
-    founderStatusOwned: "Tuya",
-    founderStatusNotYet: "Aún no",
     languageLabel: "Idioma",
     languageOptionEnglish: "English",
     languageOptionSpanish: "Español",
@@ -1594,8 +1590,6 @@ const messages = {
     description: "Herramientas para afinar tu entrenamiento.",
     featured: "Destacado",
     buyButton: "Comprar",
-    buyWithCelo: "Comprar con 1 CELO",
-    payWithCeloShort: "Pagar con CELO",
     buyButtonComingSoon: "Próximamente",
     buyButtonUnavailable: "No disponible",
     empty: "Los ítems de la tienda no están disponibles ahora.",
@@ -1919,10 +1913,6 @@ const messages = {
     laneCompleteMiniGame: "Todos los desafíos superados · tu insignia está lista",
   },
   SHOP_ITEM_COPY: {
-    founderBadge: {
-      label: "Insignia Fundador",
-      subtitle: "Apoyo desde el día uno. Tuya para siempre.",
-    },
     coachPack: {
       label: "Créditos de Coach",
       subtitle: "Revisa tu partida con Luz desde $0.05.",

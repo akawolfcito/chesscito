@@ -15,7 +15,6 @@ import { TileIconSlot } from "@/components/ui/tile-icon-slot";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
 import type { ThemeAssetKey } from "@/lib/themes/theme-registry";
 import {
-  FOUNDER_BADGE_ITEM_ID,
   PRO_ITEM_ID,
   SHOP_TILE_ASSETS,
   type ShopCopyKey,
@@ -28,18 +27,14 @@ import {
 } from "@/components/exercises/welcome-pack-tile";
 
 /** M1 funnel (Commit 7, 2026-06-02) — narrows the Shop tile tier
- *  identifier used for monetization telemetry. Founder is kept in the
- *  union so the type covers every catalog SKU even though the Shop
- *  display hides it in M1 (the value is consumable from Account /
- *  status surfaces). */
-type ShopTier = "pro" | "founder";
+ *  identifier used for monetization telemetry. PRO is the only catalog
+ *  SKU since the Founder Badge was retired (2026-12-08). */
+type ShopTier = "pro";
 
 function tierForCopyKey(copyKey: ShopCopyKey): ShopTier {
   switch (copyKey) {
     case "pro":
       return "pro";
-    case "founderBadge":
-      return "founder";
   }
 }
 
@@ -52,12 +47,6 @@ type CatalogItem = {
   configured: boolean;
   enabled: boolean;
   onChainPrice: bigint;
-  /** Optional companion payment route. When present, the card renders
-   *  an extra button below the primary stablecoin buy CTA so the user
-   *  can pay the same product with CELO instead. Today this only
-   *  fires for the Founder Badge (itemId 1 ↔ 5) when running outside
-   *  MiniPay. */
-  celoSibling?: { itemId: bigint } | null;
 };
 
 type ShopSheetProps = {
@@ -91,12 +80,10 @@ type ShopSheetProps = {
 /** Map an on-chain itemId to its copy key. Drives both the kicker
  *  copy lookup and the tile art lookup in `SHOP_TILE_ASSETS`. New
  *  tiles MUST be added here + in `SHOP_TILE_ASSETS` for art to
- *  resolve. Defaults to "founderBadge" so unknown ids fall back to a
- *  safe visual rather than crashing. */
+ *  resolve. PRO is the only SKU, so every id resolves to it. */
 function copyKeyForItem(itemId: bigint): ShopCopyKey {
-  if (itemId === PRO_ITEM_ID) return "pro";
-  if (itemId === FOUNDER_BADGE_ITEM_ID) return "founderBadge";
-  return "founderBadge";
+  void itemId;
+  return "pro";
 }
 
 /** Map a shop card's `copyKey` to a tone slug that drives the
@@ -111,8 +98,6 @@ function toneForCopyKey(copyKey: ShopCopyKey): ShopTileTone {
   switch (copyKey) {
     case "pro":
       return "purple";
-    case "founderBadge":
-      return "orange";
   }
 }
 
@@ -121,7 +106,7 @@ function toneForCopyKey(copyKey: ShopCopyKey): ShopTileTone {
  *  Two layout modes:
  *  - Default (full-width): the original 2-column hero layout with a
  *    big left-overhang icon, multi-line identity, and a price-on-CTA
- *    footer. Used for PRO + Founder (the "hero" lane).
+ *    footer. Used for PRO (the "hero" lane).
  *  - `compact`: half-width mini-card for the 2-column grid below.
  *    Smaller icon, vertical stack, price chip below the body — fits
  *    two SKUs per row at 390px so the player sees more catalog
@@ -212,23 +197,9 @@ function ShopItemCard({
         <p className="shop-item-tile-subtitle">{item.subtitle}</p>
       </div>
 
-      {/* Footer — right-aligned button stack. Both the CELO twin and
-       *  the primary buy CTA share the `.candy-tray-pill` HUD chip
-       *  family (same shape as the Hub Connect / trophy chips). The
-       *  `--green` / `--yellow` modifiers tint them so the user can
-       *  scan the row as "yellow = CELO route, green = USD route"
-       *  without leaving the candy vocabulary. */}
+      {/* Footer: the primary buy CTA as a `.candy-tray-pill` HUD chip
+       *  (same shape as the Hub Connect / trophy chips). */}
       <div className="shop-item-tile-footer">
-        {item.celoSibling && (
-          <button
-            type="button"
-            className="candy-tray-pill shop-item-tile-buy-pill shop-item-tile-buy-pill--yellow"
-            onClick={() => onSelectItem(item.celoSibling!.itemId)}
-            aria-label={t("buyWithCelo")}
-          >
-            {t("payWithCeloShort")}
-          </button>
-        )}
         <button
           type="button"
           className="candy-tray-pill shop-item-tile-buy-pill shop-item-tile-buy-pill--green"
@@ -320,11 +291,10 @@ export function ShopSheet({
         ) : null}
 
         {/* Catalog — flat list rendered in SHOP_ITEMS order
-         *  (PRO → Founder → Shield). Section grouping removed: the
+         *  (PRO, then Shield). Section grouping removed: the
          *  per-tile bg textures + bespoke art provide enough visual
          *  separation that the SUPPORT/TRAINING headers no longer earn
-         *  their vertical real-estate. Founder Badge keeps the
-         *  "Featured" ribbon since it's the canonical featured SKU.
+         *  their vertical real-estate.
          *
          *  Cards stay symmetric within the sheet padding — the
          *  bespoke icon overhang escapes left via the parent
@@ -356,11 +326,7 @@ export function ShopSheet({
 
           {/* Hero lane — full-width card for the sole flagship SKU:
               Chesscito PRO (Coach packs retired the shop-approve-TX
-              rail). Founder Badge is hidden from display in M1
-              (D-M1.2 Opción A) — catalog, hook, status, and contract
-              entries all stay intact so Account inventory can keep
-              deriving Founder ownership for users who already bought
-              it. PRO keeps the featured ribbon as the sole hero SKU. */}
+              rail). PRO keeps the featured ribbon as the sole hero SKU. */}
           {(() => {
             const heroItems = items.filter((it) => isProSalesEnabled() && it.itemId === PRO_ITEM_ID);
             return heroItems.map((item, index) => {

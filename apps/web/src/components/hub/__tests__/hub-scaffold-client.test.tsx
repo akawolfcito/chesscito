@@ -679,7 +679,6 @@ describe("HubScaffoldClient — Lite Mode", () => {
       CHESSCITO_MODE: "learn",
       CHESSCITO_LITE_MODE: true,
       isPlayMode: () => false,
-      isFounderBadgeEnabled: () => false,
       isInboxEnabled: () => false,
       isProEnabled: () => false,
       // Sales ON here on purpose: these cases are about Lite-mode navigation,

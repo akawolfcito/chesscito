@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { ACCEPTED_TOKENS, CELO_TOKEN } from "../tokens";
+import { ACCEPTED_TOKENS } from "../tokens";
 import {
   selectMaxBalanceToken,
   type BalanceReadResult,
@@ -84,10 +84,11 @@ describe("selectMaxBalanceToken", () => {
     ).toBeNull();
   });
 
-  it("supports a single-token array (e.g. CELO-only path)", () => {
+  it("supports a single-token array", () => {
     const price = 1_000_000n;
+    const token = ACCEPTED_TOKENS.find((t) => t.decimals === 18)!;
     const balances = [ok(2n * 10n ** 18n)];
-    expect(selectMaxBalanceToken([CELO_TOKEN], balances, price)).toBe(CELO_TOKEN);
+    expect(selectMaxBalanceToken([token], balances, price)).toBe(token);
   });
 
   it("respects token decimals when checking affordability (cUSD with 18 decimals)", () => {

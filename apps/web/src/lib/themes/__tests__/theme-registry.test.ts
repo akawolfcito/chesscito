@@ -89,7 +89,6 @@ const REQUIRED_ASSET_KEYS: readonly ThemeAssetKey[] = [
   "account.language-icon",
   "account.network-icon",
   "account.wallet-icon",
-  "account.founder",
   "account.shield",
   "pro-sheet.header-icon",
   "pro-sheet.subscription-panel",
@@ -334,7 +333,8 @@ describe("theme-registry", () => {
       // Eleven additional shared CandyIcon assets are editable in the builder.
       // Modular Android dock texture shares the same authoring registry.
       // Five Learn scene assets plus the new shared Coach button.
-      shared: 97,
+      // -1 (2026-12-08): account.founder retired with the Founder Badge.
+      shared: 96,
       "full-legacy": 29,
       "dev-only": 0,
       unknown: 4,

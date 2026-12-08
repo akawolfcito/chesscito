@@ -1,13 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
-  FOUNDER_BADGE_CELO_ITEM_ID,
-  FOUNDER_BADGE_ITEM_ID,
   PRO_DURATION_DAYS,
   PRO_ITEM_ID,
   PRO_PRICE_USD6,
   SHOP_ITEMS,
+  getAvailableShopItems,
   SHOP_TILE_ASSETS,
 } from "../shop-catalog";
 import { resolveThemeAsset } from "@/lib/themes/resolve-theme-asset";
@@ -26,23 +25,19 @@ function findWebRoot(): string {
 }
 
 describe("shop-catalog", () => {
-  it("publishes the founder badge as itemId 1n and the CELO sibling as 5n", () => {
-    expect(FOUNDER_BADGE_ITEM_ID).toBe(1n);
-    expect(FOUNDER_BADGE_CELO_ITEM_ID).toBe(5n);
+  afterEach(() => vi.unstubAllEnvs());
+
+  // Founder Badge (items 1n/5n) retired 2026-12-08: PRO is the only catalog entry.
+  it("lists PRO as the only shop item", () => {
+    expect(SHOP_ITEMS.map((i) => i.itemId)).toEqual([PRO_ITEM_ID]);
   });
 
-  it("exposes founder + PRO + CELO sibling in the catalog with copy keys for locale-aware resolution", () => {
-    // PRO + Founder + CELO sibling.
-    expect(SHOP_ITEMS).toHaveLength(3);
-    for (const item of SHOP_ITEMS) {
-      expect(item.copyKey.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("the CELO sibling reuses the Founder Badge copy key so the UI can group both routes under one product card", () => {
-    const founder = SHOP_ITEMS.find((i) => i.itemId === FOUNDER_BADGE_ITEM_ID);
-    const celoFounder = SHOP_ITEMS.find((i) => i.itemId === FOUNDER_BADGE_CELO_ITEM_ID);
-    expect(founder?.copyKey).toBe(celoFounder?.copyKey);
+  it("never offers the retired Founder items, even with the old flag on", () => {
+    vi.stubEnv("NEXT_PUBLIC_CHESSCITO_MODE", "play");
+    vi.stubEnv("NEXT_PUBLIC_FOUNDER_BADGE_ENABLED", "true");
+    const ids = getAvailableShopItems().map((i) => i.itemId);
+    expect(ids).not.toContain(1n);
+    expect(ids).not.toContain(5n);
   });
 
   it("publishes Chesscito PRO as itemId 6n at $1.99 (1_990_000 USD6) for a 30-day pass", () => {
@@ -51,7 +46,7 @@ describe("shop-catalog", () => {
     expect(PRO_DURATION_DAYS).toBe(30);
   });
 
-  it("includes PRO in SHOP_ITEMS with the 'pro' copy key so the shop sheet can render it next to founder", () => {
+  it("includes PRO in SHOP_ITEMS with the 'pro' copy key so the shop sheet can render it", () => {
     const pro = SHOP_ITEMS.find((i) => i.itemId === PRO_ITEM_ID);
     expect(pro).toBeDefined();
     expect(pro?.copyKey).toBe("pro");
@@ -64,7 +59,7 @@ describe("SHOP_TILE_ASSETS path resolution", () => {
   const entries = Object.entries(SHOP_TILE_ASSETS);
 
   it("declares an icon basename for every ShopCopyKey", () => {
-    const expectedKeys = ["pro", "founderBadge"];
+    const expectedKeys = ["pro"];
     expect(entries.map(([key]) => key).sort()).toEqual(expectedKeys.sort());
   });
 

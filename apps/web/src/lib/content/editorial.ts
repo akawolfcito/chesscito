@@ -665,14 +665,6 @@ export const SHOP_SHEET_COPY = {
   description: "Tools to sharpen your training.",
   featured: "Featured",
   buyButton: "Buy",
-  /** Companion CTA shown next to the USDC button on the Founder Badge
-   *  card when running outside MiniPay. Routes to the helper itemId
-   *  whose priceUsd6 is calibrated so the contract charges 1 CELO
-   *  rather than the ~10 % CELO equivalent of $0.10. */
-  buyWithCelo: "Buy with 1 CELO",
-  /** Short ghost-style label rendered inside the secondary celo button
-   *  alongside the primary stablecoin buy. */
-  payWithCeloShort: "Pay with CELO",
   buyButtonComingSoon: "Coming soon",
   buyButtonUnavailable: "Unavailable",
   empty: "Shop items are not available right now.",
@@ -2616,12 +2608,8 @@ export const UNLOCK_COPY = {
 } as const;
 
 export const SHOP_ITEM_COPY = {
-  founderBadge: {
-    label: "Founder Badge",
-    subtitle: "Support from day one. Yours to keep.",
-  },
   /** Coach Credits — value-prop copy for an eventual Coach Pack tile
-   *  in the shop sheet (parallel to Founder Badge / Streak Shield).
+   *  in the shop sheet (parallel to Streak Shield).
    *  Pack size labels are intentionally NOT here — those live in
    *  COACH_COPY.creditPack5/20 since the Coach paywall is the only
    *  surface that renders pack tiles today. If a shop tile ever
@@ -2907,12 +2895,6 @@ export const ACCOUNT_SHEET_COPY = {
   shieldsRowSubtitle: "Retry exercises without losing your streak.",
   shieldsStatusAvailable: "{count} ready",
   shieldsStatusEmpty: "None. Get some",
-  /** 2026-05-30: Founder Badge inventory row. Permanent collectible;
-   *  status flips to "Owned" once the chain scan confirms purchase. */
-  founderRowLabel: "Founder Badge",
-  founderRowSubtitle: "Day-one supporter recognition.",
-  founderStatusOwned: "Owned",
-  founderStatusNotYet: "Not yet",
   /** Locale switcher block — sits above the disconnect button. The two
    *  language names stay rendered as proper nouns ("English" / "Español")
    *  so the user reads the destination, not the source. */

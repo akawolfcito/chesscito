@@ -18,7 +18,8 @@ import {
 } from "@/lib/contracts/chains";
 import { selectMaxBalanceToken } from "@/lib/contracts/select-payment-token";
 import { shopAbi } from "@/lib/contracts/shop";
-import { FOUNDER_BADGE_ITEM_ID } from "@/lib/contracts/shop-catalog";
+// Shop item 1 (the retired Founder Badge) stays live on-chain; this POC still exercises it.
+const FOUNDER_BADGE_ITEM_ID = 1n;
 import { ACCEPTED_TOKENS, erc20Abi, normalizePrice } from "@/lib/contracts/tokens";
 import { waitForReceiptWithTimeout } from "@/lib/contracts/transaction-helpers";
 import { isUserCancellation } from "@/lib/errors";

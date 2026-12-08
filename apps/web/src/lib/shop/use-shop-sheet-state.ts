@@ -16,7 +16,6 @@ import {
 import { useConnectWallet } from "@/lib/wallet/use-connect-wallet";
 import type { ThemeAssetKey } from "@/lib/themes/theme-registry";
 
-import { useMiniPay } from "@/hooks/use-minipay";
 import {
   getConfiguredChainId,
   getMiniPayFeeCurrency,
@@ -25,15 +24,12 @@ import {
 import { shopAbi } from "@/lib/contracts/shop";
 import { withChesscitoAttribution } from "@/lib/payments/attribution";
 import {
-  FOUNDER_BADGE_CELO_ITEM_ID,
-  FOUNDER_BADGE_ITEM_ID,
   PRO_ITEM_ID,
   getAvailableShopItems,
   SHOP_TILE_ASSETS,
 } from "@/lib/contracts/shop-catalog";
 import {
   ACCEPTED_TOKENS,
-  CELO_TOKEN,
   erc20Abi,
   normalizePrice,
 } from "@/lib/contracts/tokens";
@@ -49,7 +45,7 @@ import { track } from "@/lib/telemetry";
 
 const SUCCESS_BANNER_TTL_MS = 6_000;
 
-type PaymentToken = (typeof ACCEPTED_TOKENS)[number] | typeof CELO_TOKEN;
+type PaymentToken = (typeof ACCEPTED_TOKENS)[number];
 
 type CatalogItem = {
   itemId: bigint;
@@ -59,7 +55,6 @@ type CatalogItem = {
   configured: boolean;
   enabled: boolean;
   onChainPrice: bigint;
-  celoSibling?: { itemId: bigint } | null;
 };
 
 type SuccessBanner = {
@@ -138,8 +133,7 @@ export type UseShopSheetStateOptions = {
    *  sheet when the tapped item is PRO (itemId 6n). PRO moved off this
    *  rail entirely (2026-07-02) — the caller is expected to open its
    *  own already-mounted rail-based `<ProSheet>` instance (no approve,
-   *  same one the floating PRO chip opens). Founder Badge is
-   *  unaffected and still opens the confirm sheet normally. */
+   *  same one the floating PRO chip opens). */
   onSelectProItem?: () => void;
 };
 
@@ -162,7 +156,6 @@ export function useShopSheetState(
   const publicClient = usePublicClient({ chainId });
   const { switchChain } = useSwitchChain();
   const { connectWallet } = useConnectWallet();
-  const { isMiniPay } = useMiniPay();
   // Welcome Pack hook accepts an `onClaimedFresh` callback to stage
   // the post-claim auto-close (600ms celebration window: HUD chip
   // pulses with +3, tile collapses to "Claimed", then the sheet
@@ -292,35 +285,17 @@ export function useShopSheetState(
     [availableShopItems, onChainItems, tShopItem],
   );
 
-  const displayShopCatalog = useMemo<CatalogItem[]>(() => {
-    const celoSibling = shopCatalog.find(
-      (item) =>
-        item.itemId === FOUNDER_BADGE_CELO_ITEM_ID &&
-        item.configured &&
-        item.enabled,
-    );
-    const showCeloOnFounder = !isMiniPay && celoSibling != null;
-    return shopCatalog
-      .filter((item) => item.itemId !== FOUNDER_BADGE_CELO_ITEM_ID)
-      .map((item) =>
-        item.itemId === FOUNDER_BADGE_ITEM_ID && showCeloOnFounder
-          ? { ...item, celoSibling: { itemId: FOUNDER_BADGE_CELO_ITEM_ID } }
-          : item,
-      );
-  }, [shopCatalog, isMiniPay]);
+  const displayShopCatalog = shopCatalog;
 
   const selectedItem = useMemo(
     () => shopCatalog.find((item) => item.itemId === selectedItemId) ?? null,
     [selectedItemId, shopCatalog],
   );
 
-  const BALANCE_READ_TOKENS = useMemo(
-    () => [...ACCEPTED_TOKENS, CELO_TOKEN],
-    [],
-  );
-  const CELO_BALANCE_INDEX = ACCEPTED_TOKENS.length;
+  // Balances are read for the stablecoins only, in ACCEPTED_TOKENS order:
+  // balance N belongs to ACCEPTED_TOKENS[N].
   const { data: tokenBalances } = useReadContracts({
-    contracts: BALANCE_READ_TOKENS.map((t) => ({
+    contracts: ACCEPTED_TOKENS.map((t) => ({
       address: t.address,
       abi: erc20Abi,
       functionName: "balanceOf" as const,
@@ -341,22 +316,11 @@ export function useShopSheetState(
   });
 
   const selectPaymentToken = useCallback(
-    (priceUsd6: bigint, itemId?: bigint): PaymentToken | null => {
+    (priceUsd6: bigint): PaymentToken | null => {
       if (!tokenBalances) return null;
-      if (itemId === FOUNDER_BADGE_CELO_ITEM_ID) {
-        return selectMaxBalanceToken(
-          [CELO_TOKEN],
-          [tokenBalances[CELO_BALANCE_INDEX]],
-          priceUsd6,
-        );
-      }
-      return selectMaxBalanceToken(
-        ACCEPTED_TOKENS,
-        tokenBalances.slice(0, ACCEPTED_TOKENS.length),
-        priceUsd6,
-      );
+      return selectMaxBalanceToken(ACCEPTED_TOKENS, tokenBalances, priceUsd6);
     },
-    [tokenBalances, CELO_BALANCE_INDEX],
+    [tokenBalances],
   );
 
   const openSheet = useCallback(() => {
@@ -382,15 +346,14 @@ export function useShopSheetState(
       if (!item || (itemId === PRO_ITEM_ID && !isProSalesEnabled())) return;
       // PRO no longer buys through approve+buyItem — redirect to the
       // caller's rail-based <ProSheet> and skip the confirm sheet
-      // entirely. Founder Badge (and any future approve+buyItem item)
-      // falls through to the normal path below, unaffected.
+      // entirely. Any future approve+buyItem item falls through below.
       if (itemId === PRO_ITEM_ID && onSelectProItemRef.current) {
         setOpen(false);
         onSelectProItemRef.current();
         return;
       }
       setSelectedItemId(itemId);
-      setPaymentToken(selectPaymentToken(item.onChainPrice, itemId));
+      setPaymentToken(selectPaymentToken(item.onChainPrice));
       setOpen(false);
       setConfirmOpen(true);
     },
@@ -434,10 +397,9 @@ export function useShopSheetState(
 
     const unitPrice = selectedItem.onChainPrice;
     const normalizedTotal = normalizePrice(unitPrice, paymentToken.decimals);
-    // PRO no longer reaches this handler (redirected to the rail
-    // ProSheet in handleSelectItem above) — Founder Badge is the only
-    // remaining approve+buyItem consumer, so the source is constant.
-    const txSource = "shop_founder_badge";
+    // No catalog item reaches this handler since the Founder Badge was
+    // retired (2026-12-08); the rail itself is retired by its own spec.
+    const txSource = "shop_buy_item";
     const itemIdNum = Number(selectedItem.itemId);
 
     setErrorMessage(null);
