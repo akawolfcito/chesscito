@@ -2465,11 +2465,11 @@ export const LEGAL_COPY = {
   },
   privacy: {
     title: "Privacy Policy",
-    lastUpdated: "November 8, 2026",
+    lastUpdated: "December 9, 2026",
     sections: [
       {
         heading: "Scope and Data We Handle",
-        body: "This notice covers Chesscito Play, Learn and the website, in a browser or through MiniPay. Depending on the features you use, we handle wallet addresses and signed authorizations, account and access-request information, gameplay and progress, saved games, Coach analyses and blockchain interactions. Wallet addresses, email addresses and device or account identifiers can identify you or link your activity across records.",
+        body: "This notice covers Chesscito Play, Learn and the website, in a browser or through MiniPay, and the Chesscito Learn Android app. Depending on the features you use, we handle wallet addresses and signed authorizations, account and access-request information, gameplay and progress, saved games, Coach analyses and blockchain interactions. Wallet addresses, email addresses and device or account identifiers can identify you or link your activity across records.",
       },
       {
         heading: "Sign-In and Access Requests",
@@ -2482,6 +2482,10 @@ export const LEGAL_COPY = {
       {
         heading: "Product Analytics",
         body: "When usage analytics are enabled, events can describe screen views, exercise outcomes and access requests, together with visit and device identifiers, language, product, referral source and whether you use MiniPay or a browser. Some access-flow events occur before sign-in. The analytics pipeline derives a two-letter country code from the network request. After wallet connection, the wallet address can be sent to our server and converted to a keyed account reference for analytics. Events and first-visit records remain associated with individual identifiers before being summarized; these records are pseudonymous, not necessarily anonymous.",
+      },
+      {
+        heading: "Chesscito Learn for Android and Ads",
+        body: "The Chesscito Learn Android app works without an account: your progress and preferences stay on your device, and the app does not send them to our servers. Some optional content is unlocked by watching a rewarded ad served by Google AdMob. When ads are requested, Google can collect your device's advertising ID, an approximate location derived from your IP address and app diagnostics to deliver, measure and personalize ads, under Google's own privacy policy. Where required, the app asks for your consent before requesting ads, and you can change that choice from the app's privacy options. You can reset or delete your advertising ID in your Android settings. Uninstalling the app removes the data stored on your device.",
       },
       {
         heading: "Service Providers",

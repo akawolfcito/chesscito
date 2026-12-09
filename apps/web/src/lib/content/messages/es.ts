@@ -185,11 +185,11 @@ const messages = {
     },
     privacy: {
       title: "Política de Privacidad",
-      lastUpdated: "8 de noviembre de 2026",
+      lastUpdated: "9 de diciembre de 2026",
       sections: [
         {
           heading: "Alcance y datos que manejamos",
-          body: "Este aviso cubre Chesscito Play, Learn y el sitio web, en un navegador o a través de MiniPay. Según las funciones que uses, manejamos direcciones de wallet y autorizaciones firmadas, información de cuenta y solicitudes de acceso, partidas y progreso, partidas guardadas, análisis del Coach e interacciones blockchain. Las direcciones de wallet, los emails y los identificadores de dispositivo o cuenta pueden identificarte o vincular tu actividad entre registros.",
+          body: "Este aviso cubre Chesscito Play, Learn y el sitio web, en un navegador o a través de MiniPay, y la app Chesscito Learn para Android. Según las funciones que uses, manejamos direcciones de wallet y autorizaciones firmadas, información de cuenta y solicitudes de acceso, partidas y progreso, partidas guardadas, análisis del Coach e interacciones blockchain. Las direcciones de wallet, los emails y los identificadores de dispositivo o cuenta pueden identificarte o vincular tu actividad entre registros.",
         },
         {
           heading: "Inicio de sesión y solicitudes de acceso",
@@ -202,6 +202,10 @@ const messages = {
         {
           heading: "Analítica de producto",
           body: "Cuando la analítica de uso está habilitada, los eventos pueden describir vistas de pantallas, resultados de ejercicios y solicitudes de acceso, junto con identificadores de visita y dispositivo, idioma, producto, procedencia y si usas MiniPay o un navegador. Algunos eventos del flujo de acceso ocurren antes de iniciar sesión. La analítica deriva un código de país de dos letras de la solicitud de red. Tras conectar la wallet, su dirección puede enviarse a nuestro servidor y convertirse en una referencia de cuenta con clave para analítica. Los eventos y registros de primera visita siguen asociados a identificadores individuales antes de resumirse; son registros seudónimos, no necesariamente anónimos.",
+        },
+        {
+          heading: "Chesscito Learn para Android y anuncios",
+          body: "La app Chesscito Learn para Android funciona sin cuenta: tu progreso y tus preferencias se quedan en tu dispositivo, y la app no los envía a nuestros servidores. Algunos contenidos opcionales se desbloquean viendo un anuncio con recompensa servido por Google AdMob. Cuando se solicitan anuncios, Google puede recopilar el ID de publicidad de tu dispositivo, una ubicación aproximada derivada de tu dirección IP y diagnósticos de la app para mostrar, medir y personalizar anuncios, según su propia política de privacidad. Donde la ley lo exige, la app te pide consentimiento antes de solicitar anuncios, y puedes cambiar esa decisión desde las opciones de privacidad de la app. Puedes restablecer o eliminar tu ID de publicidad en los ajustes de Android. Al desinstalar la app se eliminan los datos guardados en tu dispositivo.",
         },
         {
           heading: "Proveedores de servicios",

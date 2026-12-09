@@ -56,4 +56,12 @@ describe("Privacy page — processing and Coach disclosure", () => {
     expect(screen.getByText(/Other requests and lost wallet access:/i)).toBeInTheDocument();
     expect(screen.getByText(/We may need evidence that you control the relevant wallet or account/i)).toBeInTheDocument();
   });
+
+  it("discloses the Android app's ads and advertising ID (Play data safety)", async () => {
+    const tree = await PrivacyPage();
+    renderWithIntl(tree);
+    expect(screen.getByText(/Chesscito Learn for Android and Ads/i)).toBeInTheDocument();
+    expect(screen.getByText(/Google AdMob/)).toBeInTheDocument();
+    expect(screen.getByText(/advertising ID/)).toBeInTheDocument();
+  });
 });
