@@ -9,6 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 const usePeonesBalanceMock = vi.hoisted(() => vi.fn());
+// The novena card has its own suite (novena-book-card.test.tsx).
+vi.mock("@/components/peones/novena-book-card", () => ({ NovenaBookCard: () => null }));
+
 vi.mock("@/lib/peones/use-peones-balance", () => ({
   usePeonesBalance: usePeonesBalanceMock,
 }));

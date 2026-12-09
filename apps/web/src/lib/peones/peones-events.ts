@@ -29,6 +29,7 @@ export type PeonesChangeReason =
   | "hint"
   | "shield"
   | "coach"
+  | "novena_book"
   | "daily"
   | "milestone"
   | "pack";

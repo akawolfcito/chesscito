@@ -49,6 +49,7 @@ function formatPeonesDelta(
 }
 
 import { ChesitoCard } from "@/components/peones/chesito-card";
+import { NovenaBookCard } from "@/components/peones/novena-book-card";
 import { ThemeAssetPicture } from "@/components/themes/theme-asset-picture";
 import { CHESITO_CARD_COPY, PEONES_DELTA_COPY } from "@/lib/content/editorial";
 import {
@@ -308,6 +309,7 @@ export function PeonesBalanceChipView({
                 {/* Card modal is z-[70]; push its Top up sheet above it (default
                  *  z-[55] would render behind the card). */}
                 <ChesitoCard rechargeScrimZClassName="z-[75]" />
+                <NovenaBookCard rechargeScrimZClassName="z-[75]" />
               </div>
             </div>,
             document.body,

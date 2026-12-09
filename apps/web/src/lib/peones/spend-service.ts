@@ -31,7 +31,7 @@ import type { PeonesLedgerSource } from "./types";
  *  Historical rows keep their source — only the endpoint narrowed.
  *  Keep in lockstep with `SPEND_COST_BY_TARGET` and
  *  `SPEND_IDEMPOTENCY_PREFIX_BY_TARGET` below. */
-export const PEONES_SPEND_TARGETS = ["coach", "hint", "shield"] as const;
+export const PEONES_SPEND_TARGETS = ["coach", "hint", "shield", "novena_book"] as const;
 
 export type PeonesSpendTarget = Extract<
   PeonesLedgerSource,
@@ -56,6 +56,9 @@ export const SPEND_COST_BY_TARGET: Readonly<Record<PeonesSpendTarget, number>> =
   hint: 1,
   /** Shield rescue — 5 Peones. Saves one exercise, not a whole day. */
   shield: 5,
+  /** Novena 2026 coloring book (dated campaign, retire Jan 2027). Welcome
+   *  pack (1) + nine Dailies (Dec 16-24) = 10: finishing the novena pays it. */
+  novena_book: 10,
 };
 
 /** Returns true for any of the three active spend targets. Used by the
@@ -80,6 +83,7 @@ export const SPEND_IDEMPOTENCY_PREFIX_BY_TARGET: Readonly<
   coach: "spend:coach:",
   hint: "spend:hint:",
   shield: "spend:shield:",
+  novena_book: "spend:novena_book:",
 };
 
 export function hasSpendIdempotencyPrefix(

@@ -694,3 +694,89 @@ describe("POST /api/peones/spend — caller authorization (flag ON)", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/peones/spend — novena_book (dated campaign)", () => {
+  const OPEN = new Date("2026-12-20T15:00:00.000Z");
+  const CLOSED_BEFORE = new Date("2026-12-16T04:59:59.000Z");
+  const CLOSED_AFTER = new Date("2027-01-07T05:00:00.000Z");
+
+  function novenaBody(over: Partial<Record<string, unknown>> = {}) {
+    return {
+      wallet: W,
+      amount: 10,
+      target: "novena_book",
+      targetId: "novena-2026",
+      idempotencyKey: `spend:novena_book:${W}:novena-2026`,
+      ...over,
+    };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["before it opens", CLOSED_BEFORE],
+    ["after it closes", CLOSED_AFTER],
+  ])("403 campaign_closed %s, with no RPC call", async (_label, now) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    const { client, rpc } = buildSupabaseMock({});
+    mockedSupabase.mockReturnValue(client);
+    const res = await POST(makeRequest(novenaBody()));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "campaign_closed" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("debits 10 inside the window, never with PRO bypass", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(OPEN);
+    const { client, captured } = buildSupabaseMock({
+      rpcResult: {
+        data: [{ ledger_id: 123, debited: 10, new_balance: 2, duplicate: false, pro_bypass_applied: false }],
+        error: null,
+      },
+    });
+    mockedSupabase.mockReturnValue(client);
+    const res = await POST(makeRequest(novenaBody()));
+    expect(res.status).toBe(200);
+    expect((await res.json()).ledgerId).toBe(123);
+    expect(captured[0]).toMatchObject({
+      p_amount: 10,
+      p_target: "novena_book",
+      p_target_id: "novena-2026",
+      p_apply_pro_bypass: false,
+    });
+    expect(mockedResolveBypass).not.toHaveBeenCalled();
+  });
+
+  it("400 invalid_amount when the amount is not 10", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(OPEN);
+    const res = await POST(makeRequest(novenaBody({ amount: 1 })));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "invalid_amount" });
+  });
+
+  it.each([
+    ["another target id", { targetId: "novena-2027", idempotencyKey: `spend:novena_book:${W}:novena-2027` }],
+    ["a key that is not wallet-bound", { idempotencyKey: "spend:novena_book:other:novena-2026" }],
+  ])("400 invalid_idempotency_key with %s (one redemption per wallet)", async (_label, over) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(OPEN);
+    const res = await POST(makeRequest(novenaBody(over)));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "invalid_idempotency_key" });
+  });
+
+  it("401 without a session token, even with the rollout flag off", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(OPEN);
+    const { client, rpc } = buildSupabaseMock({});
+    mockedSupabase.mockReturnValue(client);
+    const res = await POST(makeRequest(novenaBody(), {}));
+    expect(res.status).toBe(401);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});

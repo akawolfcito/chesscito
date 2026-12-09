@@ -2335,6 +2335,18 @@ const messages = {
     topUp: "Recargar",
     topUpAria: "Recarga tu saldo de Peones",
   },
+  NOVENA_BOOK_COPY: {
+    title: "Libro de colorear de la Novena",
+    body: "Un libro de colorear de Chesscito para los más peques. Obtenlo ya y te enviamos el PDF por correo.",
+    redeem: "Obtenlo por {cost} Peones",
+    redeeming: "Obteniéndolo…",
+    short: "Cuesta {cost} Peones. Cada Diaria te da uno.",
+    topUp: "Recargar {amount} Peones",
+    codeLabel: "Tu código",
+    emailCta: "Envíanos tu código",
+    emailHint: "Escríbenos a {email} y te respondemos con el libro.",
+    error: "No pudimos completarlo. Intenta de nuevo.",
+  },
   PEONES_DELTA_COPY: {
     ...en.PEONES_DELTA_COPY,
     reasons: {
@@ -2344,6 +2356,7 @@ const messages = {
       daily: "Diaria",
       milestone: "Hito",
       pack: "Paquete",
+      novena_book: "Libro",
     },
   },
   STREAK_NUDGE_COPY: {

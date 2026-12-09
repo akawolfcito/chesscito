@@ -2921,6 +2921,21 @@ export const CHESITO_CARD_COPY = {
   topUpAria: "Top up your Peones balance",
 } as const;
 
+/** Novena 2026 coloring book card (dated campaign, retire Jan 2027).
+ *  Spec: private/superpowers/specs/2026-12-08-novena-book-redemption-spec.md */
+export const NOVENA_BOOK_COPY = {
+  title: "Novena coloring book",
+  body: "A Chesscito coloring book for the little ones. Get it now and we'll email you the PDF.",
+  redeem: "Get it for {cost} Peones",
+  redeeming: "Getting it…",
+  short: "It costs {cost} Peones. Every Daily gives you one.",
+  topUp: "Top up {amount} Peones",
+  codeLabel: "Your code",
+  emailCta: "Email us your code",
+  emailHint: "Send it to {email} and we'll reply with the book.",
+  error: "We couldn't complete it. Try again.",
+} as const;
+
 /** Cognitive disclaimer used inside the app shell (play-hub footer,
  *  arena footer) and any other non-landing surface that mentions
  *  cognitive practice/wellness. It outlived the landing copy blocks it was
@@ -4030,6 +4045,7 @@ export const PEONES_DELTA_COPY = {
     daily: "Daily",
     milestone: "Milestone",
     pack: "Pack",
+    novena_book: "Book",
   } as const,
 } as const;
 

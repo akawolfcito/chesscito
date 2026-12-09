@@ -154,6 +154,7 @@ const TS_SOURCES: PeonesLedgerSource[] = [
   "admin_grant",
   "shield",
   "cosmetic_purchase",
+  "novena_book",
 ];
 
 describe("peones_ledger — schema ↔ types sync", () => {

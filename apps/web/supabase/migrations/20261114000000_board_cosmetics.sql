@@ -63,7 +63,7 @@ alter table public.peones_ledger add constraint peones_ledger_source_check check
   'daily_tactic', 'daily_streak_bonus', 'daily_lab', 'exercise_completion',
   'labyrinth_completion', 'senda_milestone', 'pack_purchase', 'welcome_pack',
   'coach', 'hint', 'retry', 'save_game', 'labyrinth_key', 'admin_grant', 'shield',
-  'cosmetic_purchase'
+  'cosmetic_purchase', 'novena_book'
 ));
 
 -- All spend writers use the same per-wallet transaction lock, including wallets

@@ -48,6 +48,7 @@ describe("SPEND_COST_BY_TARGET", () => {
       coach: 10,
       hint: 1,
       shield: 5,
+      novena_book: 10,
     });
   });
 
@@ -96,6 +97,7 @@ describe("hasSpendIdempotencyPrefix", () => {
       coach: "spend:coach:",
       hint: "spend:hint:",
       shield: "spend:shield:",
+      novena_book: "spend:novena_book:",
     });
   });
 });

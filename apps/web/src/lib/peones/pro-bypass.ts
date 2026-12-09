@@ -39,6 +39,8 @@ export const PRO_BYPASS_DAILY_QUOTA: Readonly<
   // Shield: no PRO entitlement decided yet. 0 = PRO pays the same price as anyone
   // else via fallback. Easy to raise later (change one number) if operator decides otherwise.
   shield: 0,
+  // Novena book: a one-off purchase, never a PRO perk.
+  novena_book: 0,
 };
 
 export type ProBypassEvaluation =

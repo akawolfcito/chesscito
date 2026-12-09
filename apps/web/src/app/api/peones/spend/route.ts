@@ -18,12 +18,18 @@
  *   400 → { error: "invalid_input" | "invalid_wallet"
  *                  | "unknown_target" | "invalid_amount"
  *                  | "invalid_idempotency_key" }
+ *   403 → { error: "campaign_closed" }   (novena_book outside its window)
  *   409 → { error: "insufficient_balance" }
  *   429 → { error: "rate_limited" }
  *   500 → { error: "ledger_unavailable" | "ledger_write_failed" }
  */
 
 import { COACH_AI_ENABLED } from "@/lib/coach/availability";
+import {
+  buildNovenaIdempotencyKey,
+  isNovenaBookOpen,
+  NOVENA_TARGET_ID,
+} from "@/lib/campaigns/novena";
 import { NextResponse } from "next/server";
 
 import { normalizeWallet } from "@/lib/peones/ledger-service";
@@ -132,7 +138,10 @@ function parseAndValidate(body: unknown): ParseResult {
     return { ok: false, error: "invalid_idempotency_key" };
   }
   if (!hasSpendIdempotencyPrefix(target, idempotencyKey) ||
-      (target === "hint" && idempotencyKey !== `spend:hint:${wallet}:${targetId}`)) {
+      (target === "hint" && idempotencyKey !== `spend:hint:${wallet}:${targetId}`) ||
+      // Novena: exactly one redemption per wallet, so the key is fully pinned.
+      (target === "novena_book" &&
+        (targetId !== NOVENA_TARGET_ID || idempotencyKey !== buildNovenaIdempotencyKey(wallet)))) {
     return { ok: false, error: "invalid_idempotency_key" };
   }
 
@@ -176,6 +185,11 @@ export async function POST(req: Request) {
   const { wallet, amount, target, targetId, idempotencyKey, metadata } =
     parsed.value;
 
+  // 8b. Dated campaign: the SERVER clock decides, before any DB work.
+  if (target === "novena_book" && !isNovenaBookOpen(new Date())) {
+    return NextResponse.json({ error: "campaign_closed" }, { status: 403 });
+  }
+
   // 9. Supabase service-role client.
   const supabase = getSupabaseServer();
   if (!supabase) {
@@ -192,7 +206,8 @@ export async function POST(req: Request) {
   //
   //     Only a boolean and the target are recorded — never the token, never the
   //     wallet.
-  const requireSession = target === "hint" || isSpendSessionRequired();
+  const requireSession =
+    target === "hint" || target === "novena_book" || isSpendSessionRequired();
   log.info("spend_session_token", {
     present: readSpendBearerToken(req) !== null,
     enforced: requireSession,
@@ -248,7 +263,7 @@ export async function POST(req: Request) {
   //      decides bypass; we evaluate exclusively server-side. Most
   //      users are free → `resolveProBypass` short-circuits on the
   //      isProActive Redis read without touching Supabase.
-  const bypassEvaluation = target === "hint"
+  const bypassEvaluation = target === "hint" || target === "novena_book"
     ? { apply: false, proActive: false } as const
     : await resolveProBypass(wallet, target, today);
   const applyProBypass = bypassEvaluation.apply;
@@ -297,7 +312,7 @@ export async function POST(req: Request) {
 
   // 14. Map RPC row → response.
   const row = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
-  if (!row || (target === "hint" &&
+  if (!row || ((target === "hint" || target === "novena_book") &&
       (Number(row.debited) !== amount || row.pro_bypass_applied || row.ledger_id == null))) {
     log.error("rpc_empty_row", { wallet, target });
     return NextResponse.json(

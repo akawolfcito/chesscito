@@ -77,6 +77,7 @@ describe("PRO_BYPASS_DAILY_QUOTA", () => {
     expect(Object.keys(PRO_BYPASS_DAILY_QUOTA).sort()).toEqual([
       "coach",
       "hint",
+      "novena_book",
       "shield",
     ]);
   });

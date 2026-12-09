@@ -86,6 +86,8 @@ export type PeonesLedgerSource =
   | "labyrinth_key"
   | "shield"
   | "cosmetic_purchase"
+  // Novena 2026 coloring book (dated campaign).
+  | "novena_book"
   // Ops
   | "admin_grant";
 
