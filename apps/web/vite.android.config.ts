@@ -1,3 +1,4 @@
+import { rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import autoprefixer from "autoprefixer";
@@ -59,6 +60,7 @@ export default defineConfig(({ mode }) => {
     }
   }
 
+  const outDir = integrated ? "public/training" : web ? "learn-web-dist" : "android-dist";
   const connectSources = ["'self'", configuredOrigin].filter(Boolean).join(" ");
   const adScript = adTestPublisher ? " https://pagead2.googlesyndication.com" : "";
   const contentSecurityPolicy = [
@@ -89,6 +91,15 @@ export default defineConfig(({ mode }) => {
           { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: contentSecurityPolicy }, injectTo: "head-prepend" },
           ...(web ? [{ tag: "meta", attrs: { name: "referrer", content: "no-referrer" }, injectTo: "head-prepend" as const }] : []),
         ] };
+      },
+    }, {
+      // `publicDir` copies all of ./public, including a gitignored
+      // public/training left by an earlier integrated Learn web build: a stale
+      // second bundle (~4 MB) that ended up inside the APK.
+      name: "chesscito-drop-stale-training",
+      apply: "build",
+      closeBundle() {
+        if (!integrated) rmSync(path(`./${outDir}/training`), { recursive: true, force: true });
       },
     }],
     publicDir: integrated ? false : path("./public"),
@@ -131,7 +142,7 @@ export default defineConfig(({ mode }) => {
     },
     oxc: { jsx: { runtime: "automatic" } },
     build: {
-      outDir: integrated ? "public/training" : web ? "learn-web-dist" : "android-dist",
+      outDir,
       target: "chrome109",
     },
   } satisfies UserConfig;
