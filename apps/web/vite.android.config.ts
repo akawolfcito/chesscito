@@ -43,6 +43,10 @@ export default defineConfig(({ mode }) => {
   const configuredKey = (web ? process.env.CHESSCITO_WEB_SUPABASE_PUBLISHABLE_KEY : process.env.CHESSCITO_ANDROID_SUPABASE_PUBLISHABLE_KEY)?.trim();
   const googleOAuth = web ? "0" : process.env.CHESSCITO_ANDROID_GOOGLE_OAUTH ?? "0";
   const googleRestore = web ? "0" : process.env.CHESSCITO_ANDROID_GOOGLE_RESTORE ?? "0";
+  // Live AdMob unit only for a release that opts in; every other build uses
+  // Google's test unit, so QA can never request or tap live ads.
+  const admobLive = web ? "0" : process.env.CHESSCITO_ANDROID_ADMOB_LIVE ?? "0";
+  if (!["0", "1"].includes(admobLive)) throw new Error("CHESSCITO_ANDROID_ADMOB_LIVE must be 0 or 1.");
   const adTestPublisher = web ? process.env.CHESSCITO_WEB_H5_TEST_PUBLISHER?.trim() : undefined;
   if (web) validateLearnWebEnvironment(process.env);
   if (!["0", "1"].includes(googleOAuth) || (googleOAuth === "1" && (!configuredOrigin || !configuredKey))) {
@@ -94,12 +98,14 @@ export default defineConfig(({ mode }) => {
       },
     }, {
       // `publicDir` copies all of ./public, including a gitignored
-      // public/training left by an earlier integrated Learn web build: a stale
-      // second bundle (~4 MB) that ended up inside the APK.
+      // public/training left by an earlier integrated Learn web build (a stale
+      // second bundle, ~4 MB, that ended up inside the APK) and public/dev,
+      // local-only asset sources.
       name: "chesscito-drop-stale-training",
       apply: "build",
       closeBundle() {
-        if (!integrated) rmSync(path(`./${outDir}/training`), { recursive: true, force: true });
+        if (integrated) return;
+        for (const dir of ["training", "dev"]) rmSync(path(`./${outDir}/${dir}`), { recursive: true, force: true });
       },
     }],
     publicDir: integrated ? false : path("./public"),
@@ -133,6 +139,7 @@ export default defineConfig(({ mode }) => {
         CHESSCITO_ANDROID_SUPABASE_PUBLISHABLE_KEY: web ? undefined : configuredKey,
         CHESSCITO_ANDROID_GOOGLE_OAUTH: googleOAuth,
         CHESSCITO_ANDROID_GOOGLE_RESTORE: googleRestore,
+        CHESSCITO_ANDROID_ADMOB_LIVE: admobLive,
       }),
     },
     css: {

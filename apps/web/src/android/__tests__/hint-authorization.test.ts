@@ -50,6 +50,25 @@ describe("Android rewarded hints", () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it("uses the live Chesscito Learn unit only when the build opts in", async () => {
+    vi.stubEnv("CHESSCITO_ANDROID_ADMOB_LIVE", "1");
+    try {
+      const { authorizeAndroidHint } = await import("../hint-authorization");
+      const reward = deferReward();
+      mocks.show.mockReturnValue(reward.promise);
+      const pending = authorizeAndroidHint();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(mocks.prepare).toHaveBeenCalledWith({ adId: "ca-app-pub-9719536972590457/3937317832" });
+      expect(mocks.show).toHaveBeenCalledWith({ adId: "ca-app-pub-9719536972590457/3937317832" });
+      reward.earn();
+      await vi.advanceTimersByTimeAsync(0);
+      mocks.listeners.get("dismissed")?.();
+      expect(await pending).toBe("earned");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("requires an earned callback and dismissal to grant access", async () => {
     const { authorizeAndroidHint } = await import("../hint-authorization");
     const reward = deferReward();
@@ -59,11 +78,11 @@ describe("Android rewarded hints", () => {
     const pending = authorizeAndroidHint().then(settled);
     await vi.advanceTimersByTimeAsync(0);
     expect(mocks.show).toHaveBeenCalledOnce();
-    expect(mocks.consent).toHaveBeenCalledWith({ tagForUnderAgeOfConsent: true });
-    expect(mocks.initialize).toHaveBeenCalledWith({
-      tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General",
-    });
-    expect(mocks.prepare).toHaveBeenCalledWith({ adId: "ca-app-pub-3940256099942544/5224354917", npa: true });
+    // Adult audience: no child-directed / under-age tags, and personalisation
+    // is left to the UMP consent result instead of a hard-coded npa.
+    expect(mocks.consent).toHaveBeenCalledWith({});
+    expect(mocks.initialize).toHaveBeenCalledWith({ maxAdContentRating: "General" });
+    expect(mocks.prepare).toHaveBeenCalledWith({ adId: "ca-app-pub-3940256099942544/5224354917" });
     expect(await authorizeAndroidHint()).toBe("busy");
 
     reward.earn();

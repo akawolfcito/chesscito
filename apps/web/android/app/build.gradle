@@ -23,7 +23,8 @@ android {
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.chesscito.learn"
-        manifestPlaceholders = [chesscitoAuthScheme: "com.chesscito.learn"]
+        // Chesscito Learn AdMob app. QA builds override it with Google's test app.
+        manifestPlaceholders = [chesscitoAuthScheme: "com.chesscito.learn", admobAppId: "ca-app-pub-9719536972590457~8103793557"]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 5
@@ -50,7 +51,7 @@ android {
         debug {
             applicationIdSuffix ".qa214"
             versionNameSuffix "-qa"
-            manifestPlaceholders = [chesscitoAuthScheme: "com.chesscito.learn.qa214"]
+            manifestPlaceholders = [chesscitoAuthScheme: "com.chesscito.learn.qa214", admobAppId: "ca-app-pub-3940256099942544~3347511713"]
             resValue "string", "app_name", "Chesscito QA 214"
         }
         release {

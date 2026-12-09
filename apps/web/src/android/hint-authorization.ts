@@ -10,8 +10,16 @@ import {
 
 export type AndroidHintAuthorization = "earned" | "dismissed" | "unavailable" | "busy";
 
-// Google's public Android rewarded demo unit.
+// Google's public Android rewarded demo unit: the default for every build.
 const ANDROID_REWARDED_TEST_UNIT = "ca-app-pub-3940256099942544/5224354917";
+// Chesscito Learn "learn-rewarded" unit. Public by nature (it ships in the
+// APK). Only a release built with CHESSCITO_ANDROID_ADMOB_LIVE=1 uses it, so
+// QA and local builds never request (or tap) live ads.
+const ANDROID_REWARDED_LIVE_UNIT = "ca-app-pub-9719536972590457/3937317832";
+
+function rewardedUnit(): string {
+  return process.env.CHESSCITO_ANDROID_ADMOB_LIVE === "1" ? ANDROID_REWARDED_LIVE_UNIT : ANDROID_REWARDED_TEST_UNIT;
+}
 const DISMISSAL_GRACE_MS = 750;
 const RETRY_DELAY_MS = 750;
 
@@ -54,8 +62,9 @@ async function prepareAd(): Promise<{ ready: boolean; code: number | null }> {
   const listener = await AdMob.addListener(RewardAdPluginEvents.FailedToLoad, (error) => { failure = error; });
   try {
     console.debug("[Chesscito Rewarded] loading");
-    const ad = await AdMob.prepareRewardVideoAd({ adId: ANDROID_REWARDED_TEST_UNIT, npa: true });
-    if (ad.adUnitId !== ANDROID_REWARDED_TEST_UNIT) return { ready: false, code: reportFailure("ad-unit") };
+    const adId = rewardedUnit();
+    const ad = await AdMob.prepareRewardVideoAd({ adId });
+    if (ad.adUnitId !== adId) return { ready: false, code: reportFailure("ad-unit") };
     console.debug("[Chesscito Rewarded] ready");
     return { ready: true, code: null };
   } catch (error) {
@@ -90,7 +99,8 @@ function canUseNativeAds(): boolean {
 }
 
 async function obtainConsent(): Promise<boolean> {
-  let info = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: true });
+  // Adult audience (Play Console target audience 18+): no under-age tag.
+  let info = await AdMob.requestConsentInfo({});
   setPrivacyOptionsRequired(info.privacyOptionsRequirementStatus === "REQUIRED");
   if (info.status === AdmobConsentStatus.REQUIRED && info.isConsentFormAvailable) {
     info = await AdMob.showConsentForm();
@@ -139,7 +149,7 @@ async function presentAd(isCurrent: () => boolean): Promise<AndroidHintAuthoriza
     // when the ad is closed early. Scope rewards to their originating call.
     if (!(await isForeground(isCurrent))) return "dismissed";
     console.debug("[Chesscito Rewarded] showing");
-    void AdMob.showRewardVideoAd({ adId: ANDROID_REWARDED_TEST_UNIT }).then(
+    void AdMob.showRewardVideoAd({ adId: rewardedUnit() }).then(
       (reward) => {
         if (!(reward?.amount > 0)) return;
         rewardEarned = true;
@@ -179,11 +189,9 @@ export async function authorizeAndroidHint(
     if (!(await isForeground(isCurrent))) return "dismissed";
     if (!initialized) {
       stage = "initialize";
-      await AdMob.initialize({
-        tagForChildDirectedTreatment: true,
-        tagForUnderAgeOfConsent: true,
-        maxAdContentRating: MaxAdContentRating.General,
-      });
+      // Not child-directed: the audience is adults. The rating stays General
+      // because the brand is family-friendly.
+      await AdMob.initialize({ maxAdContentRating: MaxAdContentRating.General });
       initialized = true;
     }
     if (!(await isForeground(isCurrent))) return "dismissed";
