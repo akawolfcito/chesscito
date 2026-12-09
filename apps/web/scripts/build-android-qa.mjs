@@ -101,7 +101,7 @@ if (!toolsVersion) throw new Error("Android build tools are missing.");
 const tools = path.join(sdk, "build-tools", toolsVersion);
 const badging = run(path.join(tools, "aapt"), ["dump", "badging", apk], app, true);
 const packageInfo = /package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'/.exec(badging);
-if (!packageInfo || packageInfo[1] !== "com.chesscito.learn.qa214" || packageInfo[2] !== "5" || packageInfo[3] !== "1.0.4-qa") {
+if (!packageInfo || packageInfo[1] !== "com.chesscito.learn.qa214" || packageInfo[2] !== "6" || packageInfo[3] !== "1.0.5-qa") {
   throw new Error("Unexpected QA application ID or version; no installation was performed.");
 }
 const certificate = run(path.join(tools, "apksigner"), ["verify", "--print-certs", apk], app, true);
