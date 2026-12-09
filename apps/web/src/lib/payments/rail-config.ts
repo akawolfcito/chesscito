@@ -102,7 +102,7 @@ export const PEONES_UNIT_PRICE_USD6 = 10_000n;
 export const PEONES_MIN_AMOUNT = 5;
 export const PEONES_MAX_AMOUNT = 100;
 export const PEONES_AMOUNT_STEP = 5;
-export const PEONES_DEFAULT_AMOUNT = 25;
+export const PEONES_DEFAULT_AMOUNT = 10;
 
 /* Written out as a literal tuple because `as const` is what gives us the
  * per-amount SKU union below — a computed range would collapse to `number`

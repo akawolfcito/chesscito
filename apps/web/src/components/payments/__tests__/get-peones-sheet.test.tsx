@@ -59,16 +59,16 @@ describe("GetPeonesSheet", () => {
     mockedSel.mockReturnValue(selState());
     renderSheet({ purpose: "hint" });
     expect(screen.getByTestId("get-peones-hint-purpose")).toHaveTextContent("Unlock three hints for 1 Peón");
-    expect(screen.getByTestId("get-peones-stepper")).toHaveAttribute("data-amount", "25");
+    expect(screen.getByTestId("get-peones-stepper")).toHaveAttribute("data-amount", "10");
     expect(pay).not.toHaveBeenCalled();
   });
 
-  it("opens on the default amount (25 Peones) and its price ($0.25)", () => {
+  it("opens on the default amount (10 Peones) and its price ($0.10)", () => {
     mockedRail.mockReturnValue(railState());
     mockedSel.mockReturnValue(selState());
     renderSheet();
-    expect(screen.getByText("25 Peones")).toBeInTheDocument();
-    expect(screen.getAllByText("$0.25").length).toBeGreaterThan(0);
+    expect(screen.getByText("10 Peones")).toBeInTheDocument();
+    expect(screen.getAllByText("$0.10").length).toBeGreaterThan(0);
   });
 
   it("trigger shows the auto-selected token; opening reveals aria-selected options", () => {
@@ -77,7 +77,7 @@ describe("GetPeonesSheet", () => {
     renderSheet();
     // Collapsed: the trigger surfaces the selected token + the pay label.
     expect(screen.getByTestId("get-peones-token-trigger")).toHaveTextContent("USDT");
-    expect(screen.getByTestId("get-peones-pay")).toHaveTextContent("Pay $0.25");
+    expect(screen.getByTestId("get-peones-pay")).toHaveTextContent("Pay $0.10");
     // Options only exist once the dropdown is open.
     expect(screen.queryByTestId("get-peones-token-USDC")).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId("get-peones-token-trigger"));
@@ -195,7 +195,7 @@ describe("GetPeonesSheet", () => {
     mockedSel.mockReturnValue(selState());
     renderSheet({ onSuccess });
     expect(mockedRail).toHaveBeenCalledWith(
-      expect.objectContaining({ sku: "peones_pack_25", tokenSymbol: "USDT", onVerified: onSuccess }),
+      expect.objectContaining({ sku: "peones_pack_10", tokenSymbol: "USDT", onVerified: onSuccess }),
     );
   });
 
@@ -229,16 +229,16 @@ describe("GetPeonesSheet — flexible amount stepper", () => {
 
   it("steps up and down by 5, moving reward and price together", () => {
     open();
-    expect(stepper()).toHaveAttribute("data-amount", "25");
+    expect(stepper()).toHaveAttribute("data-amount", "10");
     fireEvent.click(plus());
-    expect(stepper()).toHaveAttribute("data-amount", "30");
-    expect(screen.getByText("30 Peones")).toBeInTheDocument();
-    expect(screen.getByTestId("get-peones-price")).toHaveTextContent("$0.30");
+    expect(stepper()).toHaveAttribute("data-amount", "15");
+    expect(screen.getByText("15 Peones")).toBeInTheDocument();
+    expect(screen.getByTestId("get-peones-price")).toHaveTextContent("$0.15");
     fireEvent.click(minus());
     fireEvent.click(minus());
-    expect(stepper()).toHaveAttribute("data-amount", "20");
-    expect(screen.getByText("20 Peones")).toBeInTheDocument();
-    expect(screen.getByTestId("get-peones-price")).toHaveTextContent("$0.20");
+    expect(stepper()).toHaveAttribute("data-amount", "5");
+    expect(screen.getByText("5 Peones")).toBeInTheDocument();
+    expect(screen.getByTestId("get-peones-price")).toHaveTextContent("$0.05");
   });
 
   it("stops at 5 and at 100 instead of running off the ladder", () => {
@@ -257,7 +257,7 @@ describe("GetPeonesSheet — flexible amount stepper", () => {
     fireEvent.click(plus());
     fireEvent.click(plus());
     expect(mockedRail).toHaveBeenLastCalledWith(
-      expect.objectContaining({ sku: "peones_pack_35" }),
+      expect.objectContaining({ sku: "peones_pack_20" }),
     );
   });
 

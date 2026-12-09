@@ -62,8 +62,8 @@ describe("PAY-3 — the ladder matches the four constants", () => {
 });
 
 describe("PAY-4 — the default is itself buyable", () => {
-  it("defaults to 25 and 25 is on the ladder", () => {
-    expect(PEONES_DEFAULT_AMOUNT).toBe(25);
+  it("defaults to 10 (the novena book price) and 10 is on the ladder", () => {
+    expect(PEONES_DEFAULT_AMOUNT).toBe(10);
     expect(isSupportedPeonesAmount(PEONES_DEFAULT_AMOUNT)).toBe(true);
   });
 
