@@ -17,7 +17,6 @@
 /dev/knight-tour
 /dev/labyrinth-builder
 /dev/learn-hub
-/dev/minipay-no-approve-poc
 /dev/minipay-raw-send
 /dev/peones-chip
 /dev/permit-probe

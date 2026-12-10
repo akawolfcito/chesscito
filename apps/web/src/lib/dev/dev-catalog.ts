@@ -554,13 +554,6 @@ export const DEV_TOOLS: readonly DevSurface[] = [
     blurb: "Raw eth_sendTransaction against MiniPay.",
     sideEffect: "SENDS real transactions.",
   },
-  {
-    id: "minipay-no-approve-poc",
-    title: "MiniPay no-approve PoC",
-    group: "probes",
-    blurb: "Spend without a separate approve.",
-    sideEffect: "SENDS real transactions.",
-  },
 ];
 
 /** Every catalogued surface, screens first. */
