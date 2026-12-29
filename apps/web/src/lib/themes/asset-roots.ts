@@ -26,15 +26,23 @@ export function isAppRoot(value: unknown): value is AppRoot {
 }
 
 /**
+ * Absolute directory of `apps/web`. That is the cwd for every web surface and
+ * script; `apps/theme-builder` runs from its own folder and sets
+ * CHESSCITO_WEB_ROOT in its next.config.
+ */
+export function webAppRoot(): string {
+  return process.env.CHESSCITO_WEB_ROOT ?? process.cwd();
+}
+
+/**
  * Absolute directory of the app that owns a slot's asset. `undefined` means
  * the web app — the backward-compatible default for the ~162 slots that
  * predate multi-root support.
  *
- * Assumes the process cwd is `apps/web` (how every server surface and the
- * audit script run), so `apps/landing` is its sibling.
+ * `apps/landing` is always the web app's sibling.
  */
 export function resolveAppRoot(root: AppRoot | undefined): string {
-  if (root === undefined || root === "web") return process.cwd();
-  if (root === "landing") return path.resolve(process.cwd(), "..", "landing");
+  if (root === undefined || root === "web") return webAppRoot();
+  if (root === "landing") return path.resolve(webAppRoot(), "..", "landing");
   throw new Error(`unknown theme asset root: ${String(root)}`);
 }

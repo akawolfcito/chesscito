@@ -32,6 +32,10 @@ jobs:
         working-directory: apps/web
         run: pnpm test
 
+      - name: Run theme builder tests
+        working-directory: apps/theme-builder
+        run: pnpm test
+
   type-check:
     name: Type-check (web)
     runs-on: ubuntu-latest

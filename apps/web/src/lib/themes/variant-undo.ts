@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { webAppRoot } from "./asset-roots";
 import type { ResolvedVariant } from "./asset-variant";
 
 export type VariantUndo = {
@@ -14,7 +15,7 @@ export type VariantUndo = {
   restoreRegistry: boolean;
 };
 
-const UNDO_DIR = path.join(process.cwd(), ".theme-builder-trash", "variant-state");
+const UNDO_DIR = path.join(webAppRoot(), ".theme-builder-trash", "variant-state");
 
 function undoFile(themeId: string, key: string, variant: "default" | "pro"): string {
   const name = [themeId, key, variant].map(encodeURIComponent).join("--");

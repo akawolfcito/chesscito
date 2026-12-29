@@ -1,5 +1,5 @@
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   APP_ROOT_IDS,
@@ -8,6 +8,14 @@ import {
 } from "../asset-roots";
 
 describe("theme asset app roots", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("follows CHESSCITO_WEB_ROOT when a sibling app runs the builder", () => {
+    vi.stubEnv("CHESSCITO_WEB_ROOT", "/repo/apps/web");
+    expect(resolveAppRoot("web")).toBe("/repo/apps/web");
+    expect(resolveAppRoot("landing")).toBe("/repo/apps/landing");
+  });
+
   it("defaults an undeclared root to the web app", () => {
     expect(resolveAppRoot(undefined)).toBe(process.cwd());
     expect(resolveAppRoot("web")).toBe(process.cwd());

@@ -1,10 +1,11 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { webAppRoot } from "./asset-roots";
 import type { AssetVariant } from "./asset-variant";
 import { updateRegistrySource } from "./registry-source";
 
-const REGISTRY_FILE = path.join(process.cwd(), "src/lib/themes/theme-registry.ts");
+const REGISTRY_FILE = path.join(webAppRoot(), "src/lib/themes/theme-registry.ts");
 
 export async function setRegistryVariant(
   themeId: string,
