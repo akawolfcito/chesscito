@@ -42,6 +42,7 @@ export function UploadControl({
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string>("");
   const [derived, setDerived] = useState<DerivedReport | null>(null);
+  const [mirrored, setMirrored] = useState<DerivedReport | null>(null);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -50,6 +51,7 @@ export function UploadControl({
     setStatus("uploading");
     setMessage("uploading…");
     setDerived(null);
+    setMirrored(null);
 
     const form = new FormData();
     form.set("themeId", themeId);
@@ -66,13 +68,19 @@ export function UploadControl({
             height?: number;
             error?: string;
             derived?: DerivedReport;
+            mirrored?: DerivedReport;
           }
         | null;
       if (res.ok && data?.ok) {
         setStatus("done");
         setMessage(`saved · ${data.width}×${data.height}`);
         setDerived(data.derived ?? null);
-        router.refresh();
+        setMirrored(data.mirrored ?? null);
+        // A refresh can move this card to another list and take the warning
+        // with it, so a partial failure stays on screen instead.
+        if (data.derived?.ok !== false && data.mirrored?.ok !== false) {
+          router.refresh();
+        }
       } else {
         setStatus("error");
         setMessage(data?.error ?? `failed (${res.status})`);
@@ -88,6 +96,8 @@ export function UploadControl({
   async function onUndo() {
     setStatus("uploading");
     setMessage("undoing…");
+    setDerived(null);
+    setMirrored(null);
     const form = new FormData();
     form.set("themeId", themeId);
     form.set("key", slotKey);
@@ -96,12 +106,23 @@ export function UploadControl({
     try {
       const res = await fetch("/api/dev/theme-asset", { method: "POST", body: form });
       const data = (await res.json().catch(() => null)) as
-        | { ok?: boolean; error?: string }
+        | {
+            ok?: boolean;
+            error?: string;
+            derived?: DerivedReport;
+            mirrored?: DerivedReport;
+          }
         | null;
       if (res.ok && data?.ok) {
         setStatus("done");
         setMessage("reverted to previous");
-        router.refresh();
+        setDerived(data.derived ?? null);
+        setMirrored(data.mirrored ?? null);
+        // A refresh can move this card to another list and take the warning
+        // with it, so a partial failure stays on screen instead.
+        if (data.derived?.ok !== false && data.mirrored?.ok !== false) {
+          router.refresh();
+        }
       } else {
         setStatus("error");
         setMessage(data?.error ?? `failed (${res.status})`);
@@ -219,6 +240,17 @@ export function UploadControl({
         <span className="w-full rounded-md border border-amber-600/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">
           ⚠ saved, but icons not regenerated — {derived.error}. Run{" "}
           <code>pnpm icons:generate</code>
+        </span>
+      )}
+      {mirrored?.ok === true && (
+        <span className="w-full text-[11px] text-emerald-300">
+          also updated on the landing
+        </span>
+      )}
+      {mirrored?.ok === false && (
+        <span className="w-full rounded-md border border-amber-600/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">
+          ⚠ saved, but the landing still has the old image — {mirrored.error}. Run{" "}
+          <code>pnpm art:sync-landing</code>
         </span>
       )}
     </div>

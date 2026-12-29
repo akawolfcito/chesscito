@@ -334,7 +334,9 @@ describe("theme-registry", () => {
       // Modular Android dock texture shares the same authoring registry.
       // Five Learn scene assets plus the new shared Coach button.
       // -1 (2026-12-08): account.founder retired with the Founder Badge.
-      shared: 96,
+      // +1 over 96: brand.install-icon, the generated 512px icon the PWA
+      // manifest installs, cataloged 2026-12-24.
+      shared: 97,
       "full-legacy": 29,
       "dev-only": 0,
       unknown: 4,

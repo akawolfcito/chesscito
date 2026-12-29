@@ -562,12 +562,14 @@ if (CHECK_MODE) {
   // +1 bg.dock-stone-tile for the Android modular dock.
   // The Learn scene adds 13 independently editable, resolver-connected assets.
   // Coach and Play Hub Duel add two more editable buttons.
-  const expectedInitial = { A: 2, B: 124, C: 26, D: 38, E: 19, F: 11, G: 0 };
+  // +1 (B: 124 -> 125) 2026-12-24: brand.install-icon, generated from
+  // brand.favicon and read by app/manifest.ts, so no resolver consumer.
+  const expectedInitial = { A: 2, B: 125, C: 26, D: 38, E: 19, F: 11, G: 0 };
   const initialCountsMatch = Object.entries(expectedInitial).every(
     ([category, count]) => initialCategoryCounts[category] === count,
   );
   if (
-    inventory.length !== 220 ||
+    inventory.length !== 221 ||
     !initialCountsMatch ||
     activeFailures.length > 0 ||
     unexpectedLiterals.length > 0 ||

@@ -4,8 +4,9 @@
  *   pnpm icons:generate          # write what drifted
  *   pnpm icons:generate --check  # report drift, exit 1, write nothing
  *
- * The master is apps/web/public/art/favicon-wolf.png. Five files come out of
- * it: favicon.ico and apple-icon.png for both apps, plus the web icon.png.
+ * The master is apps/web/public/art/favicon-wolf.png. Six files come out of
+ * it: favicon.ico and apple-icon.png for both apps, plus the web icon.png and
+ * the install icon, public/icon-512.png.
  * Before this existed the two apple-icon.png files had already diverged.
  *
  * --check is the CI-friendly form. Note it compares bytes, so a sharp or

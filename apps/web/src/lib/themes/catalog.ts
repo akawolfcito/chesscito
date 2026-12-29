@@ -21,6 +21,11 @@ import {
 } from "./theme-registry";
 import { resolveAssetVariant, type ResolvedVariant } from "./asset-variant";
 import type { ResponsiveFamilyState } from "./responsive-asset-audit";
+import {
+  resolveArtStatus,
+  UNUSED_SLOTS,
+  type VariantArtStatus,
+} from "./slot-status";
 
 /** Image formats that make up a static asset triplet, in probe order. */
 const TRIPLET_EXTENSIONS = ["png", "webp", "avif"] as const;
@@ -43,6 +48,8 @@ export type ResolvedFile = {
    *  cannot decode: an .ico resolves with null dimensions, and without this
    *  the catalog cannot tell "no dimensions" from "no file". */
   bytes: number | null;
+  /** Content hash, only computed for variants with an outdated-art record. */
+  sha256?: string | null;
   /** True when a one-level undo backup exists for this basename, so the
    *  catalog can enable the "Undo" control. */
   hasBackup: boolean;
@@ -96,6 +103,13 @@ export type SlotCatalogEntry = {
    *  from those links rather than declared, so a new derived slot appears on
    *  its master without a second list to keep in sync. Empty for most slots. */
   derivedBy: ThemeAssetKey[];
+  /** Whether each variant still needs new art; null when nothing is pending. */
+  defaultArt: VariantArtStatus | null;
+  proArt: VariantArtStatus | null;
+  /** Why no player sees this slot, or null when it is in use. */
+  unused: string | null;
+  /** Other slots showing the very same file: one replace changes them all. */
+  sharedWith: ThemeAssetKey[];
 };
 
 export type ThemeCatalog = {
@@ -180,9 +194,29 @@ export async function buildThemeCatalog(
         format,
         derivedFrom: entry.derivedFrom ?? null,
         derivedBy: derivedByMaster.get(key) ?? [],
+        defaultArt: resolveArtStatus(key, "default", def),
+        proArt: resolveArtStatus(key, "pro", pro),
+        unused: UNUSED_SLOTS[key] ?? null,
+        sharedWith: [],
       };
     }),
   );
+
+  const slotsByFile = new Map<string, Set<ThemeAssetKey>>();
+  const filesOf = (slot: SlotCatalogEntry) =>
+    [slot.default, slot.pro].flatMap((asset) =>
+      asset ? [`${slot.root}:${asset.basename}`] : [],
+    );
+  for (const slot of slots) {
+    for (const file of filesOf(slot)) {
+      slotsByFile.set(file, (slotsByFile.get(file) ?? new Set()).add(slot.key));
+    }
+  }
+  for (const slot of slots) {
+    const sharing = new Set(filesOf(slot).flatMap((file) => [...slotsByFile.get(file)!]));
+    sharing.delete(slot.key);
+    slot.sharedWith = [...sharing].sort();
+  }
 
   return { id: theme.id, name: theme.name, slots };
 }

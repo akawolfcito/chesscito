@@ -22,7 +22,7 @@ import {
   replaceAssetFamilyAtomic,
   restorePreviousAssetFamilyAtomic,
 } from "@/lib/themes/asset-triplet";
-import { THEMES, type ThemeAssetEntry } from "@/lib/themes/theme-registry";
+import { THEMES, type AppRoot, type ThemeAssetEntry } from "@/lib/themes/theme-registry";
 import { resolveAssetVariant, type AssetVariant } from "@/lib/themes/asset-variant";
 import { setRegistryVariant } from "@/lib/themes/registry-editor";
 import { readVariantUndo, saveVariantUndo } from "@/lib/themes/variant-undo";
@@ -32,6 +32,8 @@ import {
   writeDerivedIcons,
   type DerivedIconWriteResult,
 } from "@/lib/themes/derived-icons-writer";
+
+import { mirrorToLanding, type LandingMirrorResult } from "@/lib/themes/landing-mirror";
 
 export const runtime = "nodejs";
 
@@ -153,6 +155,38 @@ async function deriveBrandIconsFrom(source: Buffer): Promise<DerivedIconWriteRes
   }
 }
 
+type FollowUps = { derived?: DerivedIconWriteResult; mirrored?: LandingMirrorResult };
+
+/**
+ * Everything else that has to change when a slot's file changes, for replace
+ * AND undo, so nobody has to run a script afterwards. Failures are reported,
+ * never rolled back: the image itself is already saved.
+ */
+async function runFollowUps(
+  target: { basename: string; root: AppRoot },
+  masterSource: (() => Promise<Buffer>) | null,
+): Promise<FollowUps> {
+  const result: FollowUps = {};
+  if (masterSource) {
+    try {
+      result.derived = await deriveBrandIconsFrom(await masterSource());
+    } catch (error) {
+      result.derived = { ok: false, error: `master unreadable: ${String(error)}` };
+    }
+    if (!result.derived.ok) {
+      console.warn("[dev/theme-asset] brand icon derivation failed", result.derived.error);
+    }
+  }
+  const mirrored = target.root === "web" ? await mirrorToLanding(target.basename) : null;
+  if (mirrored) {
+    result.mirrored = mirrored;
+    if (!mirrored.ok) {
+      console.warn("[dev/theme-asset] landing mirror failed", mirrored.error);
+    }
+  }
+  return result;
+}
+
 export async function POST(req: Request) {
   if (!isDevSurfaceEnabled()) {
     return new NextResponse("Not found", { status: 404 });
@@ -200,6 +234,9 @@ export async function POST(req: Request) {
   // Which app's public/ the write lands in. Comes from the registry via the
   // target, never from the request, and is a closed two-value whitelist.
   const rootDir = resolveAppRoot(target.root);
+  // Only the wolf master's DEFAULT drives the brand icons. A theme's PRO art
+  // must never change the browser favicon: these icons are brand, not theme.
+  const drivesBrandIcons = key === "brand.favicon" && typedVariant === "default";
 
   // Undo restores both the registry state and the triplet when the last action
   // was an upload. Old triplet-only backups remain supported.
@@ -244,7 +281,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "nothing to undo" }, { status: 409 });
     }
       console.info("[dev/theme-asset] undo", { themeId, key, variant, root: target.root, basename: target.basename });
-    return NextResponse.json({ ok: true, basename: target.basename, restored });
+    const followUps = restored.length === 0
+      ? {}
+      : await runFollowUps(
+          target,
+          drivesBrandIcons
+            ? () => fs.readFile(
+                path.join(rootDir, "public", `${target.basename.replace(/^\//, "")}.png`),
+              )
+            : null,
+        );
+    return NextResponse.json({ ok: true, basename: target.basename, restored, ...followUps });
   }
 
   if (action === "set-mode") {
@@ -328,19 +375,15 @@ export async function POST(req: Request) {
   }
   console.info("[dev/theme-asset]", { themeId, key, variant, root: target.root, basename: target.basename });
 
-  // Only the wolf master's DEFAULT drives the brand icons. A theme's PRO art
-  // must never change the browser favicon: these icons are brand, not theme.
-  const derived = key === "brand.favicon" && typedVariant === "default"
-    ? await deriveBrandIconsFrom(buffer)
-    : undefined;
-  if (derived && !derived.ok) {
-    console.warn("[dev/theme-asset] brand icon derivation failed", derived.error);
-  }
+  const followUps = await runFollowUps(
+    target,
+    drivesBrandIcons ? async () => buffer : null,
+  );
 
   return NextResponse.json({
     ok: true,
     basename: target.basename,
     ...result,
-    ...(derived ? { derived } : {}),
+    ...followUps,
   });
 }

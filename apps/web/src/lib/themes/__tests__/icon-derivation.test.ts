@@ -27,13 +27,14 @@ describe("deriveBrandIcons", () => {
     icons = await deriveBrandIcons(await master());
   });
 
-  it("emits exactly the five declared targets", () => {
+  it("emits exactly the six declared targets", () => {
     expect(icons.map((i) => `${i.root}:${i.relativePath}`)).toEqual([
       "landing:public/favicon.ico",
       "landing:public/apple-icon.png",
       "web:src/app/favicon.ico",
       "web:src/app/apple-icon.png",
       "web:src/app/icon.png",
+      "web:public/icon-512.png",
     ]);
   });
 
@@ -57,6 +58,13 @@ describe("deriveBrandIcons", () => {
     const meta = await sharp(icon!.buffer).metadata();
     expect(meta.width).toBe(192);
     expect(meta.height).toBe(192);
+  });
+
+  it("renders the install icon at 512x512", async () => {
+    const icon = icons.find((i) => i.relativePath === "public/icon-512.png");
+    const meta = await sharp(icon!.buffer).metadata();
+    expect(meta.width).toBe(512);
+    expect(meta.height).toBe(512);
   });
 
   it("packs 16, 32 and 48 into every .ico", () => {

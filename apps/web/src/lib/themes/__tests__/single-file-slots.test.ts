@@ -86,7 +86,11 @@ describe("the three brand/social slots", () => {
     const wolf = catalog?.slots.find((s) => s.key === "brand.favicon");
     // Derived from the derivedFrom links themselves, so a new derived slot
     // shows up on its master without anyone maintaining a second list.
-    expect(wolf?.derivedBy).toEqual(["brand.apple-icon", "brand.favicon-ico"]);
+    expect(wolf?.derivedBy).toEqual([
+      "brand.apple-icon",
+      "brand.favicon-ico",
+      "brand.install-icon",
+    ]);
   });
 
   it("leaves derivedBy empty for a slot nothing is generated from", async () => {

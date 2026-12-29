@@ -351,6 +351,7 @@ export type ThemeAssetKey =
   | "brand.favicon"
   | "brand.apple-icon"
   | "brand.favicon-ico"
+  | "brand.install-icon"
   | "landing.og-image"
   // board — batch #1 (catalog visibility; consumers still read these paths
   // directly, see docs/superpowers/plans/2026-07-18-theme-builder-board-slots-plan.md)
@@ -1203,6 +1204,12 @@ export const THEMES: Record<string, ThemeDefinition> = {
         default: "/apple-icon",
         usedIn: ["Landing — apple touch icon", "↳ apps/landing · src/app/layout.tsx (icons.apple)"],
       },
+      // Same rule, web app: the icon a phone shows once the game is installed.
+      "brand.install-icon": {
+        format: "png", derivedFrom: "brand.favicon",
+        default: "/icon-512",
+        usedIn: ["App icon after installing the game", "↳ app/manifest.ts"],
+      },
       // The social card. Editable on its own — it is composed art, not a crop
       // of the mark. 1200x630 is enforced: every social preview letterboxes a
       // wrong ratio silently, so a bad upload reports nothing on its own.
@@ -1546,6 +1553,7 @@ const SHARED_SLOT_KEYS: readonly ThemeAssetKey[] = [
   "shared.panel-frame",
   "shared.time",
   "brand.favicon",
+  "brand.install-icon",
   "board.frame",
   "board.thumbnail",
   "board.legacy-bg",

@@ -73,10 +73,13 @@ describe("theme runtime catalog coverage", () => {
     // The Learn scene adds 13 independently editable assets in the resolver.
     // Coach and the Play Hub Duel button each have their own slot.
     // 220 (2026-12-08): - account.founder (Founder Badge retired), initial B 125 -> 124.
-    expect(report.totalSlots).toBe(220);
+    // 221 (2026-12-24): + brand.install-icon, the manifest icon generated from
+    // brand.favicon. Read by app/manifest.ts as a plain URL, so it is excluded
+    // (excludedSlots 13 -> 14): initial B 124 -> 125.
+    expect(report.totalSlots).toBe(221);
     expect(report.initialCategoryCounts).toEqual({
       A: 2,
-      B: 124,
+      B: 125,
       C: 26,
       D: 38,
       E: 19,
@@ -90,7 +93,7 @@ describe("theme runtime catalog coverage", () => {
     // ThemeAssetPicture — asi que ninguno entra como literal hardcodeado.
     // 207 (2026-12-08): - account.founder, retired with the Founder Badge.
     expect(report.connectedSlots).toBe(207);
-    expect(report.excludedSlots).toBe(13);
+    expect(report.excludedSlots).toBe(14);
     expect(
       report.slots.filter(
         (slot: { category: string; currentConsumerState: string }) =>

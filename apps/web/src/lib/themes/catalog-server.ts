@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -14,6 +15,7 @@ import { hasVariantUndo } from "./variant-undo";
 import { auditResponsiveFamily } from "./responsive-asset-audit";
 import { getResponsiveAssetProfile } from "./responsive-asset-profiles";
 import { resolveAppRoot } from "./asset-roots";
+import { findOutdatedRecord } from "./slot-status";
 
 /**
  * Production resolver: probes the PNG/WebP/AVIF triplet for a basename
@@ -53,6 +55,11 @@ export const fsAssetResolver: AssetResolver = async (
     }
     const mtime = stat.mtimeMs;
     const bytes = stat.size;
+    // Reading every file just to hash it would be waste: only the few variants
+    // on the outdated list are ever compared.
+    const sha256 = context && findOutdatedRecord(context.key, context.variant)
+      ? createHash("sha256").update(await fs.readFile(abs)).digest("hex")
+      : null;
     try {
       const meta = await sharp(abs).metadata();
       return {
@@ -62,6 +69,7 @@ export const fsAssetResolver: AssetResolver = async (
         format,
         mtime,
         bytes,
+        sha256,
         hasBackup: backup,
         familyState: family?.state,
         familyIssues: family?.states,
@@ -75,6 +83,7 @@ export const fsAssetResolver: AssetResolver = async (
         format,
         mtime,
         bytes,
+        sha256,
         hasBackup: backup,
         familyState: family?.state,
         familyIssues: family?.states,

@@ -9,23 +9,18 @@ import { DEFAULT_THEME_ID } from "@/lib/themes/theme-registry";
 import type { ResolvedAsset, SlotCatalogEntry } from "@/lib/themes/catalog";
 import { UploadControl } from "./upload-control";
 import { CopyPathButton } from "./copy-path-button";
+import type { VariantArtStatus } from "@/lib/themes/slot-status";
+import {
+  CATALOG_VIEWS,
+  countNeeded,
+  groupForView,
+  resolveView,
+  slotInView,
+} from "./catalog-views";
 
 export const dynamic = "force-dynamic";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
-
-/** Group slots by their category — the key prefix before the first dot
- *  (`board.piece.rook` → `board`). Preserves first-seen order. */
-function groupByCategory(slots: SlotCatalogEntry[]): [string, SlotCatalogEntry[]][] {
-  const groups = new Map<string, SlotCatalogEntry[]>();
-  for (const slot of slots) {
-    const category = slot.key.split(".")[0];
-    const bucket = groups.get(category);
-    if (bucket) bucket.push(slot);
-    else groups.set(category, [slot]);
-  }
-  return [...groups.entries()];
-}
 
 /**
  * Last two segments of a basename — `…/landing-slides/avatar-play-chess`.
@@ -84,6 +79,41 @@ function previewSrc(
   return `/api/dev/theme-asset?${query}`;
 }
 
+const ART_STATUS_STYLE = {
+  needed: { label: "Needs new art", className: "border-red-500/50 bg-red-500/10 text-red-200" },
+  optional: { label: "Your call", className: "border-neutral-600 bg-neutral-800/60 text-neutral-300" },
+  replaced: { label: "✓ Replaced", className: "border-emerald-600/50 bg-emerald-500/10 text-emerald-200" },
+} as const;
+
+function ArtStatusNote({
+  art,
+  asset,
+  slotKey,
+  variant,
+}: {
+  art: VariantArtStatus;
+  asset: ResolvedAsset | null;
+  slotKey: string;
+  variant: "default" | "pro";
+}) {
+  const { label, className } = ART_STATUS_STYLE[art.state];
+  return (
+    <div
+      data-testid={`theme-art-status-${slotKey}-${variant}`}
+      className={`mt-2 rounded-md border px-2 py-1 text-[11px] ${className}`}
+    >
+      <strong>{label}</strong>
+      <div>{art.note}</div>
+      {art.state === "needed" && asset?.width && asset.height && (
+        <div className="mt-0.5 opacity-80">
+          Upload at {asset.width}×{asset.height}
+          {" "}or larger, same proportions
+        </div>
+      )}
+    </div>
+  );
+}
+
 function VariantCell({
   label,
   asset,
@@ -94,6 +124,7 @@ function VariantCell({
   variant,
   hasBackup,
   derivedFrom,
+  art,
 }: {
   label: string;
   asset: ResolvedAsset | null;
@@ -106,6 +137,7 @@ function VariantCell({
   hasBackup: boolean;
   /** Slot this art is generated from; makes the cell read-only. */
   derivedFrom?: string | null;
+  art: VariantArtStatus | null;
 }) {
   return (
     <div className="flex-1 min-w-0">
@@ -154,6 +186,7 @@ function VariantCell({
           responsive family · {asset.familyState}
         </div>
       )}
+      {art && <ArtStatusNote art={art} asset={asset} slotKey={slotKey} variant={variant} />}
       <UploadControl
         themeId={themeId}
         slotKey={slotKey}
@@ -176,16 +209,25 @@ export default async function ThemeBuilderDevPage({
   const themeIds = listThemeIds();
   const raw = typeof searchParams.theme === "string" ? searchParams.theme : "";
   const themeId = themeIds.includes(raw) ? raw : DEFAULT_THEME_ID;
-  const catalog = await getThemeCatalog(themeId);
+  // Every theme is loaded so the theme pills can say where work is waiting.
+  const catalogs = new Map(
+    await Promise.all(
+      themeIds.map(async (id) => [id, await getThemeCatalog(id)] as const),
+    ),
+  );
+  const catalog = catalogs.get(themeId) ?? null;
+  const view = resolveView(searchParams.view, catalog?.slots ?? []);
 
   return (
     <main className="mx-auto min-h-screen max-w-3xl bg-neutral-950 px-4 py-8 text-neutral-100">
       <header className="mb-6">
         <h1 className="text-xl font-bold">Theme Builder — Art Catalog</h1>
         <p className="mt-1 text-sm text-neutral-400">
-          Dev-only. Every slot the theme system manages today, with its{" "}
-          <strong>default</strong> vs <strong>pro</strong> art and real
-          dimensions. Grows as surfaces migrate off hardcoded paths.
+          Dev-only. Every image the game shows, with its{" "}
+          <strong>default</strong> and <strong>pro</strong> art. Start with{" "}
+          <strong>Needs new art</strong>; anything under{" "}
+          <strong>Not used</strong> can be skipped. If a pro image should match
+          the default one, press Inherit instead of uploading it twice.
         </p>
       </header>
 
@@ -203,6 +245,11 @@ export default async function ThemeBuilderDevPage({
               }
             >
               {id}
+              {countNeeded(catalogs.get(id)?.slots ?? []) > 0 && (
+                <span className="ml-1.5 opacity-80">
+                  {countNeeded(catalogs.get(id)?.slots ?? [])} to upload
+                </span>
+              )}
             </Link>
           );
         })}
@@ -215,9 +262,39 @@ export default async function ThemeBuilderDevPage({
           <div className="mb-4 text-sm text-neutral-400">
             <span className="font-semibold text-neutral-200">{catalog.name}</span>{" "}
             · {catalog.slots.length} slot{catalog.slots.length === 1 ? "" : "s"}
+            {countNeeded(catalog.slots) > 0 &&
+              ` · ${countNeeded(catalog.slots)} images to upload`}
           </div>
+          <nav aria-label="Catalog view" className="mb-2 flex flex-wrap gap-2">
+            {CATALOG_VIEWS.map(({ id, label }) => (
+              <Link
+                key={id}
+                href={`/dev/theme-builder?theme=${themeId}&view=${id}`}
+                aria-current={id === view ? "page" : undefined}
+                data-testid={`theme-view-${id}`}
+                className={
+                  id === view
+                    ? "rounded-md bg-neutral-100 px-2.5 py-1 text-sm font-semibold text-neutral-950"
+                    : "rounded-md border border-neutral-700 px-2.5 py-1 text-sm text-neutral-300 hover:border-neutral-500"
+                }
+              >
+                {label}{" "}
+                <span className="opacity-60">
+                  {catalog.slots.filter((slot) => slotInView(slot, id)).length}
+                </span>
+              </Link>
+            ))}
+          </nav>
+          <p className="mb-6 text-sm text-neutral-400">
+            {CATALOG_VIEWS.find(({ id }) => id === view)?.hint}
+          </p>
+          {!catalog.slots.some((slot) => slotInView(slot, view)) && (
+            <p className="rounded-xl border border-dashed border-neutral-700 p-6 text-center text-sm text-neutral-400">
+              Nothing here.
+            </p>
+          )}
           <div className="space-y-8">
-            {groupByCategory(catalog.slots).map(([category, slots]) => (
+            {groupForView(catalog.slots, view).map(([category, slots]) => (
               <div key={category}>
                 <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-emerald-400">
                   {category}{" "}
@@ -230,7 +307,9 @@ export default async function ThemeBuilderDevPage({
                     <section
                       key={slot.key}
                       className={
-                        slot.deprecated
+                        slot.unused
+                          ? "rounded-xl border border-dashed border-neutral-800 bg-neutral-900/30 p-4"
+                          : slot.deprecated
                           ? "rounded-xl border border-amber-600/60 bg-amber-950/20 p-4"
                           : "rounded-xl border border-neutral-800 bg-neutral-900/60 p-4"
                       }
@@ -296,6 +375,20 @@ export default async function ThemeBuilderDevPage({
                           ⚠ deprecated — {slot.deprecated}
                         </div>
                       )}
+                      {slot.unused && (
+                        <div
+                          data-testid={`theme-slot-unused-${slot.key}`}
+                          className="mb-3 rounded-md border border-neutral-700 bg-neutral-800/60 px-2 py-1 text-[11px] text-neutral-300"
+                        >
+                          <strong>Not used, skip it.</strong> {slot.unused}.
+                        </div>
+                      )}
+                      {slot.sharedWith.length > 0 && (
+                        <div className="mb-3 text-[11px] text-neutral-400">
+                          Same file as {slot.sharedWith.join(", ")}: one upload
+                          changes them all.
+                        </div>
+                      )}
                       <div className="flex gap-4">
                         <VariantCell
                           label="default"
@@ -307,6 +400,7 @@ export default async function ThemeBuilderDevPage({
                           variant="default"
                           hasBackup={slot.defaultHasBackup}
                           derivedFrom={slot.derivedFrom}
+                          art={slot.defaultArt}
                         />
                         <VariantCell
                           label="pro"
@@ -318,6 +412,7 @@ export default async function ThemeBuilderDevPage({
                           variant="pro"
                           hasBackup={slot.proHasBackup}
                           derivedFrom={slot.derivedFrom}
+                          art={slot.proArt}
                         />
                       </div>
                     </section>

@@ -26,6 +26,8 @@ const ICO_SIZES = [16, 32, 48] as const;
 
 const APPLE_TOUCH_SIZE = 180;
 const WEB_ICON_SIZE = 192;
+/** Install icon the web manifest points at (`app/manifest.ts`). */
+const INSTALL_ICON_SIZE = 512;
 
 type IconTarget = {
   root: AppRoot;
@@ -52,6 +54,11 @@ const TARGETS: readonly IconTarget[] = [
     root: "web",
     relativePath: "src/app/icon.png",
     content: { kind: "png", size: WEB_ICON_SIZE },
+  },
+  {
+    root: "web",
+    relativePath: "public/icon-512.png",
+    content: { kind: "png", size: INSTALL_ICON_SIZE },
   },
 ] as const;
 
@@ -81,7 +88,12 @@ async function squarePng(source: Buffer, size: number): Promise<Buffer> {
 }
 
 export async function deriveBrandIcons(source: Buffer): Promise<DerivedIcon[]> {
-  const sizes = new Set<number>([...ICO_SIZES, APPLE_TOUCH_SIZE, WEB_ICON_SIZE]);
+  const sizes = new Set<number>([
+    ...ICO_SIZES,
+    APPLE_TOUCH_SIZE,
+    WEB_ICON_SIZE,
+    INSTALL_ICON_SIZE,
+  ]);
   const pngs = new Map<number, Buffer>();
   for (const size of sizes) {
     pngs.set(size, await squarePng(source, size));

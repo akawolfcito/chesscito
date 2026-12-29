@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => {
     saveUndo: vi.fn(),
     deriveBrandIcons: vi.fn(),
     writeDerivedIcons: vi.fn(),
+    mirrorToLanding: vi.fn(),
   };
 });
 
@@ -49,6 +50,10 @@ vi.mock("@/lib/themes/icon-derivation", () => ({
 
 vi.mock("@/lib/themes/derived-icons-writer", () => ({
   writeDerivedIcons: mocks.writeDerivedIcons,
+}));
+
+vi.mock("@/lib/themes/landing-mirror", () => ({
+  mirrorToLanding: mocks.mirrorToLanding,
 }));
 
 import { GET, POST } from "../route";
@@ -90,6 +95,7 @@ beforeEach(() => {
   mocks.setRegistry.mockResolvedValue(undefined);
   mocks.deriveBrandIcons.mockResolvedValue([]);
   mocks.writeDerivedIcons.mockResolvedValue({ ok: true, files: [] });
+  mocks.mirrorToLanding.mockResolvedValue(null);
 });
 
 describe("POST /api/dev/theme-asset", () => {
@@ -304,6 +310,44 @@ describe("brand icon derivation on replace", () => {
     const response = await POST(uploadRequest());
     expect((await response.json()).derived).toBeUndefined();
     expect(mocks.writeDerivedIcons).not.toHaveBeenCalled();
+  });
+});
+
+describe("follow-ups after a change", () => {
+  function request(key: string, action: "upload" | "undo"): Request {
+    const form = new FormData();
+    form.set("themeId", "candy-forest");
+    form.set("key", key);
+    form.set("variant", "default");
+    form.set("action", action);
+    if (action === "upload") form.set("file", new File(["x"], "a.png", { type: "image/png" }));
+    return { formData: async () => form } as unknown as Request;
+  }
+
+  it("updates the landing copy of a shared image, on replace and on undo", async () => {
+    const mirrored = { ok: true, files: ["landing/public/a.png"] };
+    mocks.mirrorToLanding.mockResolvedValue(mirrored);
+    mocks.restore.mockResolvedValue({ ok: true, restored: ["a.png"] });
+    for (const action of ["upload", "undo"] as const) {
+      const response = await POST(request("coach.ask-icon", action));
+      expect((await response.json()).mirrored).toEqual(mirrored);
+    }
+    expect(mocks.mirrorToLanding).toHaveBeenCalledTimes(2);
+    expect(mocks.mirrorToLanding).toHaveBeenCalledWith(
+      "/art/new-assets-chesscito/btns/ask-coach-icon",
+    );
+  });
+
+  it("never mirrors a slot the landing owns", async () => {
+    await POST(request("landing.pricing-bg", "upload"));
+    expect(mocks.mirrorToLanding).not.toHaveBeenCalled();
+  });
+
+  it("regenerates the brand icons when the master is undone", async () => {
+    mocks.restore.mockResolvedValue({ ok: true, restored: ["a.png"] });
+    const response = await POST(request("brand.favicon", "undo"));
+    expect((await response.json()).derived).toEqual({ ok: true, files: [] });
+    expect(mocks.deriveBrandIcons).toHaveBeenCalledOnce();
   });
 });
 
