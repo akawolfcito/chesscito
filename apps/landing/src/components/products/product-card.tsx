@@ -94,6 +94,7 @@ function BookCard({ product }: { product: BookProduct }) {
             `noreferrer`: the store may need to see which site sent the visit. */}
         <StoreLink href={product.href} label={copy.cta} rel="sponsored noopener" />
       </div>
+      <p className="product-disclosure">{copy.affiliateDisclosure}</p>
     </article>
   );
 }

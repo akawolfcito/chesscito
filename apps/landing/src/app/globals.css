@@ -787,6 +787,16 @@
   line-height: 1.15;
 }
 
+.product-disclosure {
+  grid-column: 1 / -1;
+  color: #fff3da;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  text-shadow: 0 1px 3px #08132e;
+}
+
 .product-app-art {
   position: relative;
   min-width: 0;
