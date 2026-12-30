@@ -344,6 +344,9 @@ export type ThemeAssetKey =
   | "landing.home-avatar"
   | "landing.home-mode-learn"
   | "landing.home-mode-play"
+  | "landing.learn-preview"
+  | "landing.book-my-first-adventure"
+  | "landing.book-my-first-adventure-back"
   | "coach.play"
   | "account.account-icon"
   | "shared.panel-frame"
@@ -1184,12 +1187,17 @@ export const THEMES: Record<string, ThemeDefinition> = {
       "landing.pricing-bg": { root: "landing", default: "/art/pricing/bg-pricing", usedIn: ["Landing — /pricing page background", "↳ apps/landing · src/app/pricing/page.tsx"] },
       // Single-screen homepage (2026-12). The landing ships these as WebP only,
       // so each is a single-file slot. learn/play are composed in mode-switch.tsx
-      // (`/art/landing-home/${mode}.webp`), so no literal exists for them.
-      "landing.home-background": { root: "landing", format: "webp", default: "/art/landing-home/background", usedIn: ["Landing â homepage background", "â³ apps/landing Â· components/onboarding/onboarding-entry.tsx"] },
-      "landing.home-title": { root: "landing", format: "webp", default: "/art/landing-home/title", usedIn: ["Landing â homepage title art", "â³ apps/landing Â· components/onboarding/onboarding-entry.tsx"] },
-      "landing.home-avatar": { root: "landing", format: "webp", default: "/art/landing-home/avatar", usedIn: ["Landing â homepage wizard", "â³ apps/landing Â· components/onboarding/onboarding-entry.tsx"] },
-      "landing.home-mode-learn": { root: "landing", format: "webp", default: "/art/landing-home/learn", usedIn: ["Landing â homepage Learn door", "â³ apps/landing Â· components/onboarding/mode-switch.tsx"] },
-      "landing.home-mode-play": { root: "landing", format: "webp", default: "/art/landing-home/play", usedIn: ["Landing â homepage Play door", "â³ apps/landing Â· components/onboarding/mode-switch.tsx"] },
+      // (`/art/landing-home/${mode}.webp`), so no literal exists for them there.
+      // /links reuses this art and declares it, with the book covers, in the
+      // landing's lib/products/catalog.ts; each new book adds one slot here.
+      "landing.home-background": { root: "landing", format: "webp", default: "/art/landing-home/background", usedIn: ["Landing — homepage and /links background", "↳ apps/landing · components/onboarding/onboarding-entry.tsx", "↳ apps/landing · components/products/links-page.tsx"] },
+      "landing.home-title": { root: "landing", format: "webp", default: "/art/landing-home/title", usedIn: ["Landing — homepage and /links title art", "↳ apps/landing · components/onboarding/onboarding-entry.tsx", "↳ apps/landing · components/products/links-page.tsx"] },
+      "landing.home-avatar": { root: "landing", format: "webp", default: "/art/landing-home/avatar", usedIn: ["Landing — homepage wizard", "↳ apps/landing · components/onboarding/onboarding-entry.tsx", "Landing — /links Google Play card", "↳ apps/landing · components/products/product-card.tsx"] },
+      "landing.home-mode-learn": { root: "landing", format: "webp", default: "/art/landing-home/learn", usedIn: ["Landing — homepage Learn door", "↳ apps/landing · components/onboarding/mode-switch.tsx", "Landing — /links Learn door", "↳ apps/landing · components/products/links-page.tsx via lib/products/catalog.ts"] },
+      "landing.home-mode-play": { root: "landing", format: "webp", default: "/art/landing-home/play", usedIn: ["Landing — homepage Play door", "↳ apps/landing · components/onboarding/mode-switch.tsx", "Landing — /links Play door", "↳ apps/landing · components/products/links-page.tsx via lib/products/catalog.ts"] },
+      "landing.learn-preview": { root: "landing", format: "webp", default: "/art/landing-home/learn-preview", usedIn: ["Landing — /links Learn exercise preview", "↳ apps/landing · components/products/product-card.tsx"] },
+      "landing.book-my-first-adventure": { root: "landing", format: "webp", default: "/art/books/my-first-adventure", usedIn: ["Landing — /links My First Adventure book cover", "↳ apps/landing · components/products/product-card.tsx via lib/products/catalog.ts"] },
+      "landing.book-my-first-adventure-back": { root: "landing", format: "webp", default: "/art/books/my-first-adventure-back", usedIn: ["Landing — /links My First Adventure book back cover", "↳ apps/landing · components/products/product-card.tsx via lib/products/catalog.ts"] },
       // Brand icons — apps/landing/public, single files rather than triplets.
       // The two below are DERIVED from brand.favicon: replacing that slot
       // regenerates them and the upload API refuses a direct write, so they
@@ -1648,6 +1656,9 @@ export const LANDING_SLOT_KEYS = [
   "landing.home-avatar",
   "landing.home-mode-learn",
   "landing.home-mode-play",
+  "landing.learn-preview",
+  "landing.book-my-first-adventure",
+  "landing.book-my-first-adventure-back",
   // Brand/social files owned by apps/landing. Their consumer is that app's
   // layout metadata, which is invisible from inside apps/web.
   "landing.og-image",
