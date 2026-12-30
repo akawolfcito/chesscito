@@ -14,6 +14,15 @@
  * in the copy bundle.
  */
 const messages = {
+  products: {
+    metaTitle: "Chesscito | App, coloring book and games",
+    metaDescription: "The Chesscito app, coloring book and web games, all in one place.",
+    tagline: "Everything Chesscito, in one place.",
+    homeLabel: "Go to the Chesscito home page",
+    seeBack: "See back cover",
+    seeFront: "See front cover",
+    backAlt: "Back cover of {title}",
+  },
   onboarding: {
     tagline: "Your next move starts here.",
     progress: "{current} of {total}",

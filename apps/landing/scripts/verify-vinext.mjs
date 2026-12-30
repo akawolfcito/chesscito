@@ -41,14 +41,14 @@ export async function verifyArtifact({ release = false } = {}) {
   const manifest = JSON.parse(await fs.readFile('dist/server/vinext-prerender.json', 'utf8'));
   const cache = `${base}/assets/_vinext/static-cache`;
   const index = JSON.parse(await fs.readFile(`${cache}/index.json`, 'utf8'));
-  for (const route of ['/en', '/es', '/classic', '/pricing', '/?__vinext_rewrite=%2Fen']) {
+  for (const route of ['/en', '/es', '/classic', '/pricing', '/?__vinext_rewrite=%2Fen', '/en/links', '/es/links', '/links?__vinext_rewrite=%2Fen%2Flinks']) {
     for (const kind of ['html', 'rsc']) {
       const id = createHash('sha256').update(appIsrCacheKey(route, kind, manifest.buildId)).digest('hex');
       assert(index[id], `Missing prerender: ${route} ${kind}`);
       const body = await fs.readFile(`${cache}/${id}.${kind}`, 'utf8');
       if (kind === 'html') {
-        assert(body.includes(`<html lang="${route === '/es' ? 'es' : 'en'}"`), `Wrong raw document language: ${route}`);
-        assert(body.includes(`rel="canonical" href="${PRODUCTION_ORIGIN}${route === '/pricing' ? '/pricing' : ''}"`), `Wrong canonical: ${route}`);
+        assert(body.includes(`<html lang="${route === '/es' || route === '/es/links' ? 'es' : 'en'}"`), `Wrong raw document language: ${route}`);
+        assert(body.includes(`rel="canonical" href="${PRODUCTION_ORIGIN}${route === '/pricing' || route === '/es/links' ? route : route.includes('/links') ? '/links' : ''}"`), `Wrong canonical: ${route}`);
         if (route === '/classic') assert.equal(body.includes('mailto:'), provenance.supportContactConfigured, 'Support input did not reach prerender');
       }
     }

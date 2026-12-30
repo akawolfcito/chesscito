@@ -12,14 +12,14 @@ const inputs = publicInputs();
 const results = { httpChecks: 0, browser: [], supportContactPresent: false };
 let staticAsset;
 const headers = {'accept-language':'en', 'cookie':'NEXT_LOCALE=en'};
-for (const pathname of ['/', '/es', '/classic', '/pricing', '/stats']) {
+for (const pathname of ['/', '/es', '/classic', '/pricing', '/stats', '/links', '/es/links']) {
   const response = await fetch(origin + pathname, {redirect:'manual', headers});
   assert.equal(response.status, 200, pathname);
   const body = await response.text();
   if (pathname === '/') staticAsset = body.match(/src="(\/_next\/static\/[^"]+\.js)"/)?.[1];
-  assert.match(body, new RegExp(`<html[^>]*lang="${pathname === '/es' ? 'es' : 'en'}"`), pathname);
+  assert.match(body, new RegExp(`<html[^>]*lang="${pathname === '/es' || pathname === '/es/links' ? 'es' : 'en'}"`), pathname);
   const canonical = body.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1];
-  assert.equal(canonical, PRODUCTION_ORIGIN + (['/pricing','/stats'].includes(pathname) ? pathname : ''), 'Production canonical mismatch');
+  assert.equal(canonical, PRODUCTION_ORIGIN + (['/pricing','/stats','/links','/es/links'].includes(pathname) ? pathname : ''), 'Production canonical mismatch');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
   assert(response.headers.get('strict-transport-security')?.includes('max-age=31536000'));
@@ -100,6 +100,45 @@ try {
   await page.locator(`html[lang="${other}"]`).waitFor();
   await page.getByText(other === "es" ? "Última vez" : "Last used", {exact:true}).waitFor();
   results.browser.at(-1).localeSwitch=true;
+  await page.goto(origin + (other === 'es' ? '/es/links' : '/links'), { waitUntil: 'networkidle' });
+  await page.locator('[data-product="my-first-adventure"]').waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'), other);
+  assert.equal(await page.locator('.product-cta').count(), 2);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Product page horizontal overflow');
+  const bookTurn = page.locator('.book-turn');
+  await bookTurn.focus();
+  await bookTurn.press('Enter');
+  await page.locator('.book[data-side="back"]').waitFor();
+  await bookTurn.press('Enter');
+  await page.locator('.book[data-side="front"]').waitFor();
+  await page.locator('.onboarding-locale-switch-option').filter({hasText: locale.toUpperCase()}).click();
+  await page.waitForURL(origin + (locale === 'es' ? '/es/links' : '/links'));
+  await page.locator(`html[lang="${locale}"]`).waitFor();
+  results.browser.at(-1).linksLocaleAndKeyboard=true;
+  // The product page keeps exactly the same mobile-width composition on desktop.
+  const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale });
+  try {
+    const desktopPage = await desktop.newPage();
+    await desktopPage.goto(origin + (locale === 'es' ? '/es/links' : '/links'), { waitUntil: 'networkidle' });
+    await desktopPage.locator('.links-screen').waitFor();
+    const layout = await desktopPage.evaluate(() => {
+      const screen = document.querySelector('.links-screen').getBoundingClientRect();
+      const background = document.querySelector('.links-background').getBoundingClientRect();
+      const products = [...document.querySelectorAll('.product-card')].map(card => card.getBoundingClientRect());
+      return {
+        width: screen.width,
+        centered: Math.abs(screen.left - (innerWidth - screen.width) / 2) < 1,
+        backgroundContained: Math.abs(background.left - screen.left) < 1 && Math.abs(background.width - screen.width) < 1,
+        productsStacked: products.length === 2 && products[1].top >= products[0].bottom,
+      };
+    });
+    assert.deepEqual(layout, { width: 390, centered: true, backgroundContained: true, productsStacked: true });
+    results.browser.at(-1).desktopMobileFrame=true;
+  } finally {
+    await desktop.close();
+  }
+  results.browser.at(-1).errorCount=errors.length;
+  results.browser.at(-1).failedRequestCount=failed.length;
   await context.close();
  }
 } finally {await browser.close();}

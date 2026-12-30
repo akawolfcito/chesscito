@@ -9,10 +9,13 @@ export function LegalFooter({
   privacyLabel,
   termsLabel,
   supportLabel,
+  path,
 }: {
   privacyLabel: string;
   termsLabel: string;
   supportLabel: string;
+  /** Unprefixed page address, so the language switch stays on this page. */
+  path?: string;
 }) {
   return (
     // The language switch rides here rather than in the top row: that row is
@@ -28,7 +31,7 @@ export function LegalFooter({
       <a href={`${LEGAL_URL}/terms`}>{termsLabel}</a>
       <Dot />
       <a href={`${LEGAL_URL}/support`}>{supportLabel}</a>
-      <LocaleSwitch />
+      <LocaleSwitch path={path} />
     </div>
   );
 }

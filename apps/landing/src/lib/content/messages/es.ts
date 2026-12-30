@@ -12,6 +12,15 @@ import type { OnboardingMessages } from "./en";
  * wordmark, y `slide4.support` es la línea más larga de las cuatro.
  */
 const messages: OnboardingMessages = {
+  products: {
+    metaTitle: "Chesscito | App, libro para colorear y juegos",
+    metaDescription: "La app, el libro para colorear y los juegos web de Chesscito, en un solo lugar.",
+    tagline: "Todo Chesscito, en un solo lugar.",
+    homeLabel: "Ir a la portada de Chesscito",
+    seeBack: "Ver contraportada",
+    seeFront: "Ver portada",
+    backAlt: "Contraportada de {title}",
+  },
   onboarding: {
     tagline: "Tu próxima jugada empieza aquí.",
     progress: "{current} de {total}",

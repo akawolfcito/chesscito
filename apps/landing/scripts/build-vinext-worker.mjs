@@ -17,7 +17,7 @@ const output = resolvePrerenderOutputDirs(root, "cf", null);
 process.env.CHESSCITO_STATIC_PRERENDER = "1";
 try {
   const result = await runPrerender({ root, routeRootConfig: output });
-  for (const path of ["/en", "/es", "/classic", "/pricing"]) {
+  for (const path of ["/en", "/es", "/classic", "/pricing", "/en/links", "/es/links"]) {
     if (!result?.routes.some((route) => (route.path ?? route.route) === path && route.status === "rendered")) {
       throw new Error(`Missing static output for ${path}`);
     }
@@ -43,11 +43,13 @@ const cacheDirectory = path.join(output.clientOutDir, "_vinext/static-cache");
 const indexPath = path.join(cacheDirectory, "index.json");
 const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
 const id = (pathname, kind) => createHash("sha256").update(appIsrCacheKey(pathname, kind, manifest.buildId)).digest("hex");
-for (const kind of ["html", "rsc"]) {
-  const source = id("/en", kind);
-  const destination = id("/?__vinext_rewrite=%2Fen", kind);
-  if (!index[source]) throw new Error(`Missing English ${kind} cache entry`);
-  index[destination] = index[source];
-  await fs.copyFile(path.join(cacheDirectory, `${source}.${kind}`), path.join(cacheDirectory, `${destination}.${kind}`));
+for (const [sourcePath, publicPath] of [["/en", "/"], ["/en/links", "/links"]]) {
+  for (const kind of ["html", "rsc"]) {
+    const source = id(sourcePath, kind);
+    const destination = id(`${publicPath}?__vinext_rewrite=${encodeURIComponent(sourcePath)}`, kind);
+    if (!index[source]) throw new Error(`Missing English ${kind} cache entry for ${sourcePath}`);
+    index[destination] = index[source];
+    await fs.copyFile(path.join(cacheDirectory, `${source}.${kind}`), path.join(cacheDirectory, `${destination}.${kind}`));
+  }
 }
 await fs.writeFile(indexPath, JSON.stringify(index));

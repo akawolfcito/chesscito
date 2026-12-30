@@ -24,13 +24,16 @@ const SHORT_LABELS: Record<Locale, string> = {
  * prepends the locale, which here would send English to `/en` — a URL the
  * middleware only redirects away from, costing a hop and offering a second
  * address for the same page.
+ *
+ * `path` is the unprefixed page address (e.g. `/links`), so switching language
+ * keeps the visitor on the page they are reading. Empty means the homepage.
  */
-export function LocaleSwitch() {
+export function LocaleSwitch({ path = "" }: { path?: string }) {
   const t = useTranslations("onboarding.language");
   const locale = useLocale() as Locale;
 
   function hrefFor(next: Locale): string {
-    return next === routing.defaultLocale ? "/" : `/${next}`;
+    return next === routing.defaultLocale ? path || "/" : `/${next}${path}`;
   }
 
   function selectLocale(next: Locale) {
