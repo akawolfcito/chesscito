@@ -42,8 +42,6 @@ export type BookProduct = {
     ProductCopy & {
       /** Tells the buyer which language the book itself is written in. */
       bookLanguage: string;
-      /** Shown next to the store link, never only in the footer. */
-      affiliateDisclosure: string;
     }
   >;
 };
@@ -57,11 +55,6 @@ export type WebProduct = {
 };
 
 export type FeaturedProduct = AppProduct | BookProduct;
-
-const AMAZON_DISCLOSURE: Localized<string> = {
-  en: "As an Amazon Associate I earn from qualifying purchases.",
-  es: "Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.",
-};
 
 export const FEATURED_PRODUCTS: readonly FeaturedProduct[] = [
   {
@@ -98,7 +91,6 @@ export const FEATURED_PRODUCTS: readonly FeaturedProduct[] = [
         description: "31 coloring & activity pages",
         cta: "View on Amazon",
         bookLanguage: "Book in English",
-        affiliateDisclosure: AMAZON_DISCLOSURE.en,
       },
       es: {
         title: "My First Adventure",
@@ -106,7 +98,6 @@ export const FEATURED_PRODUCTS: readonly FeaturedProduct[] = [
         description: "31 páginas de actividades",
         cta: "Ver en Amazon",
         bookLanguage: "Libro en inglés",
-        affiliateDisclosure: AMAZON_DISCLOSURE.es,
       },
     },
   },

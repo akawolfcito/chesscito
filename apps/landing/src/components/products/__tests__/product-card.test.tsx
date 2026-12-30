@@ -10,13 +10,13 @@ const books = FEATURED_PRODUCTS.filter((product): product is BookProduct => prod
 const firstBook = books[0];
 
 describe("book card", () => {
-  it("shows the approved English copy, book language and disclosure", () => {
+  it("shows the approved English copy and book language", () => {
     renderWithIntl(<ProductCard product={firstBook} />);
     expect(screen.getByRole("heading", { name: "My First Adventure" })).toBeInTheDocument();
     expect(screen.getByText("Coloring Book · Ages 3–6")).toBeInTheDocument();
     expect(screen.getByText("31 coloring & activity pages")).toBeInTheDocument();
     expect(screen.getByText("Book in English")).toBeInTheDocument();
-    expect(screen.getByText(/As an Amazon Associate/)).toBeInTheDocument();
+    expect(screen.queryByText(/Amazon Associate/)).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Chesscito: My First Adventure" })).toBeInTheDocument();
   });
 
@@ -25,7 +25,7 @@ describe("book card", () => {
     expect(screen.getByText("Libro para colorear · 3–6 años")).toBeInTheDocument();
     expect(screen.getByText("31 páginas de actividades")).toBeInTheDocument();
     expect(screen.getByText("Libro en inglés")).toBeInTheDocument();
-    expect(screen.getByText(/Como Afiliado de Amazon/)).toBeInTheDocument();
+    expect(screen.queryByText(/Afiliado de Amazon/)).not.toBeInTheDocument();
   });
 
   it("turns to the back cover and back without touching the store link", () => {
